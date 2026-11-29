@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppDatePicker from '@/components/AppDatePicker.vue';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import GalleryField from '@/components/cms/GalleryField.vue';
@@ -732,10 +733,9 @@ const cerr = (k: string) =>
                     label="Application deadline"
                     :error="cerr('application_deadline')"
                 >
-                    <Input
+                    <AppDatePicker
                         :id="id"
                         v-model="courseForm.application_deadline"
-                        type="date"
                     />
                 </FormField>
                 <div />

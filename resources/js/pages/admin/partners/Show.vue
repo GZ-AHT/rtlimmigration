@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppDatePicker from '@/components/AppDatePicker.vue';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import { toast } from 'vue-sonner';
@@ -579,11 +580,10 @@ const setStatus = (data: Record<string, unknown>) =>
                 v-slot="{ id, invalid }"
                 label="Paid on"
                 :error="paymentForm.errors.paid_on"
-                ><Input
+                ><AppDatePicker
                     :id="id"
                     v-model="paymentForm.paid_on"
-                    type="date"
-                    :aria-invalid="invalid"
+                    :invalid="invalid"
             /></FormField>
             <FormField
                 v-slot="{ id }"

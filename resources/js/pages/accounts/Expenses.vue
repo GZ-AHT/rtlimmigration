@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppDatePicker from '@/components/AppDatePicker.vue';
 import {
     Head,
     router,
@@ -348,12 +349,11 @@ function saveCategory(): void {
                         required
                         :error="form.errors.spent_on"
                     >
-                        <Input
+                        <AppDatePicker
                             :id="id"
                             v-model="form.spent_on"
-                            type="date"
                             :max="today"
-                            :aria-invalid="invalid"
+                            :invalid="invalid"
                         />
                     </FormField>
                     <FormField

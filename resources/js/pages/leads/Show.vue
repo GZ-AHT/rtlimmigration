@@ -18,7 +18,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
 import { formatDateTime, relativeTime } from '@/lib/format';
-import { localToIso } from '@/lib/timeSlots';
+import { localToIso } from '@/lib/dateValue';
 import type { CounselorOption, Option, Tone } from '@/types';
 
 type LeadDetail = {

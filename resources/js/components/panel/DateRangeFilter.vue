@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Input } from '@/components/ui/input';
+import AppDatePicker from '@/components/AppDatePicker.vue';
 
 /**
  * From / to date pair for report and list filters, with quick ranges.
@@ -57,20 +57,20 @@ function pick(range: () => [Date, Date]): void {
     <div class="flex flex-wrap items-center gap-2">
         <label class="flex items-center gap-1.5 text-xs text-muted-foreground">
             From
-            <Input
+            <AppDatePicker
                 v-model="from"
-                type="date"
                 :max="to || undefined"
-                class="h-9 w-[150px]"
+                class="w-[150px]"
+                input-class="h-9"
             />
         </label>
         <label class="flex items-center gap-1.5 text-xs text-muted-foreground">
             To
-            <Input
+            <AppDatePicker
                 v-model="to"
-                type="date"
                 :min="from || undefined"
-                class="h-9 w-[150px]"
+                class="w-[150px]"
+                input-class="h-9"
             />
         </label>
         <template v-if="presets">

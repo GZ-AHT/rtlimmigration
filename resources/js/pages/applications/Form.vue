@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppDatePicker from '@/components/AppDatePicker.vue';
 import { Head, Link, router, setLayoutProps, useForm } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import FormField from '@/components/panel/FormField.vue';
@@ -195,11 +196,11 @@ function submit(): void {
                     :label="type?.labels.schedule ?? 'Interview date'"
                     :error="form.errors.scheduled_at"
                 >
-                    <Input
+                    <AppDatePicker
                         :id="id"
                         v-model="form.scheduled_at"
-                        type="datetime-local"
-                        :aria-invalid="invalid"
+                        type="datetime"
+                        :invalid="invalid"
                     />
                 </FormField>
             </div>

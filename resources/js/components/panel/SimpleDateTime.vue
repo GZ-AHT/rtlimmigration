@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import SelectInput from '@/components/panel/SelectInput.vue';
-import { Input } from '@/components/ui/input';
+import AppDatePicker from '@/components/AppDatePicker.vue';
 import { formatDate } from '@/lib/format';
-import { dateKey, timeSlots } from '@/lib/timeSlots';
+import { dateKey, toDateValue } from '@/lib/dateValue';
 
 /**
- * One-tap day shortcuts, a date box and a time list. The model is the
+ * One-tap day shortcuts above a date and time picker. The model is the
  * visitor's local time as "YYYY-MM-DDTHH:mm", or '' when no date is chosen.
  * Convert it with localToIso() before sending it to the server.
  */
@@ -21,34 +20,28 @@ const props = defineProps<{
 const model = defineModel<string>({ default: '' });
 
 const date = computed(() => model.value.slice(0, 10));
+// A function, not computed(): it must move on while the page stays open.
+const now = (): string => toDateValue(new Date(), 'datetime');
 
-const today = computed(() => dateKey(0));
-
-const slots = computed(() => timeSlots(date.value, props.mode));
-
-/** Keeps the chosen time if the new day allows it, else picks a sensible one. */
-function chooseDate(next: string): void {
-    if (!next) {
+/**
+ * Keeps a chosen time if the new day allows it. Otherwise a follow-up starts at
+ * 10:00 AM, and a contact at the present time of day.
+ */
+function chooseDay(days: number | null): void {
+    if (days === null) {
         model.value = '';
 
         return;
     }
 
-    const options = timeSlots(next, props.mode).map((slot) => slot.value);
-    const current = model.value.slice(11);
-    const preferred =
-        props.mode === 'future' ? '10:00' : options[options.length - 1];
-    const time =
-        [current, preferred].find((value) => options.includes(value)) ??
-        options[0];
+    const day = dateKey(days);
+    const current = toDateValue(new Date(), 'time');
+    const fallback = props.mode === 'future' ? '10:00' : current;
+    const next = `${day}T${model.value.slice(11) || fallback}`;
 
-    model.value = time ? `${next}T${time}` : '';
+    model.value =
+        props.mode === 'past' && next > now() ? `${day}T${current}` : next;
 }
-
-const time = computed({
-    get: () => model.value.slice(11),
-    set: (value: string) => (model.value = `${date.value}T${value}`),
-});
 
 function isActive(days: number | null): boolean {
     return days === null ? !model.value : date.value === dateKey(days);
@@ -83,35 +76,20 @@ const summary = computed(() => {
                         ? 'border-primary bg-primary text-primary-foreground'
                         : 'bg-card text-secondary-foreground hover:border-primary hover:text-primary'
                 "
-                @click="
-                    chooseDate(
-                        shortcut.days === null ? '' : dateKey(shortcut.days),
-                    )
-                "
+                @click="chooseDay(shortcut.days)"
             >
                 {{ shortcut.label }}
             </button>
         </div>
-        <div class="grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] gap-2">
-            <Input
-                :id="id"
-                type="date"
-                :model-value="date"
-                :min="mode === 'future' ? today : undefined"
-                :max="mode === 'past' ? today : undefined"
-                :aria-invalid="invalid"
-                :aria-describedby="describedBy"
-                @update:model-value="(value) => chooseDate(String(value))"
-            />
-            <SelectInput
-                v-model="time"
-                label="Time"
-                :options="slots"
-                :placeholder="date ? undefined : 'Time'"
-                :disabled="!date"
-                :invalid="invalid"
-            />
-        </div>
+        <AppDatePicker
+            :id="id"
+            v-model="model"
+            type="datetime"
+            :min="mode === 'future' ? now() : undefined"
+            :max="mode === 'past' ? now() : undefined"
+            :invalid="invalid"
+            :described-by="describedBy"
+        />
         <p v-if="summary" class="text-xs font-semibold" aria-live="polite">
             {{ summary }}
         </p>

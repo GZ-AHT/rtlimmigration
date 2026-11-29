@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppDatePicker from '@/components/AppDatePicker.vue';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { computed, nextTick, reactive, ref, watch } from 'vue';
 import BannerDesignPicker from '@/components/cms/BannerDesignPicker.vue';
@@ -600,11 +601,11 @@ function doRestore(): void {
                             :error="err('published_at')"
                             hint="A future date schedules the page."
                         >
-                            <Input
+                            <AppDatePicker
                                 :id="id"
                                 v-model="form.published_at"
-                                type="datetime-local"
-                                :aria-describedby="describedBy"
+                                type="datetime"
+                                :described-by="describedBy"
                             />
                         </FormField>
                     </template>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppDatePicker from '@/components/AppDatePicker.vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { computed, reactive, ref, watch } from 'vue';
 import AppIcon from '@/components/panel/AppIcon.vue';
@@ -533,10 +534,10 @@ const labels: Record<string, string> = {
                         hint="Must not clash with another appointment."
                     >
                         <template #default="{ id: fid }"
-                            ><Input
+                            ><AppDatePicker
                                 :id="fid"
                                 v-model="move.custom"
-                                type="datetime-local"
+                                type="datetime"
                         /></template>
                     </FormField>
                     <FormField label="Note for the history">

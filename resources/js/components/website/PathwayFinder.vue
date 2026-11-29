@@ -3,6 +3,7 @@ import { router } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import ArrowLink from '@/components/website/ArrowLink.vue';
 import CollapsibleFilter from '@/components/website/CollapsibleFilter.vue';
+import FinderSelect from '@/components/website/FinderSelect.vue';
 import SiteArrow from '@/components/website/SiteArrow.vue';
 import type { LinkValue, Option } from '@/types/website';
 
@@ -78,11 +79,11 @@ function find(): void {
 
 const fieldLabel =
     'block text-[11px] leading-[13px] font-semibold text-site-muted uppercase';
-const select = computed(() =>
+const selectBox = computed(() =>
     [
-        'mt-[10px] h-[30px] w-full cursor-pointer appearance-none bg-transparent pr-8 font-medium text-site-ink outline-none focus-visible:underline max-lg:mt-0.5 max-lg:h-7 max-lg:text-[15px]',
+        'mt-[10px] flex h-[30px] items-center max-lg:mt-0.5 max-lg:h-7 max-lg:text-[15px]',
         bar.value
-            ? 'text-[17px] leading-[22px] lg:max-w-[230px]'
+            ? 'text-[17px] leading-[22px]'
             : 'text-[16px] leading-[20.8px]',
     ].join(' '),
 );
@@ -179,32 +180,14 @@ const select = computed(() =>
                     <label for="finder-country" :class="fieldLabel"
                         >Where do you want to go?</label
                     >
-                    <select
-                        id="finder-country"
-                        v-model="country"
-                        :class="select"
-                    >
-                        <option value="">Choose your destination</option>
-                        <option
-                            v-for="c in records.countries"
-                            :key="c.value"
-                            :value="c.value"
-                        >
-                            {{ c.label }}
-                        </option>
-                    </select>
-                    <img
-                        src="/images/website/chevron-down.svg"
-                        alt=""
-                        width="24"
-                        height="24"
-                        class="pointer-events-none absolute size-[18px]"
-                        :class="
-                            bar
-                                ? 'right-8 bottom-[8px] max-lg:right-3 max-lg:bottom-[13px] lg:right-auto lg:left-[205px]'
-                                : 'right-8 bottom-[6px] max-lg:right-3 max-lg:bottom-[13px]'
-                        "
-                    />
+                    <div :class="selectBox">
+                        <FinderSelect
+                            id="finder-country"
+                            v-model="country"
+                            placeholder="Choose your destination"
+                            :options="records.countries"
+                        />
+                    </div>
                 </div>
                 <div
                     v-if="!activeTab.url"
@@ -218,33 +201,14 @@ const select = computed(() =>
                     <label for="finder-level" :class="fieldLabel"
                         >What would you like to study?</label
                     >
-                    <select
-                        id="finder-level"
-                        v-model="level"
-                        :class="select"
-                        class="lg:max-w-[380px]"
-                    >
-                        <option value="">Choose your study level</option>
-                        <option
-                            v-for="l in records.levels"
-                            :key="l.value"
-                            :value="l.value"
-                        >
-                            {{ l.label }}
-                        </option>
-                    </select>
-                    <img
-                        src="/images/website/chevron-down.svg"
-                        alt=""
-                        width="24"
-                        height="24"
-                        class="pointer-events-none absolute size-[18px]"
-                        :class="
-                            bar
-                                ? 'right-8 bottom-[8px] max-lg:right-3 max-lg:bottom-[13px] lg:right-auto lg:left-[234px]'
-                                : 'bottom-[6px] left-[calc(100%-2rem)] max-lg:right-3 max-lg:bottom-[13px] max-lg:left-auto lg:left-[min(calc(100%-2rem),390px)]'
-                        "
-                    />
+                    <div :class="selectBox">
+                        <FinderSelect
+                            id="finder-level"
+                            v-model="level"
+                            placeholder="Choose your study level"
+                            :options="records.levels"
+                        />
+                    </div>
                 </div>
                 <div v-else class="hidden lg:block" />
                 <button

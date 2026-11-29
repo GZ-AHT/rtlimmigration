@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppDatePicker from '@/components/AppDatePicker.vue';
 import { useForm } from '@inertiajs/vue3';
 import AppIcon from '@/components/panel/AppIcon.vue';
 import FormField from '@/components/panel/FormField.vue';
@@ -170,6 +171,17 @@ function submit(): void {
                             "
                             :options="options[f.options]"
                             placeholder="Select…"
+                            :invalid="invalid"
+                            :described-by="describedBy"
+                        />
+                        <AppDatePicker
+                            v-else-if="f.type === 'date'"
+                            :id="id"
+                            v-model="
+                                (form as unknown as Record<string, string>)[
+                                    f.key
+                                ]
+                            "
                             :invalid="invalid"
                             :described-by="describedBy"
                         />

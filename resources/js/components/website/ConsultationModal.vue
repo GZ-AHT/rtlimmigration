@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import DatePicker from 'primevue/datepicker';
+import { parseDateValue } from '@/lib/dateValue';
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue';
 import PhoneInput from '@/components/chat/PhoneInput.vue';
 import type { Country } from '@/components/chat/PhoneInput.vue';
@@ -115,56 +117,47 @@ const slotsByDay = computed(() => {
     return map;
 });
 
-const monthLabel = computed(() =>
-    new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric' }).format(
-        month.value,
-    ),
-);
-
-/** Six weeks of cells, Sunday first. */
-const cells = computed(() => {
-    const first = month.value;
-    const start = new Date(
-        first.getFullYear(),
-        first.getMonth(),
-        1 - first.getDay(),
-    );
-
-    return Array.from({ length: 42 }, (_, i) => {
-        const d = new Date(
-            start.getFullYear(),
-            start.getMonth(),
-            start.getDate() + i,
-        );
-        const k = key(d);
-
-        return {
-            k,
-            day: d.getDate(),
-            inMonth: d.getMonth() === first.getMonth(),
-            available: slotsByDay.value.has(k),
-            past: k < todayKey.value,
-        };
-    });
-});
-
-const canGoBack = computed(() => month.value > startOfMonth(new Date()));
-const canGoForward = computed(() => {
-    const limit = new Date();
+const today = computed(() => parseDateValue(todayKey.value)!);
+const lastDay = computed(() => {
+    const limit = new Date(today.value);
     limit.setDate(limit.getDate() + maxDays.value);
 
-    return (
-        startOfMonth(
-            new Date(month.value.getFullYear(), month.value.getMonth() + 1, 1),
-        ) <= limit
+    return limit;
+});
+
+/** The days of the shown month, split by whether any time is free. */
+const monthDays = computed(() => {
+    const first = month.value;
+    const count = new Date(
+        first.getFullYear(),
+        first.getMonth() + 1,
+        0,
+    ).getDate();
+
+    return Array.from(
+        { length: count },
+        (_, i) => new Date(first.getFullYear(), first.getMonth(), i + 1),
     );
 });
+const unavailableDays = computed(() =>
+    monthDays.value.filter((d) => !slotsByDay.value.has(key(d))),
+);
+
+const canGoBack = computed(() => month.value > startOfMonth(new Date()));
+const canGoForward = computed(
+    () =>
+        startOfMonth(
+            new Date(month.value.getFullYear(), month.value.getMonth() + 1, 1),
+        ) <= lastDay.value,
+);
+
+const selectedDate = computed(() => parseDateValue(selectedDay.value));
 
 const daySlots = computed(() =>
     selectedDay.value ? (slotsByDay.value.get(selectedDay.value) ?? []) : [],
 );
-const hasAnyThisMonth = computed(() =>
-    cells.value.some((c) => c.inMonth && c.available),
+const hasAnyThisMonth = computed(
+    () => unavailableDays.value.length < monthDays.value.length,
 );
 
 /* ------------------------------ transport ------------------------------ */
@@ -318,8 +311,7 @@ function detailsNext(): void {
     };
 
     if (Object.keys(errors.value).length === 0) {
-        go('time');
-        void loadSlots();
+        openTimeStep();
     }
 }
 
@@ -368,18 +360,24 @@ async function loadSlots(): Promise<void> {
     }
 }
 
-function changeMonth(by: number): void {
-    month.value = new Date(
-        month.value.getFullYear(),
-        month.value.getMonth() + by,
-        1,
-    );
+/** The calendar moved to another month (PrimeVue counts months from 1). */
+function showMonth(shown: { month: number; year: number }): void {
+    month.value = new Date(shown.year, shown.month - 1, 1);
     void loadSlots();
 }
 
-function pickDay(k: string): void {
-    selectedDay.value = k;
-    selectedSlot.value = null;
+function pickDay(date: unknown): void {
+    if (date instanceof Date) {
+        selectedDay.value = key(date);
+        selectedSlot.value = null;
+    }
+}
+
+/** The calendar opens on the chosen day, or else on the current month. */
+function openTimeStep(): void {
+    month.value = startOfMonth(selectedDate.value ?? new Date());
+    go('time');
+    void loadSlots();
 }
 
 function timeNext(): void {
@@ -417,9 +415,8 @@ async function confirmBooking(): Promise<void> {
             // Someone else took it: back to the calendar with fresh times.
             const message = errors.value.starts_at;
             selectedSlot.value = null;
-            go('time');
+            openTimeStep();
             error.value = message;
-            await loadSlots();
         } else if (
             errors.value.phone ||
             errors.value.name ||
@@ -819,98 +816,36 @@ const secondary =
                         <div class="grid gap-5 md:grid-cols-[1fr_200px]">
                             <!-- Month -->
                             <div>
-                                <div
-                                    class="mb-2 flex items-center justify-between"
-                                >
-                                    <h3 class="text-base font-semibold">
-                                        {{ monthLabel }}
-                                    </h3>
-                                    <div class="flex gap-1">
-                                        <button
-                                            type="button"
-                                            class="grid size-9 place-items-center rounded-full hover:bg-site-sand disabled:opacity-30"
-                                            aria-label="Previous month"
-                                            :disabled="
-                                                !canGoBack || loadingSlots
-                                            "
-                                            @click="changeMonth(-1)"
-                                        >
-                                            <AppIcon
-                                                name="chevron_left"
-                                                :size="22"
-                                            />
-                                        </button>
-                                        <button
-                                            type="button"
-                                            class="grid size-9 place-items-center rounded-full hover:bg-site-sand disabled:opacity-30"
-                                            aria-label="Next month"
-                                            :disabled="
-                                                !canGoForward || loadingSlots
-                                            "
-                                            @click="changeMonth(1)"
-                                        >
-                                            <AppIcon
-                                                name="chevron_right"
-                                                :size="22"
-                                            />
-                                        </button>
-                                    </div>
-                                </div>
-                                <div
-                                    class="grid grid-cols-7 text-center text-[11px] font-semibold text-site-muted"
-                                >
-                                    <span
-                                        v-for="d in [
-                                            'S',
-                                            'M',
-                                            'T',
-                                            'W',
-                                            'T',
-                                            'F',
-                                            'S',
-                                        ]"
-                                        :key="d + Math.random()"
-                                        class="py-1.5"
-                                        >{{ d }}</span
-                                    >
-                                </div>
-                                <div
-                                    class="grid grid-cols-7 gap-y-1"
+                                <DatePicker
+                                    inline
+                                    fluid
+                                    class="booking-calendar w-full"
                                     :class="loadingSlots ? 'opacity-50' : ''"
-                                    role="grid"
-                                    :aria-label="monthLabel"
                                     :aria-busy="loadingSlots"
-                                >
-                                    <button
-                                        v-for="c in cells"
-                                        :key="c.k"
-                                        type="button"
-                                        role="gridcell"
-                                        :disabled="!c.available"
-                                        :aria-selected="selectedDay === c.k"
-                                        :aria-label="
-                                            c.available
-                                                ? `${c.k}, times available`
-                                                : `${c.k}, no times`
-                                        "
-                                        class="relative mx-auto grid size-10 place-items-center rounded-full text-sm transition-colors"
-                                        :class="[
-                                            !c.inMonth ? 'invisible' : '',
-                                            selectedDay === c.k
-                                                ? 'bg-site-red font-semibold text-white'
-                                                : c.available
-                                                  ? 'bg-site-red/10 font-semibold text-site-red hover:bg-site-red/20'
-                                                  : 'cursor-not-allowed text-site-muted/50',
-                                            c.k === todayKey &&
-                                            selectedDay !== c.k
-                                                ? 'ring-1 ring-site-ink/30'
-                                                : '',
-                                        ]"
-                                        @click="pickDay(c.k)"
-                                    >
-                                        {{ c.day }}
-                                    </button>
-                                </div>
+                                    :model-value="selectedDate"
+                                    :min-date="today"
+                                    :max-date="lastDay"
+                                    :disabled-dates="unavailableDays"
+                                    :show-other-months="false"
+                                    :pt="{
+                                        pcPrevButton: {
+                                            root: {
+                                                disabled:
+                                                    !canGoBack || loadingSlots,
+                                            },
+                                        },
+                                        pcNextButton: {
+                                            root: {
+                                                disabled:
+                                                    !canGoForward ||
+                                                    loadingSlots,
+                                            },
+                                        },
+                                    }"
+                                    @date-select="pickDay"
+                                    @month-change="showMonth"
+                                    @year-change="showMonth"
+                                />
                                 <p
                                     v-if="!loadingSlots && !hasAnyThisMonth"
                                     class="mt-3 rounded-[10px] bg-site-sand p-3 text-sm text-site-muted"
@@ -1038,7 +973,7 @@ const secondary =
                                 type="button"
                                 :class="secondary"
                                 :disabled="busy"
-                                @click="go('time')"
+                                @click="openTimeStep"
                             >
                                 Back
                             </button>
