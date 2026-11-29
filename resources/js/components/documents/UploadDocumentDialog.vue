@@ -67,7 +67,12 @@ function submit(): void {
     })).post(props.submitUrl, {
         forceFormData: true,
         preserveScroll: true,
-        onSuccess: () => (open.value = false),
+        // Clear the form now: after a successful save, useForm would otherwise
+        // keep this upload as the defaults, and reset() would bring it back.
+        onSuccess: () => {
+            open.value = false;
+            form.reset();
+        },
     });
 }
 </script>

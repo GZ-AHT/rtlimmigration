@@ -150,7 +150,10 @@ function save(): void {
     }));
     const options = {
         preserveScroll: true,
-        onSuccess: () => (dialogOpen.value = false),
+        onSuccess: () => {
+            dialogOpen.value = false;
+            form.reset();
+        },
     };
 
     if (editing.value) {

@@ -4,7 +4,6 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import AppIcon from '@/components/panel/AppIcon.vue';
 import SiteButton from '@/components/website/SiteButton.vue';
 import SiteLink from '@/components/website/SiteLink.vue';
-import LanguageSwitcher from '@/components/website/LanguageSwitcher.vue';
 import SiteLogo from '@/components/website/SiteLogo.vue';
 import { isCurrent, useSite } from '@/composables/useSite';
 import type { MenuLink } from '@/types/website';
@@ -233,12 +232,11 @@ onBeforeUnmount(() => {
                             .trim()
                     }}</span>
                 </span>
-                <LanguageSwitcher class="ml-auto lg:ml-0" />
                 <template v-if="flag('header', 'show_login', true)">
                     <Link
                         v-if="user"
                         href="/dashboard"
-                        class="inline-flex items-center gap-1.5 font-medium whitespace-pre text-white hover:text-site-blush"
+                        class="ml-auto inline-flex items-center gap-1.5 font-medium whitespace-pre text-white hover:text-site-blush lg:ml-0"
                     >
                         <AppIcon
                             name="account_circle"
@@ -251,7 +249,7 @@ onBeforeUnmount(() => {
                     <Link
                         v-else
                         href="/login"
-                        class="inline-flex items-center gap-1.5 font-medium whitespace-pre text-white hover:text-site-blush"
+                        class="ml-auto inline-flex items-center gap-1.5 font-medium whitespace-pre text-white hover:text-site-blush lg:ml-0"
                     >
                         <AppIcon
                             name="login"

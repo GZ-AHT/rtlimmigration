@@ -118,7 +118,10 @@ function openEdit(row: Row): void {
 function save(): void {
     const options = {
         preserveScroll: true,
-        onSuccess: () => (open.value = false),
+        onSuccess: () => {
+            open.value = false;
+            form.reset();
+        },
     };
 
     if (editing.value) {

@@ -65,7 +65,10 @@ function submitReview(doc: DocumentItem | null): void {
 
     review.patch(doc.review_url, {
         preserveScroll: true,
-        onSuccess: () => (reviewing.value = null),
+        onSuccess: () => {
+            reviewing.value = null;
+            review.reset();
+        },
         onError: (e) => {
             if (!e.rejection_reason) {
                 toast.error(

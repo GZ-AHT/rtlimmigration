@@ -200,7 +200,10 @@ function savePassword(): void {
         }))
         .put(passwordRoute(passwordFor.value.id).url, {
             preserveScroll: true,
-            onSuccess: () => (passwordFor.value = null),
+            onSuccess: () => {
+                passwordFor.value = null;
+                passwordForm.reset();
+            },
             onError: (e) => e.cpanel && toast.error(e.cpanel),
         });
 }
@@ -214,7 +217,10 @@ function sendTest(): void {
 
     testForm.post(testRoute(testing.value.id).url, {
         preserveScroll: true,
-        onSuccess: () => (testing.value = null),
+        onSuccess: () => {
+            testing.value = null;
+            testForm.reset();
+        },
     });
 }
 

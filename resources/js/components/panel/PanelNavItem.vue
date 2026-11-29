@@ -24,12 +24,13 @@ watch(childActive, (active) => {
     }
 });
 
-// Blue icons and hover for moving around; red marks where you are.
+// Icons take the text colour. Red on hover and for the current page.
 const rowClass =
-    'my-1 flex h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-sm text-sidebar-foreground transition-colors [&>.icon:first-child]:text-info';
+    'my-1 flex h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-sm transition-colors';
 const activeClass =
-    'relative bg-sidebar-accent font-semibold text-sidebar-accent-foreground before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-primary [&>.icon:first-child]:text-sidebar-accent-foreground';
-const hoverClass = 'hover:bg-info-soft hover:text-info';
+    'relative bg-sidebar-accent font-semibold text-sidebar-accent-foreground before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-primary';
+const idleClass =
+    'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground';
 </script>
 
 <template>
@@ -40,9 +41,9 @@ const hoverClass = 'hover:bg-info-soft hover:text-info';
                 type="button"
                 :class="[
                     rowClass,
-                    hoverClass,
-                    childActive &&
-                        'font-semibold text-sidebar-accent-foreground [&>.icon:first-child]:text-sidebar-accent-foreground',
+                    childActive
+                        ? 'font-semibold text-sidebar-accent-foreground hover:bg-sidebar-accent'
+                        : idleClass,
                     item.planned && 'opacity-50',
                 ]"
                 :aria-expanded="expanded"
@@ -53,7 +54,7 @@ const hoverClass = 'hover:bg-info-soft hover:text-info';
                 <AppIcon
                     name="expand_more"
                     :size="18"
-                    class="text-muted-foreground transition-transform"
+                    class="transition-transform"
                     :class="{ 'rotate-180': expanded }"
                 />
             </button>
@@ -66,7 +67,7 @@ const hoverClass = 'hover:bg-info-soft hover:text-info';
                         :class="
                             isCurrentOrParentUrl(child.href)
                                 ? 'bg-sidebar-accent font-semibold text-sidebar-accent-foreground'
-                                : 'text-muted-foreground hover:bg-info-soft hover:text-info'
+                                : 'text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'
                         "
                         :aria-current="
                             isCurrentOrParentUrl(child.href)
@@ -98,7 +99,7 @@ const hoverClass = 'hover:bg-info-soft hover:text-info';
             :href="item.href"
             :class="[
                 rowClass,
-                isCurrentOrParentUrl(item.href) ? activeClass : hoverClass,
+                isCurrentOrParentUrl(item.href) ? activeClass : idleClass,
             ]"
             :aria-current="isCurrentOrParentUrl(item.href) ? 'page' : undefined"
             @click="emit('navigate')"
@@ -109,7 +110,10 @@ const hoverClass = 'hover:bg-info-soft hover:text-info';
 
         <span
             v-else
-            :class="[rowClass, 'cursor-not-allowed opacity-50']"
+            :class="[
+                rowClass,
+                'cursor-not-allowed text-sidebar-foreground opacity-50',
+            ]"
             :title="`Planned for phase ${item.phase}`"
             aria-disabled="true"
         >

@@ -228,7 +228,10 @@ function saveCourse(): void {
     }));
     const options = {
         preserveScroll: true,
-        onSuccess: () => (courseOpen.value = false),
+        onSuccess: () => {
+            courseOpen.value = false;
+            courseForm.reset();
+        },
     };
     if (editingCourse.value) {
         payload.put(updateCourse([u.id, editingCourse.value.id]).url, options);
