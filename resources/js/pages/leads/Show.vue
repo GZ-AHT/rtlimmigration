@@ -10,6 +10,7 @@ import PageHeader from '@/components/panel/PageHeader.vue';
 import PanelCard from '@/components/panel/PanelCard.vue';
 import PanelTabs from '@/components/panel/PanelTabs.vue';
 import SelectInput from '@/components/panel/SelectInput.vue';
+import SimpleDateTime from '@/components/panel/SimpleDateTime.vue';
 import StatusBadge from '@/components/panel/StatusBadge.vue';
 import TextArea from '@/components/panel/TextArea.vue';
 import { Button } from '@/components/ui/button';
@@ -17,6 +18,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
 import { formatDateTime, relativeTime } from '@/lib/format';
+import { localToIso } from '@/lib/timeSlots';
 import type { CounselorOption, Option, Tone } from '@/types';
 
 type LeadDetail = {
@@ -140,7 +142,10 @@ function submitNote(): void {
 
 function submitContact(): void {
     contact
-        .transform((d) => ({ ...d, contacted_at: d.contacted_at || null }))
+        .transform((d) => ({
+            ...d,
+            contacted_at: localToIso(d.contacted_at),
+        }))
         .post(props.urls.contacts!, {
             preserveScroll: true,
             onSuccess: () => contact.reset(),
@@ -148,10 +153,12 @@ function submitContact(): void {
 }
 
 function submitFollowUp(): void {
-    followUp.post(props.urls.followUps!, {
-        preserveScroll: true,
-        onSuccess: () => followUp.reset(),
-    });
+    followUp
+        .transform((d) => ({ ...d, due_at: localToIso(d.due_at) }))
+        .post(props.urls.followUps!, {
+            preserveScroll: true,
+            onSuccess: () => followUp.reset(),
+        });
 }
 
 /* Status */
@@ -188,11 +195,6 @@ const whatsappUrl = computed(() => {
 
     return digits.length >= 7 ? `https://wa.me/${digits}` : null;
 });
-
-const minDue = computed(() =>
-    new Date(Date.now() + 5 * 60_000).toISOString().slice(0, 16),
-);
-const maxContacted = computed(() => new Date().toISOString().slice(0, 16));
 </script>
 
 <template>
@@ -325,21 +327,26 @@ const maxContacted = computed(() => new Date().toISOString().slice(0, 16));
                             :invalid="invalid"
                         />
                     </FormField>
-                    <FormField
-                        v-slot="{ id, invalid, describedBy }"
-                        label="When"
-                        hint="Leave empty for now."
-                        :error="contact.errors.contacted_at"
-                    >
-                        <Input
-                            :id="id"
-                            v-model="contact.contacted_at"
-                            type="datetime-local"
-                            :max="maxContacted"
-                            :aria-invalid="invalid"
-                            :aria-describedby="describedBy"
-                        />
-                    </FormField>
+                    <div class="sm:col-span-2">
+                        <FormField
+                            v-slot="{ id, invalid, describedBy }"
+                            label="When"
+                            :error="contact.errors.contacted_at"
+                        >
+                            <SimpleDateTime
+                                :id="id"
+                                v-model="contact.contacted_at"
+                                mode="past"
+                                :shortcuts="[
+                                    { label: 'Just now', days: null },
+                                    { label: 'Earlier today', days: 0 },
+                                    { label: 'Yesterday', days: -1 },
+                                ]"
+                                :invalid="invalid"
+                                :described-by="describedBy"
+                            />
+                        </FormField>
+                    </div>
                     <div class="sm:col-span-2">
                         <FormField
                             v-slot="{ id, invalid }"
@@ -372,32 +379,40 @@ const maxContacted = computed(() => new Date().toISOString().slice(0, 16));
                     class="grid gap-3 sm:grid-cols-2"
                     @submit.prevent="submitFollowUp"
                 >
-                    <FormField
-                        v-slot="{ id, invalid }"
-                        label="Follow up on"
-                        required
-                        :error="followUp.errors.due_at"
-                    >
-                        <Input
-                            :id="id"
-                            v-model="followUp.due_at"
-                            type="datetime-local"
-                            :min="minDue"
-                            :aria-invalid="invalid"
-                        />
-                    </FormField>
-                    <FormField
-                        v-slot="{ id, invalid }"
-                        label="Reminder note"
-                        :error="followUp.errors.note"
-                    >
-                        <Input
-                            :id="id"
-                            v-model="followUp.note"
-                            placeholder="Call back about IELTS score"
-                            :aria-invalid="invalid"
-                        />
-                    </FormField>
+                    <div class="sm:col-span-2">
+                        <FormField
+                            v-slot="{ id, invalid }"
+                            label="Follow up on"
+                            required
+                            :error="followUp.errors.due_at"
+                        >
+                            <SimpleDateTime
+                                :id="id"
+                                v-model="followUp.due_at"
+                                mode="future"
+                                :shortcuts="[
+                                    { label: 'Tomorrow', days: 1 },
+                                    { label: 'In 3 days', days: 3 },
+                                    { label: 'Next week', days: 7 },
+                                ]"
+                                :invalid="invalid"
+                            />
+                        </FormField>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <FormField
+                            v-slot="{ id, invalid }"
+                            label="Reminder note"
+                            :error="followUp.errors.note"
+                        >
+                            <Input
+                                :id="id"
+                                v-model="followUp.note"
+                                placeholder="Call back about IELTS score"
+                                :aria-invalid="invalid"
+                            />
+                        </FormField>
+                    </div>
                     <p class="text-[11px] text-muted-foreground sm:col-span-2">
                         {{
                             lead.counselor
