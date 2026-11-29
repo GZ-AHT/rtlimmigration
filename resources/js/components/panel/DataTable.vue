@@ -123,7 +123,7 @@ function display(row: Row, column: TableColumn<Row>): string {
                         scope="col"
                         :aria-sort="ariaSort(column)"
                         :class="[
-                            'bg-muted px-[18px] py-3.5 text-[11px] font-bold tracking-[0.2px] whitespace-nowrap text-muted-foreground',
+                            'bg-info-soft/60 px-[18px] py-3.5 text-[11px] font-bold tracking-[0.2px] whitespace-nowrap text-info',
                             columnClass(column),
                         ]"
                     >
@@ -150,7 +150,7 @@ function display(row: Row, column: TableColumn<Row>): string {
                     <th
                         v-if="hasActions"
                         scope="col"
-                        class="bg-muted px-[18px] py-3.5 text-right text-[11px] font-bold text-muted-foreground"
+                        class="bg-info-soft/60 px-[18px] py-3.5 text-right text-[11px] font-bold text-info"
                     >
                         <span class="sr-only">Actions</span>
                     </th>
@@ -190,7 +190,7 @@ function display(row: Row, column: TableColumn<Row>): string {
                     <tr
                         v-for="(row, index) in rows"
                         :key="String(row[rowKey as keyof Row] ?? index)"
-                        class="hover:bg-muted/60"
+                        class="transition-colors hover:bg-info-soft/40"
                     >
                         <td
                             v-for="column in columns"

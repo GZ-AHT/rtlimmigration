@@ -40,7 +40,7 @@
         @endif
         <style>
             html {
-                background-color: #f7f8fa;
+                background-color: #f6f6fb;
             }
 
             html.website {

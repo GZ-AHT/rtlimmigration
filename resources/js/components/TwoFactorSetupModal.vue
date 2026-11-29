@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Form } from '@inertiajs/vue3';
 import { useClipboard } from '@vueuse/core';
-import { Check, Copy, ScanLine } from '@lucide/vue';
+import AppIcon from '@/components/panel/AppIcon.vue';
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 import AlertError from '@/components/AlertError.vue';
 import InputError from '@/components/InputError.vue';
@@ -138,8 +138,10 @@ watch(
                                 class="border-b border-border last:border-b-0"
                             />
                         </div>
-                        <ScanLine
-                            class="relative z-20 size-6 text-foreground"
+                        <AppIcon
+                            name="qr_code_scanner"
+                            :size="24"
+                            class="relative z-20 text-foreground"
                         />
                     </div>
                 </div>
@@ -225,11 +227,15 @@ watch(
                                         @click="copy(manualSetupKey || '')"
                                         class="relative block h-auto border-l border-border px-3 hover:bg-muted"
                                     >
-                                        <Check
-                                            v-if="copied"
-                                            class="w-4 text-green-500"
+                                        <AppIcon
+                                            :name="
+                                                copied
+                                                    ? 'check'
+                                                    : 'content_copy'
+                                            "
+                                            :size="16"
+                                            :class="copied && 'text-success'"
                                         />
-                                        <Copy v-else class="w-4" />
                                     </button>
                                 </template>
                             </div>

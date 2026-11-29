@@ -53,7 +53,7 @@ const linkBase =
                         linkBase,
                         link.active
                             ? 'border-primary bg-primary text-primary-foreground'
-                            : 'bg-card hover:border-ring hover:text-accent-foreground',
+                            : 'bg-card hover:border-info/40 hover:bg-info-soft hover:text-info',
                     ]"
                     >{{ link.label }}</Link
                 >

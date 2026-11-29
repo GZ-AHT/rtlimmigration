@@ -24,12 +24,12 @@ watch(childActive, (active) => {
     }
 });
 
+// Blue icons and hover for moving around; red marks where you are.
 const rowClass =
-    'my-1 flex h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-sm text-sidebar-foreground';
+    'my-1 flex h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-sm text-sidebar-foreground transition-colors [&>.icon:first-child]:text-info';
 const activeClass =
-    'bg-sidebar-accent font-semibold text-sidebar-accent-foreground';
-const hoverClass =
-    'hover:bg-sidebar-accent hover:text-sidebar-accent-foreground';
+    'relative bg-sidebar-accent font-semibold text-sidebar-accent-foreground before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-primary [&>.icon:first-child]:text-sidebar-accent-foreground';
+const hoverClass = 'hover:bg-info-soft hover:text-info';
 </script>
 
 <template>
@@ -41,7 +41,8 @@ const hoverClass =
                 :class="[
                     rowClass,
                     hoverClass,
-                    childActive && 'text-sidebar-accent-foreground',
+                    childActive &&
+                        'font-semibold text-sidebar-accent-foreground [&>.icon:first-child]:text-sidebar-accent-foreground',
                     item.planned && 'opacity-50',
                 ]"
                 :aria-expanded="expanded"
@@ -61,11 +62,12 @@ const hoverClass =
                     <Link
                         v-if="child.href"
                         :href="child.href"
-                        class="flex h-[30px] items-center rounded-md px-3 text-xs text-muted-foreground hover:text-sidebar-accent-foreground"
-                        :class="{
-                            'font-semibold text-sidebar-accent-foreground':
-                                isCurrentOrParentUrl(child.href),
-                        }"
+                        class="flex h-[30px] items-center rounded-md px-3 text-xs transition-colors"
+                        :class="
+                            isCurrentOrParentUrl(child.href)
+                                ? 'bg-sidebar-accent font-semibold text-sidebar-accent-foreground'
+                                : 'text-muted-foreground hover:bg-info-soft hover:text-info'
+                        "
                         :aria-current="
                             isCurrentOrParentUrl(child.href)
                                 ? 'page'
@@ -96,8 +98,7 @@ const hoverClass =
             :href="item.href"
             :class="[
                 rowClass,
-                hoverClass,
-                isCurrentOrParentUrl(item.href) && activeClass,
+                isCurrentOrParentUrl(item.href) ? activeClass : hoverClass,
             ]"
             :aria-current="isCurrentOrParentUrl(item.href) ? 'page' : undefined"
             @click="emit('navigate')"

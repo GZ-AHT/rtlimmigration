@@ -67,7 +67,7 @@ const roleLabel = computed(() =>
         <nav class="flex-1">
             <div v-for="group in navigation" :key="group.label">
                 <p
-                    class="px-6 pt-5 pb-2.5 text-[10px] font-bold tracking-[1.1px] text-muted-foreground uppercase"
+                    class="px-6 pt-5 pb-2.5 text-[10px] font-bold tracking-[1.1px] text-info uppercase"
                 >
                     {{ group.label }}
                 </p>
@@ -83,9 +83,9 @@ const roleLabel = computed(() =>
         </nav>
 
         <div
-            class="mx-4 mt-9 mb-4 flex gap-2.5 rounded-[10px] border p-[13px] text-xs"
+            class="mx-4 mt-9 mb-4 flex gap-2.5 rounded-[10px] border border-info/20 bg-info-soft p-[13px] text-xs"
         >
-            <AppIcon name="shield_person" :size="18" class="text-primary" />
+            <AppIcon name="shield_person" :size="18" class="text-info" />
             <div class="min-w-0">
                 <b class="mb-0.5 block text-[13px]">{{ accessTitle }}</b>
                 <span class="text-muted-foreground">{{

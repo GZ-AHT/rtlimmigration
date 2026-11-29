@@ -7,6 +7,7 @@ import EmptyState from '@/components/panel/EmptyState.vue';
 import PageHeader from '@/components/panel/PageHeader.vue';
 import PanelCard from '@/components/panel/PanelCard.vue';
 import StatCard from '@/components/panel/StatCard.vue';
+import { ACCENT_TILE, accentFor } from '@/lib/accent';
 import { formatDate, relativeTime } from '@/lib/format';
 import { dashboard } from '@/routes/admin';
 import type { ActivityEntry, Stat, TableColumn } from '@/types';
@@ -161,10 +162,11 @@ const columns: TableColumn<Registration>[] = [
                     v-for="action in quickActions"
                     :key="action.href"
                     :href="action.href"
-                    class="flex flex-col items-start gap-2.5 rounded-xl border p-3.5 text-[13px] font-semibold hover:border-ring hover:bg-accent hover:text-accent-foreground"
+                    class="flex flex-col items-start gap-2.5 rounded-xl border p-3.5 text-[13px] font-semibold transition-colors hover:border-info/40 hover:bg-info-soft"
                 >
                     <span
-                        class="grid size-9 place-items-center rounded-[9px] bg-accent text-accent-foreground"
+                        class="grid size-9 place-items-center rounded-[9px]"
+                        :class="ACCENT_TILE[accentFor(action.icon)]"
                     >
                         <AppIcon :name="action.icon" :size="18" />
                     </span>
