@@ -124,7 +124,7 @@ function tryOther(): void {
                         {{ result.band_text }}
                     </p>
                     <div class="mt-8 flex flex-wrap items-center gap-4">
-                        <SiteButton href="/contact" size="lg"
+                        <SiteButton href="#book-consultation" size="lg"
                             >Book a consultation</SiteButton
                         >
                         <Link

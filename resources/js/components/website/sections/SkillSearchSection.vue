@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { router } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { Link, router } from '@inertiajs/vue3';
+import { computed, onMounted, ref } from 'vue';
 import ArrowLink from '@/components/website/ArrowLink.vue';
 import CountryCombobox from '@/components/website/CountryCombobox.vue';
 import type { CountryChoice } from '@/components/website/CountryCombobox.vue';
@@ -9,8 +9,10 @@ import { flag } from '@/lib/flag';
 import type { LinkValue } from '@/types/website';
 
 /**
- * Homepage skill migration search: pick (or type) a destination and open
- * its assessment introduction. Lists only published country assessments.
+ * Skill migration search (homepage and Skilled migration page): pick (or
+ * type) a destination and open its assessment introduction. Lists only
+ * published country assessments. A destination chosen on the homepage
+ * banner arrives preselected.
  */
 const props = defineProps<{
     data: {
@@ -21,19 +23,33 @@ const props = defineProps<{
         button: string;
         link: LinkValue;
     };
-    records: { countries: CountryChoice[] } | null;
+    records: {
+        countries: (CountryChoice & { title: string; summary: string })[];
+        selected: string | null;
+        unavailable: string | null;
+    } | null;
     dark?: boolean;
 }>();
 
-const slug = ref('');
+const slug = ref(props.records?.selected ?? '');
 const query = ref('');
 const error = ref('');
+const root = ref<HTMLElement | null>(null);
+const chosen = computed(
+    () => props.records?.countries.find((c) => c.slug === slug.value) ?? null,
+);
+
+// Arriving with a destination from the banner: show the search, which sits
+// below the page header.
+onMounted(() => {
+    if (props.records?.selected || props.records?.unavailable) {
+        root.value?.scrollIntoView({ block: 'center' });
+    }
+});
 
 function go(): void {
-    const chosen = props.records?.countries.find((c) => c.slug === slug.value);
-
-    if (chosen) {
-        router.visit(chosen.url);
+    if (chosen.value) {
+        router.visit(chosen.value.url);
     } else if (query.value.trim()) {
         router.visit(
             `/skill-migration?q=${encodeURIComponent(query.value.trim())}`,
@@ -46,6 +62,7 @@ function go(): void {
 
 <template>
     <div
+        ref="root"
         class="site-container grid w-full min-w-0 grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_540px] lg:items-center lg:gap-14 xl:grid-cols-[minmax(0,1fr)_620px]"
     >
         <div class="w-full min-w-0">
@@ -102,6 +119,34 @@ function go(): void {
                     <SiteArrow glyph="→" class="shrink-0" />
                 </button>
             </form>
+            <div
+                v-if="chosen"
+                class="mt-3 rounded-xl bg-site-sand px-4 py-3"
+                aria-live="polite"
+            >
+                <p class="text-[15px] font-semibold text-site-ink">
+                    {{ chosen.title }}
+                </p>
+                <p
+                    v-if="chosen.summary"
+                    class="mt-1 text-[13px] leading-[19px] text-site-muted"
+                >
+                    {{ chosen.summary }}
+                </p>
+            </div>
+            <p
+                v-else-if="records?.unavailable && !query"
+                class="mt-3 rounded-xl bg-site-sand px-4 py-3 text-[14px] text-site-ink"
+                role="status"
+            >
+                We don’t have an assessment for {{ records.unavailable }} yet.
+                Choose another destination, or
+                <Link
+                    href="/contact"
+                    class="font-semibold text-site-red hover:underline"
+                    >talk to an adviser</Link
+                >.
+            </p>
             <p
                 v-if="error"
                 class="mt-2.5 flex items-center gap-1.5 text-[13px] font-medium text-site-red"

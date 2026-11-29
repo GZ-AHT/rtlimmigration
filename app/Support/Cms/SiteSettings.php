@@ -150,7 +150,7 @@ class SiteSettings
             'header.cta' => ['label' => 'Apply now', 'url' => '/contact'],
             'footer.cta_title' => 'Your next chapter starts with a conversation.',
             'footer.cta_text' => 'Let’s find the right way forward, together.',
-            'footer.cta_button' => ['label' => 'Book a consultation', 'url' => '/contact'],
+            'footer.cta_button' => ['label' => 'Book a consultation', 'url' => '#book-consultation'],
             'footer.description' => "Personal guidance for your global journey.\nA concern of RTBL Group.",
             'footer.show_newsletter' => false,
             'footer.payment_logos' => [],

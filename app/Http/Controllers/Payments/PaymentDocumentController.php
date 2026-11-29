@@ -3,9 +3,12 @@
 namespace App\Http\Controllers\Payments;
 
 use App\Enums\PaymentStatus;
+use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Models\Payment;
 use App\Models\PaymentRequest;
+use App\Models\Student;
+use App\Policies\StudentPolicy;
 use App\Support\Settings\SettingsRepository;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Gate;
@@ -22,9 +25,9 @@ class PaymentDocumentController extends Controller
     {
         Gate::authorize('view', $paymentRequest);
 
-        $paymentRequest->load(['student.user', 'type', 'file', 'requester', 'payments' => fn ($q) => $q->where('status', PaymentStatus::Confirmed->value)->with('method')]);
+        $paymentRequest->load(['student.user', 'student.profile', 'type', 'file.country', 'requester', 'payments' => fn ($q) => $q->where('status', PaymentStatus::Confirmed->value)->with('method')]);
 
-        return Pdf::loadView('pdf.invoice', ['invoice' => $paymentRequest, 'company' => self::company($settings)])
+        return Pdf::loadView('pdf.invoice', ['invoice' => $paymentRequest, 'company' => self::company($settings), 'copy' => self::copyLabel($paymentRequest->student)])
             ->setPaper('a4')
             ->download($paymentRequest->invoice_number.'.pdf');
     }
@@ -35,11 +38,23 @@ class PaymentDocumentController extends Controller
         // A receipt exists only once the money is confirmed.
         abort_unless($payment->status === PaymentStatus::Confirmed && $payment->receipt_number !== null, 404);
 
-        $payment->load(['request.type', 'request.file', 'student.user', 'method', 'confirmer']);
+        $payment->load(['request.type', 'request.file.country', 'student.user', 'student.profile', 'method', 'confirmer']);
 
-        return Pdf::loadView('pdf.receipt', ['payment' => $payment, 'company' => self::company($settings)])
+        return Pdf::loadView('pdf.receipt', ['payment' => $payment, 'company' => self::company($settings), 'copy' => self::copyLabel($payment->student)])
             ->setPaper('a4')
             ->download($payment->receipt_number.'.pdf');
+    }
+
+    /** The student gets the applicant's copy, the Super Admin and Accounts the office copy, other staff (counselor) the file copy. */
+    private static function copyLabel(Student $student): string
+    {
+        $user = auth()->user();
+
+        return match (true) {
+            StudentPolicy::isOwner($user, $student) => 'APPLICANT’S COPY',
+            $user->isSuperAdmin() || $user->hasRole(Role::Accounts->value) => 'OFFICE COPY',
+            default => 'FILE COPY',
+        };
     }
 
     /** @return array{name: string, tagline: string|null, address: string|null, phone: string|null, email: string|null} */

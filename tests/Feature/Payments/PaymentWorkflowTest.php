@@ -4,6 +4,7 @@ use App\Actions\Payments\PaymentLedger;
 use App\Enums\PaymentRequestStatus;
 use App\Enums\PaymentStatus;
 use App\Enums\Role;
+use App\Http\Controllers\Payments\PaymentDocumentController;
 use App\Models\Counselor;
 use App\Models\Payment;
 use App\Models\PaymentMethod;
@@ -21,6 +22,7 @@ use Database\Seeders\ReferenceDataSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class);
@@ -413,4 +415,48 @@ it('lets Accounts record a bank transfer as received without uploading proof', f
     $this->actingAs($this->student->user)->post(route('portal.payments.store', $second), [
         'payment_method_id' => $this->bank->id, 'amount' => '20000', 'transaction_reference' => 'BANK-56', 'paid_on' => now()->toDateString(),
     ])->assertSessionHasErrors('evidence');
+});
+
+describe('internal note', function () {
+    it('lets Accounts save a private note that the student cannot see or set', function () {
+        $payment = pay($this, raise($this), '20000', 'TX-NOTE');
+
+        $this->actingAs($this->accounts)
+            ->patch(route('accounts.payments.internal-note', $payment), ['internal_note' => 'Matches bank statement'])
+            ->assertSessionHasNoErrors();
+
+        expect($payment->fresh()->internal_note)->toBe('Matches bank statement');
+
+        $this->actingAs($this->accounts)->get(route('accounts.payments.show', $payment))
+            ->assertInertia(fn ($page) => $page->where('payment.internal_note', 'Matches bank statement'));
+
+        $this->actingAs($this->student->user)->get(route('portal.payments.history'))
+            ->assertDontSee('Matches bank statement');
+        expect(Route::has('portal.payments.internal-note'))->toBeFalse();
+    });
+});
+
+describe('document copy label', function () {
+    it('gives the student the applicant copy and staff the file copy', function () {
+        $label = new ReflectionMethod(PaymentDocumentController::class, 'copyLabel');
+
+        $this->actingAs($this->student->user);
+        expect($label->invoke(null, $this->student))->toBe('APPLICANT’S COPY');
+
+        $this->actingAs($this->counselor);
+        expect($label->invoke(null, $this->student))->toBe('FILE COPY');
+
+        $this->actingAs($this->userWithRole(Role::SuperAdmin));
+        expect($label->invoke(null, $this->student))->toBe('OFFICE COPY');
+
+        $this->actingAs($this->accounts);
+        expect($label->invoke(null, $this->student))->toBe('OFFICE COPY');
+    });
+
+    it('prints the label on the invoice page', function () {
+        $invoice = raise($this)->load(['student.user', 'student.profile', 'type', 'file.country', 'payments']);
+        $company = ['name' => 'RTL', 'tagline' => null, 'address' => null, 'phone' => null, 'email' => null];
+
+        expect(view('pdf.invoice', ['invoice' => $invoice, 'company' => $company, 'copy' => 'FILE COPY'])->render())->toContain('FILE COPY');
+    });
 });

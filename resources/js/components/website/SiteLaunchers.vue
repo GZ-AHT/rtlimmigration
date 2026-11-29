@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { Link, usePage } from '@inertiajs/vue3';
+import { usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import ChatLauncher from '@/components/chat/ChatLauncher.vue';
 import AppIcon from '@/components/panel/AppIcon.vue';
+import { openConsultationBooking } from '@/composables/useConsultationBooking';
 import { openGuestChat } from '@/composables/useGuestChat';
 import { useSite } from '@/composables/useSite';
 
@@ -87,12 +88,18 @@ const phone = computed(() => text('general', 'phone').replace(/\s/g, ''));
             </span>
             <span :class="LABEL">WhatsApp</span>
         </a>
-        <Link href="/contact" :class="ACTION" aria-label="Book a consultation">
+        <button
+            type="button"
+            :class="ACTION"
+            aria-label="Book a consultation"
+            aria-haspopup="dialog"
+            @click="openConsultationBooking"
+        >
             <span :class="[TILE, 'bg-site-red text-white']">
                 <AppIcon name="event_available" :size="20" />
             </span>
             <span :class="[LABEL, 'text-site-red']">Book now</span>
-        </Link>
+        </button>
         <button
             v-if="chatAvailable"
             type="button"

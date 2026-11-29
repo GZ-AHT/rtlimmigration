@@ -187,7 +187,7 @@ class SectionHydrator
                 'channels' => array_values(array_filter(ContactChannel::options(), fn ($o) => in_array($o['value'], ['phone', 'email', 'whatsapp', 'video', 'in_person'], true))),
                 'chatEnabled' => app(ChatSecuritySettings::class)->guestChatEnabled(),
             ],
-            'skill_search' => ['countries' => SkillMigrationController::published()->map(fn (array $c) => ['slug' => $c['slug'], 'url' => $c['url'], 'country' => $c['country'], 'iso2' => $c['iso2']])->values()],
+            'skill_search' => $this->skillSearch(),
             'contact_hero' => ['cards' => array_map(fn (array $card) => $this->contactCard($card), $data['cards'])],
             'visit' => $this->visit($data),
             'partner_form' => [
@@ -264,6 +264,27 @@ class SectionHydrator
             'address' => $address,
             'embed' => $embed,
             'map_url' => $link !== '' ? $link : 'https://www.google.com/maps/search/?'.http_build_query(['api' => 1, 'query' => $address]),
+        ];
+    }
+
+    /**
+     * Published assessments for the skill migration search. The homepage
+     * banner opens the page with ?country=ID: that destination's assessment
+     * is preselected, or its name is returned when it has none yet.
+     *
+     * @return array<string, mixed>
+     */
+    private function skillSearch(): array
+    {
+        $assessments = SkillMigrationController::published();
+        $id = $this->request->integer('country');
+        $country = $id > 0 ? Country::destinations()->find($id) : null;
+        $selected = $country ? $assessments->firstWhere('iso2', strtolower($country->iso2)) : null;
+
+        return [
+            'countries' => $assessments,
+            'selected' => $selected['slug'] ?? null,
+            'unavailable' => $country && ! $selected ? $country->name : null,
         ];
     }
 

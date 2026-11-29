@@ -197,6 +197,10 @@ class WebsiteContentSeeder extends Seeder
         ];
 
         foreach ($this->services() as $slug => [$title, $sections]) {
+            if ($slug === 'skilled-migration') {
+                $sections = $this->withSkillSearch($sections);
+            }
+
             $pages[] = [null, $slug, $title, $sections, 'services'];
         }
 
@@ -209,6 +213,23 @@ class WebsiteContentSeeder extends Seeder
             $at = array_search('stats', array_column($sections, 'type'), true);
             array_splice($sections, $at === false ? count($sections) : $at + 1, 0, [$this->skillSearch()]);
             $home->update(['sections' => $sanitizer->clean($sections)]);
+        }
+
+        // The Skilled migration page (where the banner's tab leads) gets the
+        // assessment search too, under its header.
+        $skilled = Page::query()->where('slug', 'skilled-migration')->first();
+        if ($skilled && ! in_array('skill_search', array_column($skilled->sections, 'type'), true)) {
+            $skilled->update(['sections' => $sanitizer->clean($this->withSkillSearch($skilled->sections))]);
+        }
+
+        // "Book a consultation" buttons that still open the Contact page now
+        // open the video consultation popup.
+        foreach (Page::query()->get() as $page) {
+            $sections = $this->withBookingLinks($page->sections);
+
+            if ($sections !== $page->sections) {
+                $page->update(['sections' => $sanitizer->clean($sections)]);
+            }
         }
 
         // Homepages made before the second banner design get it, hidden, after the first.
@@ -295,7 +316,7 @@ class WebsiteContentSeeder extends Seeder
                 'title' => 'Your future.',
                 'title_accent' => "Without\nborders.",
                 'description' => 'From choosing your course to preparing your visa application, your next chapter starts with expert guidance.',
-                'primary' => $this->link('Book a consultation', '/contact'),
+                'primary' => $this->link('Book a consultation', '#book-consultation'),
                 'secondary' => $this->link('Explore our services', '/student-visa'),
                 'image' => $this->img('hero-campus.png'),
                 'image_caption' => 'STUDY ABROAD, WITH RTL',
@@ -385,7 +406,34 @@ class WebsiteContentSeeder extends Seeder
     }
 
     /**
-     * Homepage skill migration search (country-based assessments).
+     * @param  array<array-key, mixed>  $value
+     * @return array<array-key, mixed>
+     */
+    private function withBookingLinks(array $value): array
+    {
+        if (($value['label'] ?? null) === 'Book a consultation' && ($value['url'] ?? null) === '/contact') {
+            $value['url'] = '#book-consultation';
+        }
+
+        return array_map(fn (mixed $item) => is_array($item) ? $this->withBookingLinks($item) : $item, $value);
+    }
+
+    /**
+     * Puts the assessment search right after the page header.
+     *
+     * @param  list<array<string, mixed>>  $sections
+     * @return list<array<string, mixed>>
+     */
+    private function withSkillSearch(array $sections): array
+    {
+        $at = array_search('page_hero', array_column($sections, 'type'), true);
+        array_splice($sections, $at === false ? 0 : $at + 1, 0, [$this->skillSearch()]);
+
+        return $sections;
+    }
+
+    /**
+     * Skill migration search (country-based assessments).
      *
      * @return array<string, mixed>
      */
@@ -414,7 +462,7 @@ class WebsiteContentSeeder extends Seeder
             'title' => 'Your future.',
             'title_accent' => 'Without borders.',
             'description' => "From choosing your course to preparing your visa application,\nyour next chapter starts with expert guidance.",
-            'primary' => $this->link('Book a consultation', '/contact'),
+            'primary' => $this->link('Book a consultation', '#book-consultation'),
             'secondary' => $this->link('Explore our services', '/student-visa'),
             'media_type' => 'image',
             'image' => $this->img('hero-campus.png'),
@@ -685,7 +733,7 @@ class WebsiteContentSeeder extends Seeder
     private function services(): array
     {
         $service = fn (string $eyebrow, string $title, string $intro, string $image, string $body, array $steps, ?string $level = null) => [
-            $this->s('page_hero', ['eyebrow' => $eyebrow, 'title' => $title, 'description' => $intro, 'button' => $this->link('Book a consultation', '/contact'), 'image' => $this->img($image)], ['background' => 'blush', 'spacing' => 'none']),
+            $this->s('page_hero', ['eyebrow' => $eyebrow, 'title' => $title, 'description' => $intro, 'button' => $this->link('Book a consultation', '#book-consultation'), 'image' => $this->img($image)], ['background' => 'blush', 'spacing' => 'none']),
             $this->s('image_text', ['eyebrow' => 'HOW WE HELP', 'title' => 'Clear advice at every step.', 'content' => $body, 'image' => $this->img('about-team.jpg'), 'image_side' => 'right', 'link' => $this->link('Talk to an adviser', '/contact')]),
             $this->s('features', ['eyebrow' => 'THE PROCESS', 'title' => 'What working with us looks like.', 'items' => $steps], ['background' => 'sand']),
             ...($level ? [$this->s('pathways', [

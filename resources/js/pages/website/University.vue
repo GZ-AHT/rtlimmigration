@@ -346,7 +346,7 @@ const facts = computed(() =>
                     An adviser can check your eligibility and guide your
                     application.
                 </p>
-                <SiteButton href="/contact" class="mt-4 w-full"
+                <SiteButton href="#book-consultation" class="mt-4 w-full"
                     >Book a consultation</SiteButton
                 >
             </div>

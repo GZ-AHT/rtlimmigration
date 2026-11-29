@@ -302,3 +302,34 @@ it('adds the skill migration search to an existing homepage once', function () {
 
     expect(collect($home->fresh()->sections)->where('type', 'skill_search')->count())->toBe(1);
 });
+
+it('offers the assessments on the Skilled migration page, with the banner destination preselected', function () {
+    $search = fn (AssertableInertia $page) => collect($page->toArray()['props']['sections'])->firstWhere('type', 'skill_search')['records'];
+    $records = function (array $query) use ($search): array {
+        $found = [];
+        $this->get('/skilled-migration?'.http_build_query($query))->assertOk()
+            ->assertInertia(function (AssertableInertia $page) use ($search, &$found) {
+                $found = $search($page);
+            });
+
+        return $found;
+    };
+    $japan = Country::create(['name' => 'Japan', 'iso2' => 'JP', 'is_destination' => true, 'is_active' => true]);
+
+    expect($records([]))->toMatchArray(['selected' => null, 'unavailable' => null])
+        ->and($records([])['countries'])->toHaveCount(5)
+        ->and($records(['country' => Country::where('iso2', 'CA')->value('id')]))->toMatchArray(['selected' => 'canada', 'unavailable' => null])
+        ->and($records(['country' => $japan->id]))->toMatchArray(['selected' => null, 'unavailable' => 'Japan'])
+        ->and($records(['country' => 'nonsense']))->toMatchArray(['selected' => null, 'unavailable' => null]);
+});
+
+it('adds the skill migration search to an existing Skilled migration page once', function () {
+    $page = Page::where('slug', 'skilled-migration')->first();
+    $page->update(['sections' => array_values(array_filter($page->sections, fn ($s) => $s['type'] !== 'skill_search'))]);
+
+    $this->seed(WebsiteContentSeeder::class);
+    $this->seed(WebsiteContentSeeder::class);
+
+    $types = array_column($page->fresh()->sections, 'type');
+    expect(array_keys($types, 'skill_search'))->toBe([1]);
+});
