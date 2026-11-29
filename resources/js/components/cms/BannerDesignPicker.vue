@@ -76,7 +76,7 @@ function choose(type: string): void {
                 class="flex flex-col gap-3 rounded-[12px] border-2 p-3.5 transition-colors"
                 :class="
                     active === d.type
-                        ? 'border-primary bg-accent/40'
+                        ? 'border-primary bg-primary/5'
                         : 'border-border'
                 "
             >

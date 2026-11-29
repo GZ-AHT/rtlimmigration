@@ -177,9 +177,8 @@ function submit(): void {
                             :key="role.value"
                             class="flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2.5 text-[13px] hover:border-ring"
                             :class="{
-                                'border-primary bg-accent': form.roles.includes(
-                                    role.value,
-                                ),
+                                'border-primary bg-primary/5':
+                                    form.roles.includes(role.value),
                             }"
                         >
                             <Checkbox
@@ -221,7 +220,7 @@ function submit(): void {
                             :key="s.value"
                             class="flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2.5 text-[13px]"
                             :class="{
-                                'border-primary bg-accent':
+                                'border-primary bg-primary/5':
                                     form.status === s.value,
                             }"
                         >

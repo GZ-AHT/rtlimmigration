@@ -24,14 +24,19 @@ const active = defineModel<string>({ required: true });
             :class="
                 active === tab.key
                     ? 'border-primary font-bold text-primary'
-                    : 'border-transparent text-muted-foreground hover:text-foreground'
+                    : 'border-transparent text-muted-foreground hover:border-info/40 hover:text-info'
             "
             @click="active = tab.key"
         >
             {{ tab.label }}
             <span
                 v-if="tab.count !== undefined"
-                class="ml-1 rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-bold"
+                class="ml-1 rounded-full px-1.5 py-0.5 text-[10px] font-bold"
+                :class="
+                    active === tab.key
+                        ? 'bg-danger-soft text-danger'
+                        : 'bg-info-soft text-info'
+                "
                 >{{ tab.count }}</span
             >
         </button>

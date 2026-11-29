@@ -33,7 +33,7 @@ const max = computed(() => Math.max(1, ...props.data.map((d) => d.value)));
                 v-for="d in data"
                 :key="d.label"
                 role="listitem"
-                class="group relative min-w-[8px] flex-1 rounded-t-[5px] bg-gradient-to-b from-[#ff6b6b] to-primary transition-opacity hover:opacity-85"
+                class="group relative min-w-[8px] flex-1 rounded-t-[5px] bg-info transition-colors hover:bg-primary"
                 :style="{
                     height: `${Math.max(d.value ? 3 : 0, (d.value / max) * 100)}%`,
                 }"

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link, router } from '@inertiajs/vue3';
-import { Globe, LogOut, Settings } from '@lucide/vue';
+import AppIcon from '@/components/panel/AppIcon.vue';
 import {
     DropdownMenuGroup,
     DropdownMenuItem,
@@ -32,8 +32,13 @@ defineProps<Props>();
     <DropdownMenuSeparator />
     <DropdownMenuGroup>
         <DropdownMenuItem :as-child="true">
-            <a class="flex w-full cursor-pointer items-center" href="/">
-                <Globe class="mr-2 h-4 w-4" />
+            <a
+                class="flex w-full cursor-pointer items-center"
+                href="/"
+                target="_blank"
+                rel="noopener"
+            >
+                <AppIcon name="language" :size="16" class="mr-2" />
                 Visit website
             </a>
         </DropdownMenuItem>
@@ -43,7 +48,7 @@ defineProps<Props>();
                 :href="edit()"
                 prefetch
             >
-                <Settings class="mr-2 h-4 w-4" />
+                <AppIcon name="settings" :size="16" class="mr-2" />
                 Settings
             </Link>
         </DropdownMenuItem>
@@ -57,7 +62,7 @@ defineProps<Props>();
             as="button"
             data-test="logout-button"
         >
-            <LogOut class="mr-2 h-4 w-4" />
+            <AppIcon name="logout" :size="16" class="mr-2 align-text-bottom" />
             Log out
         </Link>
     </DropdownMenuItem>

@@ -113,7 +113,7 @@ function size(bytes: number): string {
             class="flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed px-4 py-6 text-center transition-colors"
             :class="[
                 dragging
-                    ? 'border-primary bg-accent'
+                    ? 'border-primary bg-primary/5'
                     : 'bg-muted hover:border-ring',
                 shownError && 'border-danger',
             ]"

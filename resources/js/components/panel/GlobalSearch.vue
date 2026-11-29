@@ -154,7 +154,7 @@ onBeforeUnmount(() => {
                 :aria-activedescendant="
                     active >= 0 ? `${listId}-${active}` : undefined
                 "
-                class="h-10 w-full rounded-lg border bg-muted pr-12 pl-10 text-[13px] outline-none placeholder:text-muted-foreground focus:border-ring focus:bg-card focus:ring-3 focus:ring-accent"
+                class="h-10 w-full rounded-lg border bg-muted pr-2 pl-10 text-[13px] outline-none placeholder:text-muted-foreground focus:border-ring focus:bg-card focus:ring-3 focus:ring-accent lg:pr-12"
                 @focus="open = true"
                 @keydown="onKeydown"
             />

@@ -17,9 +17,10 @@ const toneClass: Record<Tone, string> = {
 
 <template>
     <span
-        class="inline-flex items-center rounded-full px-[9px] py-[5px] text-[10px] leading-none font-bold whitespace-nowrap"
+        class="inline-flex items-center gap-1.5 rounded-full border border-current/20 px-[9px] py-[4px] text-[10px] leading-none font-bold whitespace-nowrap"
         :class="toneClass[tone]"
     >
+        <span class="size-1.5 rounded-full bg-current" aria-hidden="true" />
         {{ label }}
     </span>
 </template>

@@ -41,7 +41,7 @@ const roleLabel = computed(() => {
 
 <template>
     <header
-        class="sticky top-0 z-10 flex h-[66px] items-center gap-3 border-b bg-card px-4 md:h-20 md:gap-6 md:px-[30px]"
+        class="sticky top-0 z-10 flex h-[66px] items-center gap-2 border-b bg-card px-3 sm:gap-3 sm:px-4 md:h-20 md:gap-6 md:px-[30px]"
     >
         <button
             type="button"
@@ -55,23 +55,33 @@ const roleLabel = computed(() => {
         </button>
 
         <p
-            class="hidden text-[13px] whitespace-nowrap text-muted-foreground lg:block"
+            class="hidden text-[13px] whitespace-nowrap text-muted-foreground lg:block [&>span]:font-semibold [&>span]:text-info"
         >
-            {{ area?.label }}&nbsp; / &nbsp;<b
-                class="font-semibold text-foreground"
-                >{{ current }}</b
-            >
+            <span>{{ area?.label }}</span
+            >&nbsp; / &nbsp;<b class="font-semibold text-foreground">{{
+                current
+            }}</b>
         </p>
 
         <GlobalSearch />
 
-        <div class="ml-auto flex items-center gap-1.5 md:gap-3">
+        <div class="ml-auto flex items-center gap-0.5 sm:gap-1.5 md:gap-3">
+            <a
+                href="/"
+                target="_blank"
+                rel="noopener"
+                class="grid size-9 shrink-0 place-items-center rounded-lg text-info transition-colors hover:bg-info-soft focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                aria-label="Visit website (opens in a new tab)"
+                title="Visit website"
+            >
+                <AppIcon name="language" />
+            </a>
             <AppearanceToggle />
             <NotificationBell />
 
             <DropdownMenu>
                 <DropdownMenuTrigger
-                    class="flex items-center gap-2.5 rounded-lg py-1 pr-1 text-left text-[13px] md:border-l md:pl-[18px]"
+                    class="flex items-center gap-2.5 rounded-lg py-1 pr-1 text-left text-[13px] md:rounded-l-none md:border-l md:pl-[18px]"
                     aria-label="Account menu"
                 >
                     <span
