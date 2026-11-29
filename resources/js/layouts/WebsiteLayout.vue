@@ -96,6 +96,7 @@ const theme = computed(() => {
         />
     </Head>
     <div
+        id="site-root"
         class="flex min-h-screen flex-col overflow-x-clip bg-white font-site text-site-ink antialiased [&_h1]:font-site-heading [&_h2]:font-site-heading [&_h3]:font-site-heading"
         :style="theme"
     >
