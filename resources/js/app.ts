@@ -1,10 +1,12 @@
 import { createInertiaApp, router } from '@inertiajs/vue3';
+import PrimeVue from 'primevue/config';
 import { initializeTheme } from '@/composables/useAppearance';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import PanelLayout from '@/layouts/PanelLayout.vue';
 import WebsiteLayout from '@/layouts/WebsiteLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
 import { initializeFlashToast } from '@/lib/flashToast';
+import { primeVueOptions } from '@/lib/primevue';
 import { initializeChatWidget } from '@/lib/tawk';
 
 const appName = import.meta.env.VITE_APP_NAME || 'RTL Immigration';
@@ -31,6 +33,7 @@ void createInertiaApp({
         }
     },
     withApp: (app) => {
+        app.use(PrimeVue, primeVueOptions);
         app.directive('focus', {
             mounted: (el: HTMLElement, shouldFocus) => {
                 if (shouldFocus.value !== false) {

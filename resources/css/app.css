@@ -1,3 +1,6 @@
+/* PrimeVue (the date picker) sits under components and utilities. */
+@layer theme, base, primevue, components, utilities;
+
 @import 'tailwindcss';
 
 @import 'tw-animate-css';
@@ -562,4 +565,17 @@
     .consult-back-leave-active {
         transition: none;
     }
+}
+
+/* Video booking calendar: website red, with the bookable days tinted. */
+.booking-calendar {
+    --p-datepicker-date-selected-background: var(--color-site-red);
+    --p-datepicker-panel-border-color: var(--color-site-line);
+}
+
+.booking-calendar
+    .p-datepicker-day:not(.p-disabled):not(.p-datepicker-day-selected) {
+    background: color-mix(in srgb, var(--color-site-red) 12%, transparent);
+    color: var(--color-site-red);
+    font-weight: 600;
 }

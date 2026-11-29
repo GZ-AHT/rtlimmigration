@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppDatePicker from '@/components/AppDatePicker.vue';
 import { useForm } from '@inertiajs/vue3';
 import { computed, watch } from 'vue';
 import FileUpload from '@/components/panel/FileUpload.vue';
@@ -153,12 +154,11 @@ function submit(): void {
                         hint="For passports, test results…"
                         :error="form.errors.expires_at"
                     >
-                        <Input
+                        <AppDatePicker
                             :id="id"
                             v-model="form.expires_at"
-                            type="date"
-                            :aria-invalid="invalid"
-                            :aria-describedby="describedBy"
+                            :invalid="invalid"
+                            :described-by="describedBy"
                         />
                     </FormField>
                 </div>

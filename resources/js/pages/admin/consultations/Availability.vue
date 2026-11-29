@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppDatePicker from '@/components/AppDatePicker.vue';
 import { Head, router, useForm } from '@inertiajs/vue3';
 import { reactive, ref } from 'vue';
 import AppIcon from '@/components/panel/AppIcon.vue';
@@ -264,13 +265,13 @@ function save(): void {
                         />
                         {{ label }}
                     </label>
-                    <Input
+                    <AppDatePicker
                         v-model="form.weekly[key].start"
                         type="time"
                         :disabled="!form.weekly[key].enabled"
                         :aria-label="`${label} opens`"
                     />
-                    <Input
+                    <AppDatePicker
                         v-model="form.weekly[key].end"
                         type="time"
                         :disabled="!form.weekly[key].enabled"
@@ -297,14 +298,14 @@ function save(): void {
                     :key="i"
                     class="flex flex-wrap items-center gap-2"
                 >
-                    <Input
+                    <AppDatePicker
                         v-model="b.start"
                         type="time"
                         class="w-32"
                         :aria-label="`Break ${i + 1} starts`"
                     />
                     <span class="text-muted-foreground">to</span>
-                    <Input
+                    <AppDatePicker
                         v-model="b.end"
                         type="time"
                         class="w-32"
@@ -348,26 +349,23 @@ function save(): void {
                     :key="i"
                     class="flex flex-wrap items-center gap-2 rounded-lg border p-3"
                 >
-                    <Input
+                    <AppDatePicker
                         v-model="b.date"
-                        type="date"
                         class="w-44"
                         :aria-label="`Blocked date ${i + 1}`"
                     />
-                    <Input
-                        :model-value="b.from ?? ''"
+                    <AppDatePicker
+                        :model-value="b.from"
                         type="time"
-                        @update:model-value="
-                            (v) => (b.from = String(v) || null)
-                        "
+                        @update:model-value="(v) => (b.from = v || null)"
                         class="w-32"
                         :aria-label="`From ${i + 1}`"
                     />
                     <span class="text-muted-foreground">to</span>
-                    <Input
-                        :model-value="b.to ?? ''"
+                    <AppDatePicker
+                        :model-value="b.to"
                         type="time"
-                        @update:model-value="(v) => (b.to = String(v) || null)"
+                        @update:model-value="(v) => (b.to = v || null)"
                         class="w-32"
                         :aria-label="`To ${i + 1}`"
                     />

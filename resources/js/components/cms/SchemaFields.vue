@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppDatePicker from '@/components/AppDatePicker.vue';
 import AppIcon from '@/components/panel/AppIcon.vue';
 import GalleryField from '@/components/cms/GalleryField.vue';
 import ImageField from '@/components/cms/ImageField.vue';
@@ -195,7 +196,7 @@ const optionList = (o?: Record<string, string>) =>
             </FormField>
 
             <FormField
-                v-else-if="field.type === 'secret' || field.type === 'datetime'"
+                v-else-if="field.type === 'secret'"
                 v-slot="{ id, invalid, describedBy }"
                 :label="field.label"
                 :error="err(String(key))"
@@ -203,13 +204,8 @@ const optionList = (o?: Record<string, string>) =>
             >
                 <Input
                     :id="id"
-                    :type="
-                        field.type === 'secret' ? 'password' : 'datetime-local'
-                    "
-                    :autocomplete="
-                        field.type === 'secret' ? 'new-password' : undefined
-                    "
-                    :class="field.type === 'datetime' ? 'max-w-64' : ''"
+                    type="password"
+                    autocomplete="new-password"
                     :model-value="str(String(key))"
                     :maxlength="field.max"
                     :aria-invalid="invalid"
@@ -217,6 +213,24 @@ const optionList = (o?: Record<string, string>) =>
                     @update:model-value="
                         (v: string | number) => set(String(key), String(v))
                     "
+                />
+            </FormField>
+
+            <FormField
+                v-else-if="field.type === 'datetime'"
+                v-slot="{ id, invalid, describedBy }"
+                :label="field.label"
+                :error="err(String(key))"
+                :hint="field.hint"
+            >
+                <AppDatePicker
+                    :id="id"
+                    type="datetime"
+                    class="max-w-64"
+                    :model-value="str(String(key))"
+                    :invalid="invalid"
+                    :described-by="describedBy"
+                    @update:model-value="(v) => set(String(key), v ?? '')"
                 />
             </FormField>
 

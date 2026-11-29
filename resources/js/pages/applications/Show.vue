@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppDatePicker from '@/components/AppDatePicker.vue';
 import { Head, Link, router, setLayoutProps, useForm } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import { toast } from 'vue-sonner';
@@ -328,11 +329,11 @@ const facts = computed(() =>
                         hint="Leave empty if the student should arrange a time."
                         :error="update.errors.office_visit_at"
                     >
-                        <Input
+                        <AppDatePicker
                             :id="id"
                             v-model="update.office_visit_at"
-                            type="datetime-local"
-                            :aria-invalid="invalid"
+                            type="datetime"
+                            :invalid="invalid"
                         />
                     </FormField>
 
@@ -503,10 +504,10 @@ const facts = computed(() =>
                         v-slot="{ id }"
                         :label="application.labels.schedule"
                         :error="details.errors.scheduled_at"
-                        ><Input
+                        ><AppDatePicker
                             :id="id"
                             v-model="details.scheduled_at"
-                            type="datetime-local"
+                            type="datetime"
                     /></FormField>
                     <FormField
                         v-if="application.kind === 'exam'"

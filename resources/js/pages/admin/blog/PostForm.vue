@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppDatePicker from '@/components/AppDatePicker.vue';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import ImageField from '@/components/cms/ImageField.vue';
@@ -247,11 +248,11 @@ const deleting = ref(false);
                             :error="err('published_at')"
                             hint="A future date schedules the post."
                         >
-                            <Input
+                            <AppDatePicker
                                 :id="id"
                                 v-model="form.published_at"
-                                type="datetime-local"
-                                :aria-describedby="describedBy"
+                                type="datetime"
+                                :described-by="describedBy"
                             />
                         </FormField>
                         <label class="flex items-center gap-2 text-[13px]">

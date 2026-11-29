@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppDatePicker from '@/components/AppDatePicker.vue';
 import { Head, Link, router, setLayoutProps, useForm } from '@inertiajs/vue3';
 import { watch } from 'vue';
 import FormField from '@/components/panel/FormField.vue';
@@ -140,13 +141,12 @@ function submit(): void {
                     hint="Shown as overdue after this date."
                     :error="form.errors.due_date"
                 >
-                    <Input
+                    <AppDatePicker
                         :id="id"
                         v-model="form.due_date"
-                        type="date"
                         :min="minDate"
-                        :aria-invalid="invalid"
-                        :aria-describedby="describedBy"
+                        :invalid="invalid"
+                        :described-by="describedBy"
                     />
                 </FormField>
                 <FormField

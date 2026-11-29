@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AppDatePicker from '@/components/AppDatePicker.vue';
 import { useForm } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import FileUpload from '@/components/panel/FileUpload.vue';
@@ -117,12 +118,11 @@ function submit(): void {
                 required
                 :error="form.errors.paid_on"
             >
-                <Input
+                <AppDatePicker
                     :id="id"
                     v-model="form.paid_on"
-                    type="date"
                     :max="today"
-                    :aria-invalid="invalid"
+                    :invalid="invalid"
                 />
             </FormField>
         </div>
