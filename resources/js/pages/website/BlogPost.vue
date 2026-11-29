@@ -204,7 +204,9 @@ async function submit(): Promise<void> {
                         <p class="mt-2 text-[13px] text-site-on-dark">
                             Talk to an adviser for advice on your situation.
                         </p>
-                        <SiteButton href="/contact" class="mt-4 w-full"
+                        <SiteButton
+                            href="#book-consultation"
+                            class="mt-4 w-full"
                             >Book a consultation</SiteButton
                         >
                     </div>

@@ -1,11 +1,16 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
+import {
+    CONSULTATION_LINK,
+    openConsultationBooking,
+} from '@/composables/useConsultationBooking';
 import { isInternal } from '@/composables/useSite';
 
 /**
  * A website link from CMS data: Inertia navigation for site paths, a plain
- * anchor for #anchors, mailto:, tel: and other sites (new tab for those).
+ * anchor for #anchors, mailto:, tel: and other sites (new tab for those),
+ * and a button for the video consultation booking popup.
  */
 const props = defineProps<{ href: string; newTab?: boolean }>();
 
@@ -14,7 +19,16 @@ const external = computed(() => /^https?:\/\//i.test(props.href));
 </script>
 
 <template>
-    <Link v-if="internal" :href="href"><slot /></Link>
+    <button
+        v-if="href === CONSULTATION_LINK"
+        type="button"
+        class="cursor-pointer"
+        aria-haspopup="dialog"
+        @click="openConsultationBooking"
+    >
+        <slot />
+    </button>
+    <Link v-else-if="internal" :href="href"><slot /></Link>
     <a
         v-else
         :href="href"
