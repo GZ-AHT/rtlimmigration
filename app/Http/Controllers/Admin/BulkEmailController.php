@@ -103,7 +103,7 @@ class BulkEmailController extends Controller
         }
 
         $user = $request->user();
-        $signature = $user->emailSignature?->body;
+        $signature = $user->emailSignature;
 
         $campaign = DB::transaction(function () use ($data, $audience, $accountId, $recipients, $user, $sender, $renderer, $signature) {
             $campaign = EmailCampaign::create([

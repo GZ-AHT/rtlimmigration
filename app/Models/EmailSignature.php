@@ -12,11 +12,26 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @property int $id
  * @property int $user_id
- * @property string $body
+ * @property string $body Plain text, or the finished HTML for "rich" and "template".
+ * @property string $format "text", "rich" or "template"
+ * @property array{template: string, fields: array<string, mixed>}|null $design
  */
-#[Fillable(['user_id', 'body'])]
+#[Fillable(['user_id', 'body', 'format', 'design'])]
 class EmailSignature extends Model
 {
+    protected $attributes = ['format' => 'text'];
+
+    protected function casts(): array
+    {
+        return ['design' => 'array'];
+    }
+
+    /** The signature as it goes under an email. Plain text is escaped. */
+    public function html(): string
+    {
+        return $this->format === 'text' ? nl2br(e(str_replace("\r\n", "\n", trim($this->body))), false) : $this->body;
+    }
+
     /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
