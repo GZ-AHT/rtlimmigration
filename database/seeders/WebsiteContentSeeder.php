@@ -402,6 +402,18 @@ class WebsiteContentSeeder extends Seeder
                 'title' => "Big questions.\nClear answers.",
                 'description' => 'A little clarity before your next step.',
             ], ['background' => 'sand']),
+            $this->s('partner', [
+                'eyebrow' => 'PARTNER WITH RTL BANGLADESH',
+                'title' => "Stronger partnerships.\nBrighter futures.",
+                'description' => 'Join our network of education and referral partners.',
+                'image' => $this->img('about-hero.jpg'),
+                'benefits' => [
+                    ['text' => 'Work with an experienced team'],
+                    ['text' => 'Support every next step'],
+                    ['text' => 'Grow through collaboration'],
+                ],
+                'button' => $this->link('Become a partner', '/become-a-partner'),
+            ], ['background' => 'surface']),
         ];
     }
 

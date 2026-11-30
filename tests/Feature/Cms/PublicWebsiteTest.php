@@ -590,3 +590,32 @@ it('keeps a banner height for each screen size and ignores unknown values', func
         // Existing pages saved before this setting behave as before: as tall as the content.
         ->and($clean[2]['data'])->toMatchArray(['height_tablet' => 'auto', 'height_mobile' => 'auto']);
 });
+
+it('adds the partner section to an existing homepage once, ready to edit', function () {
+    $home = Page::where('system_key', 'home')->firstOrFail();
+    $before = array_values(array_filter($home->sections, fn (array $s) => $s['type'] !== 'partner'));
+    $seeded = collect($home->sections)->firstWhere('type', 'partner');
+    $home->update(['sections' => $before]);
+    $migration = require database_path('migrations/2026_12_03_000000_add_partner_section_to_home.php');
+
+    $migration->up();
+    $migration->up();
+
+    $sections = $home->fresh()->sections;
+    $added = $sections[count($sections) - 1];
+
+    expect($sections)->toHaveCount(count($before) + 1)
+        ->and(array_slice($sections, 0, -1))->toEqual($before)
+        ->and($added['data'])->toEqual($seeded['data'])
+        ->and($added['settings'])->toEqual($seeded['settings'])
+        // Saving in the editor keeps every value.
+        ->and(app(SectionSanitizer::class)->clean([$added])[0])->toEqual($added);
+
+    // The public page leaves out hidden sections, so count only shown ones.
+    $last = count(array_filter($sections, fn (array $s) => $s['enabled'])) - 1;
+
+    $this->get('/')->assertInertia(fn (AssertableInertia $page) => $page
+        ->where("sections.{$last}.type", 'partner')
+        ->where("sections.{$last}.data.button.url", '/become-a-partner')
+        ->where("sections.{$last}.data.image.alt", 'Students studying, advising and graduating abroad'));
+});
