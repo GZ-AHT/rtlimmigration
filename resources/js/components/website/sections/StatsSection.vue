@@ -21,6 +21,7 @@ defineProps<{
             <div
                 v-for="(item, i) in data.items"
                 :key="i"
+                data-fx="stat"
                 class="lg:border-l lg:border-[#ded5d1] lg:pl-6 lg:first:border-0 lg:first:pl-0"
                 :class="i % 2 === 1 && 'border-l border-[#ded5d1] pl-5 lg:pl-6'"
             >

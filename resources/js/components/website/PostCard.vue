@@ -10,6 +10,8 @@ defineProps<{ post: PostCard }>();
 
 <template>
     <article
+        data-fx="card"
+        data-tilt="8"
         class="group relative flex h-full flex-col rounded-[20px] bg-site-sand p-3 transition-shadow hover:shadow-[0_12px_30px_rgba(0,0,0,0.1)]"
     >
         <SiteImg

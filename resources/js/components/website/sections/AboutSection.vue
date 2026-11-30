@@ -24,13 +24,14 @@ defineProps<{
     <div
         class="site-container grid items-center gap-10 max-sm:gap-6 lg:grid-cols-[588px_1fr] lg:gap-[76px]"
     >
-        <div v-if="data.image" class="relative">
+        <div v-if="data.image" class="relative" data-fx="photo" data-tilt="8">
             <SiteImg
                 :image="data.image"
-                class="aspect-[588/496] w-full rounded-[24px] max-sm:aspect-[4/3]"
+                class="relative aspect-[588/496] w-full rounded-[24px] max-sm:aspect-[4/3]"
             />
             <div
                 v-if="data.caption || data.caption_eyebrow"
+                data-fx="float"
                 class="absolute right-4 bottom-4 left-4 rounded-[16px] bg-white px-[22px] py-4 sm:right-6 sm:bottom-7 sm:left-6"
             >
                 <p

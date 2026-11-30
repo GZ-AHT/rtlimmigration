@@ -20,6 +20,7 @@ withDefaults(
 <template>
     <SiteLink
         :href="href"
+        data-fx="btn"
         class="inline-flex items-center justify-center gap-2.5 rounded-site-btn px-5 font-semibold whitespace-nowrap transition-colors focus-visible:ring-4 focus-visible:outline-none"
         :class="[
             size === 'lg'

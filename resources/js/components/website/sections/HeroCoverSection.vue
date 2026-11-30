@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, inject } from 'vue';
 import ArrowLink from '@/components/website/ArrowLink.vue';
 import BannerMedia from '@/components/website/BannerMedia.vue';
+import HeroGlobe from '@/components/website/HeroGlobe.vue';
+import { HOME_3D } from '@/composables/useHome3d';
 import PathwayFinder from '@/components/website/PathwayFinder.vue';
 import SiteButton from '@/components/website/SiteButton.vue';
 import {
@@ -23,6 +25,7 @@ const props = defineProps<{
     records: { countries: Option[]; levels: Option[]; action: string } | null;
 }>();
 
+const home3d = inject(HOME_3D, false);
 const overlay = computed(() => overlayStyle(props.data));
 const mobileOverlay = computed(() => mobileOverlayStyle(props.data));
 const centered = computed(() => props.data.text_align === 'center');
@@ -42,6 +45,7 @@ const HEIGHTS: Record<string, string> = {
         :mobile-video="data.mobile_video"
         eager
         class="isolate"
+        data-fx="hero"
     >
         <div
             v-if="overlay"
@@ -55,6 +59,7 @@ const HEIGHTS: Record<string, string> = {
             :style="mobileOverlay"
             aria-hidden="true"
         />
+        <div v-if="home3d" data-fx="hero-light" aria-hidden="true" />
         <div
             class="relative site-container flex flex-col pt-12 pb-8 max-lg:gap-6 max-sm:pt-6 max-sm:pb-5 sm:max-lg:pt-9 sm:max-lg:pb-6 lg:pt-[57px] lg:pb-[33px]"
             :class="[
@@ -63,7 +68,8 @@ const HEIGHTS: Record<string, string> = {
             ]"
         >
             <div
-                class="max-w-[650px]"
+                data-fx="hero-copy"
+                class="relative max-w-[650px]"
                 :class="centered && 'mx-auto text-center'"
             >
                 <p
@@ -115,6 +121,8 @@ const HEIGHTS: Record<string, string> = {
             >
                 {{ data.image_caption }}
             </p>
+
+            <HeroGlobe v-if="home3d && !centered" />
 
             <PathwayFinder
                 v-if="data.show_finder && records"

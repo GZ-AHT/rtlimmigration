@@ -69,6 +69,7 @@ onBeforeUnmount(() => window.clearInterval(timer));
             class="grid items-start gap-10 max-sm:gap-6 lg:grid-cols-[minmax(0,650px)_minmax(0,554px)] lg:justify-between lg:gap-8"
         >
             <div
+                data-fx="hero-copy"
                 class="lg:pt-[15px]"
                 :class="centered && 'text-center lg:self-center'"
             >
@@ -124,6 +125,8 @@ onBeforeUnmount(() => window.clearInterval(timer));
             <div
                 v-if="hasMedia"
                 class="relative"
+                data-fx="hero-media"
+                data-tilt="5"
                 :class="data.mobile_media === 'hide' && 'hidden lg:block'"
             >
                 <Transition

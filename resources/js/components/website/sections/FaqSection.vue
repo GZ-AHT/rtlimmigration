@@ -209,6 +209,7 @@ function pad(n: number): string {
                 <li
                     v-for="f in items"
                     :key="f.id"
+                    data-fx="row"
                     class="rounded-[12px] border bg-white"
                     :class="
                         open === f.id

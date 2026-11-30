@@ -52,6 +52,7 @@ const name = () => props.data.adviser_name || 'Your RTL adviser';
 
 <template>
     <div
+        data-fx="screen"
         class="rounded-[26px] border border-site-warm-line bg-white p-3 sm:p-[23px]"
         aria-hidden="true"
     >
