@@ -54,6 +54,8 @@ defineProps<{
                 <component
                     :is="item.link.url ? SiteLink : 'div'"
                     v-bind="item.link.url ? { href: item.link.url } : {}"
+                    data-fx="card"
+                    data-tilt="9"
                     class="group flex h-full flex-col rounded-[22px] p-[14px] transition-shadow hover:shadow-[0_12px_30px_rgba(0,0,0,0.1)] lg:min-h-[370px]"
                     :class="i % 2 === 1 ? 'bg-site-navy' : 'bg-site-sand'"
                 >

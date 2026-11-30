@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, provide } from 'vue';
+import { onBeforeUnmount, onMounted, provide, ref } from 'vue';
 import SectionRenderer from '@/components/website/SectionRenderer.vue';
 import SeoHead from '@/components/website/SeoHead.vue';
+import { HOME_3D, HOME_3D_ENABLED, useHome3d } from '@/composables/useHome3d';
 import type { PublicSection, Seo } from '@/types/website';
 
 /**
@@ -25,6 +26,12 @@ const props = defineProps<{
 }>();
 
 provide('pageTitle', props.page.title);
+
+// 3D design, homepage only.
+const home3d = HOME_3D_ENABLED && props.page.system_key === 'home';
+const sectionsRoot = ref<HTMLElement | null>(null);
+provide(HOME_3D, home3d);
+useHome3d(sectionsRoot, home3d);
 
 let script: HTMLScriptElement | null = null;
 
@@ -104,7 +111,9 @@ onBeforeUnmount(() => script?.remove());
     >
         {{ page.title }}
     </h1>
-    <SectionRenderer :sections="sections" />
+    <div ref="sectionsRoot" :class="{ 'home-3d': home3d }">
+        <SectionRenderer :sections="sections" />
+    </div>
 
     <div v-if="!sections.length" class="site-container py-24 text-center">
         <h1 class="text-[40px] font-bold">{{ page.title }}</h1>

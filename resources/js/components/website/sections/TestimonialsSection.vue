@@ -113,6 +113,8 @@ function step(by: number): void {
 
         <figure
             v-if="current"
+            data-fx="panel"
+            data-tilt="4"
             class="relative min-h-[332px] rounded-[24px] bg-site-sand px-6 pt-[7px] pb-8 max-sm:min-h-0 sm:px-8"
             :class="items.length > 1 ? 'max-sm:pb-20' : 'max-sm:pb-6'"
         >

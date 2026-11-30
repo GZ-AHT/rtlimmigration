@@ -58,6 +58,7 @@ defineProps<{
                 <button
                     v-if="data.button"
                     type="button"
+                    data-fx="btn"
                     class="mt-11 inline-flex h-[54px] min-w-[274px] items-center justify-center gap-2.5 rounded-site-btn bg-site-red px-5 text-[14px] font-semibold whitespace-nowrap text-white transition-colors hover:bg-site-red-dark focus-visible:ring-4 focus-visible:ring-site-red/30 focus-visible:outline-none max-sm:mt-6 max-sm:w-full"
                     @click="openConsultationBooking"
                 >
@@ -83,6 +84,7 @@ defineProps<{
             <li
                 v-for="(step, i) in data.steps"
                 :key="i"
+                data-fx="card"
                 class="flex min-h-[88px] gap-[22px] rounded-[16px] bg-white px-[18px] py-[17px] max-sm:min-h-0 max-sm:items-center max-sm:gap-4 max-sm:py-3"
             >
                 <span

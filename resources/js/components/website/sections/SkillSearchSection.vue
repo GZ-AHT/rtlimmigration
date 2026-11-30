@@ -89,6 +89,7 @@ function go(): void {
         </div>
 
         <div
+            data-fx="panel"
             class="w-full min-w-0 rounded-2xl bg-white p-5 shadow-[0_12px_30px_rgba(0,0,0,0.12)] sm:rounded-[20px] sm:p-6"
         >
             <form
@@ -111,6 +112,7 @@ function go(): void {
                 />
                 <button
                     type="submit"
+                    data-fx="btn"
                     class="flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-site-red px-4 text-[14px] font-semibold text-white transition-all hover:bg-site-red-dark focus-visible:ring-4 focus-visible:ring-site-red/30 focus-visible:outline-none active:scale-[0.99] sm:h-[54px] sm:px-6 sm:text-[15px]"
                 >
                     <span class="truncate">{{
