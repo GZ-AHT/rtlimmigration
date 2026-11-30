@@ -114,7 +114,9 @@ class AreaRoutes
     {
         Route::middleware('can:email.access')->group(function () {
             Route::get('email', [Email\MailboxController::class, 'index'])->name('email.index');
-            Route::put('email/signature', [Email\MailboxController::class, 'signature'])->name('email.signature');
+            Route::put('email/signature', [Email\SignatureController::class, 'update'])->name('email.signature');
+            Route::post('email/signature/preview', [Email\SignatureController::class, 'preview'])->middleware('throttle:90,1')->name('email.signature.preview');
+            Route::post('email/signature/image', [Email\SignatureController::class, 'image'])->middleware('throttle:20,1')->name('email.signature.image');
             Route::post('email/mailboxes/{account}/webmail', [Email\MailboxController::class, 'webmail'])->whereNumber('account')->middleware('throttle:10,1')->name('email.webmail');
             Route::delete('email/messages/{message}', [Email\MailboxController::class, 'trash'])->whereNumber('message')->name('email.messages.trash');
             Route::patch('email/messages/{message}/restore', [Email\MailboxController::class, 'restore'])->whereNumber('message')->name('email.messages.restore');

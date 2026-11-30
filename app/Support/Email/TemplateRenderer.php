@@ -2,6 +2,7 @@
 
 namespace App\Support\Email;
 
+use App\Models\EmailSignature;
 use App\Models\Lead;
 use App\Models\Student;
 use App\Models\User;
@@ -73,12 +74,15 @@ class TemplateRenderer
     }
 
     /** Plain text (already filled) plus an optional signature, as the HTML body. */
-    public function toHtml(string $text, ?string $signature = null): string
+    public function toHtml(string $text, ?EmailSignature $signature = null): string
     {
         $html = $this->paragraphs($text);
 
-        if (filled($signature)) {
-            $html .= '<div style="margin-top:24px;padding-top:12px;border-top:1px solid #e5e7eb;color:#4b5563">'.$this->paragraphs((string) $signature).'</div>';
+        if ($signature !== null && filled($signature->body)) {
+            // A plain text signature keeps its grey text and web links.
+            $plain = $signature->format === 'text';
+            $html .= '<div style="margin-top:24px;padding-top:12px;border-top:1px solid #e5e7eb'.($plain ? ';color:#4b5563' : '').'">'
+                .($plain ? $this->paragraphs($signature->body) : $signature->html()).'</div>';
         }
 
         return '<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.6;color:#111827">'.$html.'</div>';

@@ -11,6 +11,7 @@ use App\Models\MailboxMessage;
 use App\Support\Email\CpanelClient;
 use App\Support\Email\CpanelException;
 use App\Support\Email\EmailSettings;
+use App\Support\Email\SignatureDesigns;
 use App\Support\Presenters\EmailPresenter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -46,7 +47,18 @@ class MailboxController extends Controller
             'webmailReady' => $settings->cpanelConfigured(),
             // For setting up a phone or desktop mail app. Passwords come from an admin, never from here.
             'servers' => $accounts->isNotEmpty() && $settings->imap()['host'] !== '' ? ['imap' => $settings->imap(), 'smtp' => $settings->smtp()] : null,
-            'signature' => (string) $user->emailSignature?->body,
+            'signature' => [
+                'format' => $user->emailSignature?->format,
+                'body' => (string) $user->emailSignature?->body,
+                'design' => $user->emailSignature?->design,
+                'html' => (string) $user->emailSignature?->html(),
+            ],
+            'signatureOptions' => [
+                'templates' => collect(SignatureDesigns::TEMPLATES)->map(fn (array $t, string $key) => ['key' => $key, ...$t])->values(),
+                'defaults' => SignatureDesigns::defaults($user),
+                'photoUrl' => SignatureDesigns::photoUrl($user->emailSignature?->design['fields']['photo'] ?? null),
+                'maxLocations' => SignatureDesigns::MAX_LOCATIONS,
+            ],
             'view' => $view,
             'trashCount' => $mine()->whereNotNull('trashed_at')->count(),
             'sent' => $mine()->when($view === 'trash', fn ($q) => $q->whereNotNull('trashed_at'), fn ($q) => $q->whereNull('trashed_at'))
@@ -62,28 +74,14 @@ class MailboxController extends Controller
                 'sent' => $this->areaRoute($request, 'email.index'),
                 'compose' => $this->areaRoute($request, 'email.compose'),
                 'signature' => $this->areaRoute($request, 'email.signature'),
+                'signaturePreview' => $this->areaRoute($request, 'email.signature.preview'),
+                'signatureImage' => $this->areaRoute($request, 'email.signature.image'),
                 'message' => $this->areaRoute($request, 'email.index'),
             ],
             'canManage' => $user->can('email.manage'),
             // Webmail opens with a plain form post into a new tab, outside Inertia, so it needs the token itself.
             'csrfToken' => csrf_token(),
         ]);
-    }
-
-    public function signature(Request $request): RedirectResponse
-    {
-        $data = $request->validate(['body' => ['nullable', 'string', 'max:2000']]);
-        $user = $request->user();
-
-        if (blank($data['body'] ?? null)) {
-            $user->emailSignature()->delete();
-        } else {
-            $user->emailSignature()->updateOrCreate([], ['body' => trim($data['body'])]);
-        }
-
-        $this->toast(['type' => 'success', 'message' => __('Signature saved.')]);
-
-        return back();
     }
 
     /**

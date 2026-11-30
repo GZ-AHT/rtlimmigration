@@ -131,7 +131,7 @@ class ComposeController extends Controller
         $cc = $this->addresses($data['cc'] ?? '', 'cc', [$to]);
         $bcc = $this->addresses($data['bcc'] ?? '', 'bcc', [$to, ...$cc]);
 
-        $signature = ($data['include_signature'] ?? true) ? $user->emailSignature?->body : null;
+        $signature = ($data['include_signature'] ?? true) ? $user->emailSignature : null;
         $uuid = (string) Str::uuid();
         $forwarded = isset($data['forward_of']) ? $this->ownMessage($user, (int) $data['forward_of']) : null;
         $uploaded = $this->storeAttachments($request->file('files', []), $uuid) ?? [];
