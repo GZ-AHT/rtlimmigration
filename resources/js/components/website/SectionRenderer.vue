@@ -20,6 +20,7 @@ import NewsletterSection from './sections/NewsletterSection.vue';
 import PageHeroSection from './sections/PageHeroSection.vue';
 import PageIntroSection from './sections/PageIntroSection.vue';
 import PartnerFormSection from './sections/PartnerFormSection.vue';
+import PartnerSection from './sections/PartnerSection.vue';
 import PathwaysSection from './sections/PathwaysSection.vue';
 import RichTextSection from './sections/RichTextSection.vue';
 import SkillSearchSection from './sections/SkillSearchSection.vue';
@@ -55,6 +56,7 @@ const components: Record<string, Component> = {
     newsletter: NewsletterSection,
     contact: ContactSection,
     partner_form: PartnerFormSection,
+    partner: PartnerSection,
     cta: CtaSection,
     image_text: ImageTextSection,
     rich_text: RichTextSection,
@@ -111,6 +113,7 @@ const FIGMA_PADDING: Record<string, string> = {
     faq: 'py-14 max-sm:py-10 lg:pt-[62px] lg:pb-[77px]',
     // Figma Blog page.
     newsletter: 'py-14 max-sm:py-10 lg:pt-[44px] lg:pb-[58px]',
+    partner: 'py-14 max-sm:py-10 lg:py-[72px]',
     // Owner's reference "Partner application.png".
     partner_form: 'py-14 max-sm:py-10 lg:pt-[55px] lg:pb-[70px]',
     steps: 'py-12 lg:pt-[39px] lg:pb-[94px]',

@@ -182,6 +182,17 @@ class SectionTypes
                     'url' => ['type' => 'text', 'label' => 'Link (optional)', 'max' => 255],
                 ]]],
             ],
+            'partner' => [
+                'label' => 'Partner invitation', 'icon' => 'handshake', 'description' => 'Photo beside a short invitation to partner with you, with key points and a button.',
+                'fields' => [
+                    ...$heading,
+                    'image' => ['type' => 'image', 'label' => 'Photo'],
+                    'benefits' => ['type' => 'repeater', 'label' => 'Key points', 'max' => 6, 'fields' => [
+                        'text' => ['type' => 'text', 'label' => 'Point', 'max' => 80],
+                    ]],
+                    'button' => ['type' => 'link', 'label' => 'Button'],
+                ],
+            ],
             'newsletter' => [
                 'label' => 'Newsletter', 'icon' => 'mark_email_read', 'description' => 'Email sign-up box.',
                 'fields' => [...$heading, 'button' => ['type' => 'text', 'label' => 'Button text', 'max' => 30], 'note' => ['type' => 'textarea', 'label' => 'Small print under the form', 'max' => 200, 'rows' => 2]],
