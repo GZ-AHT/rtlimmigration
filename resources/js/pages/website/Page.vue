@@ -1,9 +1,20 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, provide, ref } from 'vue';
+import {
+    defineAsyncComponent,
+    onBeforeUnmount,
+    onMounted,
+    provide,
+    ref,
+} from 'vue';
 import SectionRenderer from '@/components/website/SectionRenderer.vue';
 import SeoHead from '@/components/website/SeoHead.vue';
 import { HOME_3D, HOME_3D_ENABLED, useHome3d } from '@/composables/useHome3d';
 import type { PublicSection, Seo } from '@/types/website';
+
+// Loaded only where it is shown: the map outlines are not needed elsewhere.
+const WorldMapSection = defineAsyncComponent(
+    () => import('@/components/website/WorldMapSection.vue'),
+);
 
 /**
  * A CMS page (REQ §5, §21.7, §21.8): the homepage, built-in pages and
@@ -32,6 +43,10 @@ const home3d = HOME_3D_ENABLED && props.page.system_key === 'home';
 const sectionsRoot = ref<HTMLElement | null>(null);
 provide(HOME_3D, home3d);
 useHome3d(sectionsRoot, home3d);
+
+// Experimental world map above the footer, homepage only. false removes it.
+const WORLD_MAP_ENABLED = true;
+const worldMap = WORLD_MAP_ENABLED && props.page.system_key === 'home';
 
 let script: HTMLScriptElement | null = null;
 
@@ -114,6 +129,7 @@ onBeforeUnmount(() => script?.remove());
     <div ref="sectionsRoot" :class="{ 'home-3d': home3d }">
         <SectionRenderer :sections="sections" />
     </div>
+    <WorldMapSection v-if="worldMap" />
 
     <div v-if="!sections.length" class="site-container py-24 text-center">
         <h1 class="text-[40px] font-bold">{{ page.title }}</h1>
