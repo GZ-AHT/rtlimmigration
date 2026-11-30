@@ -3,10 +3,11 @@ import { onBeforeUnmount, onMounted, ref } from 'vue';
 import AppIcon from '@/components/panel/AppIcon.vue';
 
 /**
- * Decorative 3D globe for the 3D homepage banner: a dotted sphere with
- * flight routes from Dhaka to popular destinations, orbit rings and
- * floating glass tiles. Drawn on a plain canvas (no 3D library). It stops
- * while hidden or off screen, and stays still for reduced motion.
+ * Decorative 3D globe for the 3D homepage banner: a world map in dots,
+ * Bangladesh in the colours of its flag (drawn enlarged so it can be seen),
+ * flight routes from it to popular destinations, orbit rings and floating
+ * glass tiles. Drawn on a plain canvas (no 3D library). It stops while
+ * hidden or off screen, and stays still for reduced motion.
  */
 type Point = [number, number, number];
 
@@ -19,8 +20,9 @@ function point(lat: number, lon: number): Point {
     return [Math.cos(a) * Math.sin(o), Math.sin(a), Math.cos(a) * Math.cos(o)];
 }
 
-const HOME_LON = 90.4;
-const home = point(23.8, HOME_LON);
+const HOME_LAT = 23.75;
+const HOME_LON = 90.35;
+const home = point(HOME_LAT, HOME_LON);
 // Australia, Canada, United Kingdom, New Zealand, Germany.
 const places = [
     point(-33.9, 151.2),
@@ -30,17 +32,78 @@ const places = [
     point(52.5, 13.4),
 ];
 
-/** Evenly spread dots (Fibonacci sphere). */
-const sphere = (count: number): Point[] =>
-    Array.from({ length: count }, (_, i) => {
-        const y = 1 - (2 * (i + 0.5)) / count;
-        const r = Math.sqrt(1 - y * y);
-        const a = i * Math.PI * (3 - Math.sqrt(5));
+type MapData = typeof import('@/components/website/worldMapData');
 
-        return [r * Math.sin(a), y, r * Math.cos(a)];
+// Points tried for a land dot; fewer on small globes.
+const DENSE = 6000;
+const SPARSE = 3600;
+const BANGLADESH_ZOOM = 3.5;
+const BANDS = 6;
+
+/** The dots of an even (Fibonacci) sphere that fall on land. */
+function landDots(map: MapData, count: number): Point[] {
+    // Paint the flat map once, then look each dot up in its pixels.
+    const sheet = document.createElement('canvas');
+    sheet.width = map.MAP_WIDTH;
+    sheet.height = Math.ceil(map.MAP_HEIGHT);
+    const paint = sheet.getContext('2d', { willReadFrequently: true });
+
+    if (!paint) {
+        return [];
+    }
+
+    paint.fill(new Path2D(map.LAND));
+    const { data } = paint.getImageData(0, 0, sheet.width, sheet.height);
+    const found: Point[] = [];
+
+    for (let i = 0; i < count; i++) {
+        const y = 1 - (2 * (i + 0.5)) / count;
+        const turn = (i * 137.50776) % 360;
+        const lat = (Math.asin(y) * 180) / Math.PI;
+        const lon = turn > 180 ? turn - 360 : turn;
+        const [px, py] = map.project(lat, lon).map(Math.floor);
+        const inside =
+            px >= 0 && px < sheet.width && py >= 0 && py < sheet.height;
+
+        if (inside && data[(py * sheet.width + px) * 4 + 3] > 127) {
+            found.push(point(lat, lon));
+        }
+    }
+
+    return found;
+}
+
+/** Bangladesh's real outline, enlarged about its centre, as points on the globe. */
+function bangladesh(map: MapData): Point[][] {
+    const [left, top] = map.project(0, 0);
+    const perDegree = map.project(0, 1)[0] - left;
+    const [midX, midY] = map.project(HOME_LAT, HOME_LON);
+
+    // The mainland only: the small delta islands would read as clutter.
+    const [mainland] = map.BANGLADESH.split('z').sort(
+        (a, b) => b.length - a.length,
+    );
+
+    return [mainland].map((ring) => {
+        let x = 0;
+        let y = 0;
+
+        // One absolute move (M), then relative lines (l).
+        return [...ring.matchAll(/([Ml])(-?[\d.]+)\s*(-?[\d.]+)/g)].map(
+            ([, step, dx, dy]) => {
+                x = (step === 'M' ? 0 : x) + Number(dx);
+                y = (step === 'M' ? 0 : y) + Number(dy);
+                const bigX = midX + (x - midX) * BANGLADESH_ZOOM;
+                const bigY = midY + (y - midY) * BANGLADESH_ZOOM;
+
+                return point(
+                    (top - bigY) / perDegree,
+                    (bigX - left) / perDegree,
+                );
+            },
+        );
     });
-const dots = sphere(850);
-const fewerDots = sphere(480);
+}
 
 const line = (at: (t: number) => Point): Point[] =>
     Array.from({ length: 73 }, (_, i) => at(i / 72));
@@ -66,6 +129,7 @@ const routes: Point[][] = places.map((end) => {
 });
 
 let frame = 0;
+let gone = false;
 let observer: IntersectionObserver | null = null;
 let resizer: ResizeObserver | null = null;
 
@@ -83,7 +147,9 @@ onMounted(() => {
     let size = 0;
     // Dot and line sizes follow the globe, which is smaller on phones.
     let unit = 1;
-    let surface = dots;
+    let dense: Point[] = [];
+    let sparse: Point[] = [];
+    let flag: Point[][] = [];
 
     function draw(time: number): void {
         if (!ctx || !size) {
@@ -142,21 +208,35 @@ onMounted(() => {
             c,
             radius,
         );
-        body.addColorStop(0, 'rgb(255 255 255 / 0.28)');
-        body.addColorStop(0.55, 'rgb(32 36 43 / 0.55)');
-        body.addColorStop(1, 'rgb(17 19 23 / 0.82)');
+        body.addColorStop(0, 'rgb(105 116 138 / 0.78)');
+        body.addColorStop(0.55, 'rgb(34 40 52 / 0.84)');
+        body.addColorStop(1, 'rgb(13 16 22 / 0.92)');
         ctx.fillStyle = body;
         disc(c, c, radius);
 
         ctx.strokeStyle = '#fff';
         ctx.lineWidth = 0.8 * unit;
-        stroke(grid, 0.17, 0.04);
+        stroke(grid, 0.1, 0.03);
 
-        ctx.fillStyle = '#fff';
-        surface.forEach((dot) => {
+        // The continents. The far side shows faintly through the globe.
+        // Dots of similar depth share one path: hundreds of times fewer fills.
+        const bands = Array.from({ length: BANDS + 1 }, () => new Path2D());
+        (size < 300 ? sparse : dense).forEach((dot) => {
             const [x, y, depth] = project(dot);
-            ctx.globalAlpha = depth > 0 ? 0.25 + depth * 0.6 : 0.09;
-            disc(x, y, (depth > 0 ? 0.8 + depth * 0.9 : 0.7) * unit);
+            const band = depth > 0 ? Math.ceil(depth * BANDS) : 0;
+            // Small squares: far cheaper than circles and alike at this size.
+            const side = (depth > 0 ? 1.6 + depth * 1.15 : 1.25) * unit;
+            bands[Math.min(band, BANDS)].rect(
+                x - side / 2,
+                y - side / 2,
+                side,
+                side,
+            );
+        });
+        ctx.fillStyle = '#fff';
+        bands.forEach((band, i) => {
+            ctx.globalAlpha = i ? 0.42 + ((i - 0.5) / BANDS) * 0.55 : 0.08;
+            ctx.fill(band);
         });
 
         routes.forEach((route, i) => {
@@ -184,20 +264,48 @@ onMounted(() => {
 
         const [x, y, depth] = project(home);
 
-        if (depth > 0) {
-            const pulse = still ? 0.4 : (time / 1800) % 1;
-            ctx.strokeStyle = '#fff';
-            ctx.lineWidth = 1.5 * unit;
-            ctx.globalAlpha = 1 - pulse;
-            ctx.beginPath();
-            ctx.arc(x, y, (6 + pulse * 14) * unit, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.globalAlpha = 1;
-            ctx.fillStyle = '#fff';
-            disc(x, y, 5.5 * unit);
-            ctx.fillStyle = red;
-            disc(x, y, 3 * unit);
+        if (depth <= 0) {
+            return;
         }
+
+        // Bangladesh: flag green with the red circle in the middle.
+        if (flag.length) {
+            const shape = new Path2D();
+            flag.forEach((ring) => {
+                ring.forEach((corner, i) => {
+                    const [px, py] = project(corner);
+                    shape[i ? 'lineTo' : 'moveTo'](px, py);
+                });
+                shape.closePath();
+            });
+            ctx.lineJoin = 'round';
+            // A green glow from wide, faint outlines (a blur is much slower).
+            ctx.strokeStyle = '#00d696';
+            ctx.globalAlpha = 0.18;
+            [12, 7, 3.5].forEach((spread) => {
+                ctx.lineWidth = spread * unit;
+                ctx.stroke(shape);
+            });
+            ctx.globalAlpha = 1;
+            // Flag green, a shade brighter to stand out on the dark globe.
+            ctx.fillStyle = '#008a62';
+            ctx.fill(shape);
+            // A fine edge, so the jagged coast does not hide the green.
+            ctx.strokeStyle = 'rgb(255 255 255 / 0.85)';
+            ctx.lineWidth = 0.7 * unit;
+            ctx.stroke(shape);
+        }
+
+        const pulse = still ? 0.4 : (time / 1800) % 1;
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 1.5 * unit;
+        ctx.globalAlpha = 0.8 * (1 - pulse);
+        ctx.beginPath();
+        ctx.arc(x, y, radius * (0.08 + pulse * 0.13), 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = '#f42a41';
+        disc(x, y, radius * 0.052);
     }
 
     function stop(): void {
@@ -214,12 +322,23 @@ onMounted(() => {
         const ratio = Math.min(window.devicePixelRatio || 1, 2);
         size = el.clientWidth;
         unit = Math.min(1, Math.max(0.7, size / 390));
-        surface = size < 300 ? fewerDots : dots;
         el.width = el.height = Math.round(size * ratio);
         ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
         draw(still ? 0 : performance.now());
     });
     resizer.observe(el);
+
+    // The map outlines load on their own, so other pages never download them.
+    void import('@/components/website/worldMapData').then((map) => {
+        if (gone) {
+            return;
+        }
+
+        dense = landDots(map, DENSE);
+        sparse = landDots(map, SPARSE);
+        flag = bangladesh(map);
+        draw(still ? 0 : performance.now());
+    });
 
     if (!still) {
         observer = new IntersectionObserver(([entry]) => {
@@ -234,6 +353,7 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
+    gone = true;
     cancelAnimationFrame(frame);
     observer?.disconnect();
     resizer?.disconnect();
