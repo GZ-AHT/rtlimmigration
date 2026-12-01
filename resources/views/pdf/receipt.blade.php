@@ -115,15 +115,14 @@
 
         <p style="margin:10pt 0 0;font-size:10.5pt;line-height:1.5;">Before signing this money receipt, both parties agree to comply with the general terms and conditions printed on the overleaf.</p>
 
-        <table style="margin-top:26pt;">
+        <table style="margin-top:58pt;">
             <tr>
                 <td class="c" style="width:240pt;vertical-align:top;"><div style="border-top:1pt solid #333;padding-top:3pt;font-weight:bold;">Applicant / Guardian's Signature</div><div style="color:#e31e24;font-weight:bold;font-size:9pt;">(NID / Passport)</div></td>
-                <td class="c" style="width:60pt; position:relative;">
-                    <img src="{{ $img('stamp.png') }}"
-                        style="width:58pt; position:absolute; top:-1pt; left:15pt;"
-                        alt="photo">
-                </td>
-                <td class="c" style="vertical-align:top;"><div style="border-top:1pt solid #333;padding-top:3pt;font-weight:bold;">Asst. Manager / Manager (Accounts)</div>@if ($payment->confirmer)<div style="font-size:8.5pt;color:#444;">{{ $payment->confirmer->name }}</div>@endif</td>
+                <td style="width:60pt;"></td>
+                <td class="c" style="vertical-align:top;">
+                    {{-- The stamp has a white background, so it sits fully above the line. --}}
+                    <div style="position:relative;height:0;"><img src="{{ $img('stamp.png') }}" style="width:58pt;position:absolute;top:-54pt;left:82pt;" alt="RTL stamp"></div>
+                    <div style="border-top:1pt solid #333;padding-top:3pt;font-weight:bold;">Asst. Manager / Manager (Accounts)</div>@if ($payment->confirmer)<div style="font-size:8.5pt;color:#444;">{{ $payment->confirmer->name }}</div>@endif</td>
             </tr>
         </table>
     </div>
