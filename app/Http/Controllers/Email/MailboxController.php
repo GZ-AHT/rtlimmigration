@@ -6,6 +6,7 @@ use App\Enums\EmailMessageStatus;
 use App\Http\Controllers\Concerns\ResolvesAreaRoutes;
 use App\Http\Controllers\Controller;
 use App\Models\EmailAccount;
+use App\Models\EmailDraft;
 use App\Models\EmailMessage;
 use App\Models\MailboxMessage;
 use App\Support\Email\CpanelClient;
@@ -65,7 +66,7 @@ class MailboxController extends Controller
                 ->with('recipient')->latest('id')->paginate(15)->withQueryString()->through(fn (EmailMessage $m) => EmailPresenter::message($m)),
             'folderCounts' => [
                 'inbox_unread' => MailboxMessage::query()->visibleTo($user)->where('folder', 'inbox')->where('is_read', false)->count(),
-                'drafts' => MailboxMessage::query()->visibleTo($user)->where('folder', 'drafts')->count(),
+                'drafts' => MailboxMessage::query()->visibleTo($user)->where('folder', 'drafts')->count() + EmailDraft::query()->where('user_id', $user->id)->count(),
                 'spam' => MailboxMessage::query()->visibleTo($user)->where('folder', 'spam')->count(),
                 'trash' => MailboxMessage::query()->visibleTo($user)->where('folder', 'trash')->count(),
             ],

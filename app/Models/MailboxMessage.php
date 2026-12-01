@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string|null $from_name
  * @property list<string>|null $to
  * @property list<string>|null $cc
+ * @property list<string>|null $bcc
  * @property string|null $reply_to
  * @property string|null $subject
  * @property string|null $preview
@@ -43,6 +44,7 @@ class MailboxMessage extends Model
         return [
             'to' => 'array',
             'cc' => 'array',
+            'bcc' => 'array',
             'attachments' => 'array',
             'has_attachments' => 'boolean',
             'is_read' => 'boolean',

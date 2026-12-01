@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Email;
 
 use App\Http\Controllers\Concerns\ResolvesAreaRoutes;
 use App\Http\Controllers\Controller;
+use App\Models\EmailDraft;
 use App\Models\EmailMessage;
 use App\Models\EmailTemplate;
 use App\Models\Lead;
@@ -11,12 +12,15 @@ use App\Models\MailboxMessage;
 use App\Models\Student;
 use App\Models\User;
 use App\Support\Email\EmailSender;
+use App\Support\Email\Imap\ImapException;
+use App\Support\Email\InboxSync;
 use App\Support\Email\SenderAccounts;
 use App\Support\Email\TemplateRenderer;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -48,8 +52,12 @@ class ComposeController extends Controller
             'forward' => ['nullable', 'integer'],
             // Reply or forward an email received in a mailbox (Inbox).
             'inbox' => ['nullable', 'integer'],
-            'mode' => ['nullable', 'in:reply,reply_all,forward'],
+            'mode' => ['nullable', 'in:reply,reply_all,forward,draft'],
+            // Carry on with a draft saved in the dashboard.
+            'draft' => ['nullable', 'integer'],
         ]);
+
+        $draft = isset($preset['draft']) ? $this->ownDraft($user, (int) $preset['draft']) : null;
 
         $received = isset($preset['inbox'])
             ? MailboxMessage::query()->visibleTo($user)->with('account')->findOrFail((int) $preset['inbox'])
@@ -60,9 +68,12 @@ class ComposeController extends Controller
             : null;
         $forwarding = $source !== null && isset($preset['forward']);
 
-        $recipient = $source !== null
+        $recipient = match (true) {
+            $draft !== null => $this->draftRecipient($user, $draft),
+            default => null,
+        } ?? ($source !== null
             ? ($forwarding ? null : $this->recipientOf($user, $source))
-            : $this->resolveRecipient($user, isset($preset['student']) ? 'student' : (isset($preset['lead']) ? 'lead' : null), $preset['student'] ?? $preset['lead'] ?? null);
+            : $this->resolveRecipient($user, isset($preset['student']) ? 'student' : (isset($preset['lead']) ? 'lead' : null), $preset['student'] ?? $preset['lead'] ?? null));
 
         return Inertia::render('email/Compose', [
             'senders' => SenderAccounts::options($user),
@@ -70,9 +81,13 @@ class ComposeController extends Controller
                 'id' => $t->id, 'name' => $t->name, 'category' => $t->category, 'subject' => $t->subject, 'body' => $t->body,
             ]),
             'recipient' => $recipient ? $this->describe($recipient) : null,
-            'prefill' => $received
-                ? $this->prefillReceived($user, $received, $preset['mode'] ?? 'reply')
-                : ($source ? $this->prefill($source, $forwarding) : null),
+            'prefill' => match (true) {
+                $draft !== null => $this->prefillDraft($draft),
+                $received !== null && ($preset['mode'] ?? null) === 'draft' => $this->prefillWebmailDraft($user, $received),
+                $received !== null => $this->prefillReceived($user, $received, $preset['mode'] ?? 'reply'),
+                $source !== null => $this->prefill($source, $forwarding),
+                default => null,
+            },
             'placeholders' => TemplateRenderer::PLACEHOLDERS,
             'signature' => (string) $user->emailSignature?->body,
             'limits' => [
@@ -83,6 +98,7 @@ class ComposeController extends Controller
             'urls' => [
                 'send' => $this->areaRoute($request, 'email.send'),
                 'back' => $this->areaRoute($request, 'email.index'),
+                'save_draft' => $this->areaRoute($request, 'email.drafts.save'),
             ],
         ]);
     }
@@ -106,6 +122,7 @@ class ComposeController extends Controller
             'subject' => ['required', 'string', 'max:200'],
             'body' => ['required', 'string', 'max:20000'],
             'include_signature' => ['boolean'],
+            ...$this->draftRules(),
             'files' => ['array', 'max:'.self::MAX_ATTACHMENTS],
             'files.*' => ['file', 'max:'.config('documents.max_size_kb'), 'mimes:'.implode(',', array_keys($allowed))],
         ], [
@@ -138,7 +155,8 @@ class ComposeController extends Controller
         $forwardedFromInbox = isset($data['forward_of_inbox'])
             ? MailboxMessage::query()->visibleTo($user)->findOrFail((int) $data['forward_of_inbox'])
             : null;
-        $attachments = [...$uploaded, ...$this->copyAttachments($forwarded, $uuid), ...$this->copyReceivedAttachments($forwardedFromInbox, $uuid)];
+        $draft = isset($data['draft_id']) ? $this->ownDraft($user, (int) $data['draft_id']) : null;
+        $attachments = [...$uploaded, ...$this->copyDraftAttachments($draft, $data['draft_keep'] ?? [], $uuid), ...$this->copyAttachments($forwarded, $uuid), ...$this->copyReceivedAttachments($forwardedFromInbox, $uuid)];
 
         if (count($attachments) > self::MAX_ATTACHMENTS) {
             throw ValidationException::withMessages(['files' => __('Attach at most :max files, including those carried over from the forwarded email.', ['max' => self::MAX_ATTACHMENTS])]);
@@ -159,9 +177,245 @@ class ComposeController extends Controller
             'attachments' => $attachments ?: null,
         ]);
 
-        $this->toast(['type' => 'success', 'message' => __('Email to :to queued for sending.', ['to' => $message->to_email])]);
+        if ($draft !== null) {
+            $this->discardDraft($draft);
+        }
+
+        $warning = isset($data['source_inbox']) ? $this->binWebmailDraft($user, (int) $data['source_inbox']) : null;
+        $queued = __('Email to :to queued for sending.', ['to' => $message->to_email]);
+
+        $this->toast($warning === null
+            ? ['type' => 'success', 'message' => $queued]
+            : ['type' => 'error', 'message' => $queued.' '.$warning]);
 
         return redirect($this->areaRoute($request, 'email.index'));
+    }
+
+    /**
+     * Keeps the email for later. Nothing is required: a draft may be half written.
+     * Attachments carried over from a forwarded email or a webmail draft are
+     * copied into the draft, so it no longer depends on the original.
+     */
+    public function saveDraft(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+        $allowed = config('documents.allowed');
+
+        $data = $request->validate([
+            'email_account_id' => ['nullable', 'integer'],
+            'recipient_type' => ['nullable', Rule::in(['student', 'lead'])],
+            'recipient_id' => ['nullable', 'required_with:recipient_type', 'integer'],
+            'to_email' => ['nullable', 'string', 'max:255'],
+            'to_name' => ['nullable', 'string', 'max:120'],
+            'cc' => ['nullable', 'string', 'max:1500'],
+            'bcc' => ['nullable', 'string', 'max:1500'],
+            'forward_of' => ['nullable', 'integer'],
+            'forward_of_inbox' => ['nullable', 'integer'],
+            'email_template_id' => ['nullable', 'integer'],
+            'subject' => ['nullable', 'string', 'max:200'],
+            'body' => ['nullable', 'string', 'max:20000'],
+            'include_signature' => ['boolean'],
+            ...$this->draftRules(),
+            'files' => ['array', 'max:'.self::MAX_ATTACHMENTS],
+            'files.*' => ['file', 'max:'.config('documents.max_size_kb'), 'mimes:'.implode(',', array_keys($allowed))],
+        ], ['files.*.mimes' => __('Attach PDF, image or Word files only.')]);
+
+        $draft = isset($data['draft_id']) ? $this->ownDraft($user, (int) $data['draft_id']) : null;
+        $recipient = $this->resolveRecipient($user, $data['recipient_type'] ?? null, $data['recipient_id'] ?? null);
+        $forwarded = isset($data['forward_of']) ? $this->ownMessage($user, (int) $data['forward_of']) : null;
+        $received = isset($data['forward_of_inbox'])
+            ? MailboxMessage::query()->visibleTo($user)->findOrFail((int) $data['forward_of_inbox'])
+            : null;
+
+        $uuid = (string) Str::uuid();
+        $attachments = [
+            ...($this->storeAttachments($request->file('files', []), $uuid) ?? []),
+            ...$this->copyDraftAttachments($draft, $data['draft_keep'] ?? [], $uuid),
+            ...$this->copyAttachments($forwarded, $uuid),
+            ...$this->copyReceivedAttachments($received, $uuid),
+        ];
+
+        if (count($attachments) > self::MAX_ATTACHMENTS) {
+            Storage::disk((string) config('documents.disk'))->deleteDirectory("email-attachments/{$uuid}");
+
+            throw ValidationException::withMessages(['files' => __('Attach at most :max files, including those carried over.', ['max' => self::MAX_ATTACHMENTS])]);
+        }
+
+        $old = $draft->attachments ?? [];
+        $draft ??= new EmailDraft(['user_id' => $user->id]);
+        $draft->fill([
+            'data' => [
+                ...Arr::only($data, ['email_account_id', 'recipient_type', 'recipient_id', 'to_email', 'to_name', 'cc', 'bcc', 'email_template_id', 'subject', 'body', 'source_inbox']),
+                'include_signature' => (bool) ($data['include_signature'] ?? true),
+                'to_label' => $recipient ? $this->describe($recipient)['name'] : ($data['to_email'] ?? null),
+            ],
+            'attachments' => $attachments ?: null,
+        ])->touch();
+        $this->deleteFiles($old);
+
+        $this->toast(['type' => 'success', 'message' => __('Draft saved.')]);
+
+        return redirect($this->areaRoute($request, 'email.inbox').'?folder=drafts');
+    }
+
+    public function destroyDraft(Request $request, int $draft): RedirectResponse
+    {
+        $this->discardDraft($this->ownDraft($request->user(), $draft));
+        $this->toast(['type' => 'success', 'message' => __('Draft deleted.')]);
+
+        return back();
+    }
+
+    /** @return array<string, list<string>> */
+    private function draftRules(): array
+    {
+        return [
+            'draft_id' => ['nullable', 'integer'],
+            // Which of the draft's saved attachments to keep, by position.
+            'draft_keep' => ['nullable', 'array'],
+            'draft_keep.*' => ['integer'],
+            // The webmail draft this email was written from.
+            'source_inbox' => ['nullable', 'integer'],
+        ];
+    }
+
+    private function ownDraft(User $user, int $id): EmailDraft
+    {
+        return EmailDraft::query()->where('user_id', $user->id)->findOrFail($id);
+    }
+
+    /** The draft's student or lead, unless they are gone or no longer visible to this user. */
+    private function draftRecipient(User $user, EmailDraft $draft): ?Model
+    {
+        $type = $draft->data['recipient_type'] ?? null;
+        $id = (int) ($draft->data['recipient_id'] ?? 0);
+        $model = match ($type) {
+            'student' => Student::with('user')->find($id),
+            'lead' => Lead::find($id),
+            default => null,
+        };
+
+        return $model !== null && $user->can('view', $model) ? $model : null;
+    }
+
+    /**
+     * @param  array<int, int|string>  $keep
+     * @return list<array{name: string, path: string, mime: string, size: int}>
+     */
+    private function copyDraftAttachments(?EmailDraft $draft, array $keep, string $uuid): array
+    {
+        $disk = Storage::disk((string) config('documents.disk'));
+        $keep = array_map('intval', $keep);
+        $copies = [];
+
+        foreach ($draft->attachments ?? [] as $i => $a) {
+            if (! in_array($i, $keep, true) || ! $disk->exists($a['path'])) {
+                continue;
+            }
+
+            // The position keeps two files with the same name apart.
+            $path = "email-attachments/{$uuid}/{$i}-".basename($a['path']);
+            $disk->copy($a['path'], $path);
+            $copies[] = [...$a, 'path' => $path];
+        }
+
+        return $copies;
+    }
+
+    private function discardDraft(EmailDraft $draft): void
+    {
+        $this->deleteFiles($draft->attachments ?? []);
+        $draft->delete();
+    }
+
+    /** @param list<array{name: string, path: string, mime: string, size: int}> $attachments */
+    private function deleteFiles(array $attachments): void
+    {
+        Storage::disk((string) config('documents.disk'))->delete(array_column($attachments, 'path'));
+    }
+
+    /** After sending, the webmail draft moves to the mailbox's Trash. Returns a warning if it could not. */
+    private function binWebmailDraft(User $user, int $id): ?string
+    {
+        $message = MailboxMessage::query()->visibleTo($user)->where('folder', 'drafts')->with('account')->find($id);
+
+        if ($message === null) {
+            return __('The webmail draft had changed, so check your Drafts folder for a leftover copy.');
+        }
+
+        try {
+            app(InboxSync::class)->move($message, 'trash');
+        } catch (ImapException $e) {
+            return __('The webmail draft could not be removed: :error', ['error' => $e->getMessage()]);
+        }
+
+        return null;
+    }
+
+    /** @return array<string, mixed> */
+    private function prefillDraft(EmailDraft $draft): array
+    {
+        $d = $draft->data;
+
+        return [
+            'mode' => 'draft',
+            'to_email' => $d['to_email'] ?? null,
+            'to_name' => $d['to_name'] ?? null,
+            'cc' => $d['cc'] ?? '',
+            'bcc' => $d['bcc'] ?? '',
+            'subject' => $d['subject'] ?? '',
+            'body' => $d['body'] ?? '',
+            'forward_of' => null,
+            'email_account_id' => (string) ($d['email_account_id'] ?? ''),
+            'email_template_id' => (string) ($d['email_template_id'] ?? ''),
+            'include_signature' => $d['include_signature'] ?? true,
+            'source_inbox' => $d['source_inbox'] ?? null,
+            'draft_id' => $draft->id,
+            'saved' => array_map(fn (array $a) => $a['name'], $draft->attachments ?? []),
+            'attachments' => [],
+        ];
+    }
+
+    /**
+     * A draft saved in webmail, opened to finish and send here. Formatting and
+     * pictures inside the text are not carried over: the dashboard writes plain text.
+     *
+     * @return array<string, mixed>
+     */
+    private function prefillWebmailDraft(User $user, MailboxMessage $m): array
+    {
+        abort_unless($m->folder === 'drafts', 404);
+
+        $to = $m->to ?? [];
+        $files = array_filter($m->attachments ?? [], fn (array $a) => ! $a['inline']);
+        $missing = array_column(array_filter($files, fn (array $a) => $a['path'] === ''), 'name');
+        $notes = [__('Opened from webmail. Text formatting and pictures inside the message are not carried over. Once sent, the webmail draft moves to Trash.')];
+
+        if (count($to) > 1) {
+            $notes[] = __('The other To addresses were moved to Cc.');
+        }
+
+        if ($missing !== []) {
+            $notes[] = __('Too large to carry over, so attach again or send from webmail: :files', ['files' => implode(', ', $missing)]);
+        }
+
+        return [
+            'mode' => 'draft',
+            'to_email' => $to[0] ?? null,
+            'to_name' => null,
+            'cc' => implode(', ', [...array_slice($to, 1), ...($m->cc ?? [])]),
+            'bcc' => implode(', ', $m->bcc ?? []),
+            'subject' => (string) $m->subject,
+            'body' => filled($m->body_text) ? trim((string) $m->body_text) : $this->plainText((string) $m->body_html),
+            'forward_of' => null,
+            'forward_of_inbox' => $m->id,
+            'source_inbox' => $m->id,
+            // The webmail text usually has its signature already.
+            'include_signature' => false,
+            'email_account_id' => SenderAccounts::for($user)->contains('id', $m->email_account_id) ? (string) $m->email_account_id : '',
+            'attachments' => array_column(array_filter($files, fn (array $a) => $a['path'] !== ''), 'name'),
+            'notice' => implode(' ', $notes),
+        ];
     }
 
     /** A preset recipient must be someone this user may see. */

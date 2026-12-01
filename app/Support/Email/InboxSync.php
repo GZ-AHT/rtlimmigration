@@ -139,7 +139,9 @@ class InboxSync
     /** @return bool true when a new row was created */
     private function store(EmailAccount $account, string $role, string $remote, RemoteMessage $m): bool
     {
-        $key = $this->dedupeKey($account, $m);
+        // Every saved version of a draft is its own message, even with the same Message-ID: matching on it
+        // would let an older copy in Trash take the current draft out of Drafts.
+        $key = $role === 'drafts' ? sha1("{$account->id}|draft|{$remote}|{$m->uid}") : $this->dedupeKey($account, $m);
         $existing = MailboxMessage::query()->where('email_account_id', $account->id)->where('dedupe_key', $key)->first();
 
         if ($existing !== null) {
@@ -164,6 +166,7 @@ class InboxSync
             'from_name' => $m->fromName !== null ? Str::limit($this->utf8($m->fromName), 250, '') : null,
             'to' => array_slice($m->to, 0, 50),
             'cc' => array_slice($m->cc, 0, 50),
+            'bcc' => array_slice($m->bcc, 0, 50) ?: null,
             'reply_to' => $m->replyTo,
             'subject' => Str::limit($this->utf8($m->subject), 480, ''),
             'preview' => EmailHtml::toPreview($text, $html),
@@ -209,6 +212,40 @@ class InboxSync
         }
 
         return $saved;
+    }
+
+    /**
+     * Moves a message to another folder on the mail server first, so the two never disagree.
+     *
+     * @throws ImapException
+     */
+    public function move(MailboxMessage $message, string $role): void
+    {
+        try {
+            $connection = $this->connector->connect($message->account);
+
+            try {
+                $target = $connection->folders()[$role] ?? null;
+
+                if ($target === null) {
+                    throw new ImapException(__('The :folder folder was not found on the mail server.', ['folder' => $role]));
+                }
+
+                $uid = $connection->move($message->remote_folder, $message->uid, $target);
+
+                if ($uid === null) {
+                    throw new ImapException(__('The mail server did not move the email. Please try again.'));
+                }
+
+                $message->forceFill(['folder' => $role, 'remote_folder' => $target, 'uid' => $uid])->save();
+            } finally {
+                $connection->close();
+            }
+        } catch (ImapException $e) {
+            throw $e;
+        } catch (Throwable $e) {
+            throw new ImapException(__('The mail server returned an error.'), previous: $e);
+        }
     }
 
     private function forget(MailboxMessage $row): void

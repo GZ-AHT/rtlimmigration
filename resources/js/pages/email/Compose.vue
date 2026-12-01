@@ -22,7 +22,7 @@ const props = defineProps<{
         email: string | null;
     } | null;
     prefill: {
-        mode: 'reply' | 'forward';
+        mode: 'reply' | 'forward' | 'draft';
         to_email: string | null;
         to_name: string | null;
         cc: string;
@@ -32,11 +32,18 @@ const props = defineProps<{
         forward_of_inbox?: number | null;
         email_account_id?: string;
         attachments: string[];
+        bcc?: string;
+        email_template_id?: string;
+        include_signature?: boolean;
+        source_inbox?: number | null;
+        draft_id?: number;
+        saved?: string[];
+        notice?: string;
     } | null;
     placeholders: Record<string, string>;
     signature: string;
     limits: { max_files: number; max_mb: number; extensions: string[] };
-    urls: { send: string; back: string };
+    urls: { send: string; back: string; save_draft: string };
 }>();
 
 const form = useForm({
@@ -47,22 +54,25 @@ const form = useForm({
     to_email: props.prefill?.to_email ?? '',
     to_name: props.prefill?.to_name ?? '',
     cc: props.prefill?.cc ?? '',
-    bcc: '',
+    bcc: props.prefill?.bcc ?? '',
     forward_of: props.prefill?.forward_of
         ? String(props.prefill.forward_of)
         : '',
     forward_of_inbox: props.prefill?.forward_of_inbox
         ? String(props.prefill.forward_of_inbox)
         : '',
-    email_template_id: '',
+    email_template_id: props.prefill?.email_template_id ?? '',
     subject: props.prefill?.subject ?? '',
     body: props.prefill?.body ?? '',
-    include_signature: true,
+    include_signature: props.prefill?.include_signature ?? true,
+    draft_id: props.prefill?.draft_id ?? null,
+    draft_keep: (props.prefill?.saved ?? []).map((_, i) => i),
+    source_inbox: props.prefill?.source_inbox ?? null,
     files: [] as File[],
 });
 
 // Cc and Bcc stay out of the way until asked for (or already filled, e.g. a reply).
-const showCopies = ref(!!props.prefill?.cc);
+const showCopies = ref(!!(props.prefill?.cc || props.prefill?.bcc));
 
 const templateOptions = computed<Option[]>(() =>
     props.templates.map((t) => ({
@@ -114,6 +124,17 @@ function removeFile(index: number): void {
     form.files = form.files.filter((_, i) => i !== index);
 }
 
+function removeSaved(index: number): void {
+    form.draft_keep = form.draft_keep.filter((i) => i !== index);
+}
+
+const TITLES = {
+    forward: 'Forward email',
+    reply: 'Reply',
+    draft: 'Edit draft',
+} as const;
+const title = props.prefill ? TITLES[props.prefill.mode] : 'Compose email';
+
 const accept = computed(() =>
     props.limits.extensions.map((e) => `.${e}`).join(','),
 );
@@ -128,7 +149,7 @@ const fileError = computed(
             .map(([, v]) => v)[0],
 );
 
-function send(): void {
+function submit(url: string): void {
     form.transform((d) => ({
         ...d,
         email_account_id: d.email_account_id || null,
@@ -140,7 +161,7 @@ function send(): void {
         forward_of: d.forward_of || null,
         forward_of_inbox: d.forward_of_inbox || null,
         email_template_id: d.email_template_id || null,
-    })).post(props.urls.send, { forceFormData: true });
+    })).post(url, { forceFormData: true });
 }
 
 /** Shown as a literal placeholder, e.g. {{ name }}. */
@@ -148,25 +169,11 @@ const token = (key: string): string => `{{ ${key} }}`;
 </script>
 
 <template>
-    <Head
-        :title="
-            prefill?.mode === 'forward'
-                ? 'Forward email'
-                : prefill?.mode === 'reply'
-                  ? 'Reply'
-                  : 'Compose email'
-        "
-    />
+    <Head :title="title" />
 
     <PageHeader
         eyebrow="Email"
-        :title="
-            prefill?.mode === 'forward'
-                ? 'Forward email'
-                : prefill?.mode === 'reply'
-                  ? 'Reply'
-                  : 'Compose email'
-        "
+        :title="title"
         description="Sent from the queue and kept in the delivery log and on the recipient's record."
     >
         <template #actions>
@@ -178,10 +185,17 @@ const token = (key: string): string => `{{ ${key} }}`;
 
     <form
         class="grid gap-4 lg:grid-cols-[minmax(0,1.8fr)_minmax(260px,1fr)]"
-        @submit.prevent="send"
+        @submit.prevent="submit(urls.send)"
     >
         <PanelCard>
             <div class="flex flex-col gap-4">
+                <p
+                    v-if="prefill?.notice"
+                    class="rounded-lg border border-border bg-muted/40 px-3 py-2 text-[13px] text-muted-foreground"
+                >
+                    {{ prefill.notice }}
+                </p>
+
                 <div class="grid gap-4 sm:grid-cols-2">
                     <FormField label="From" :error="err('email_account_id')">
                         <template #default="{ id, invalid }">
@@ -360,6 +374,27 @@ const token = (key: string): string => `{{ ${key} }}`;
                         Carried over from the original:
                         {{ prefill.attachments.join(', ') }}
                     </p>
+                    <ul
+                        v-if="form.draft_keep.length"
+                        class="flex flex-col gap-1"
+                    >
+                        <li
+                            v-for="i in form.draft_keep"
+                            :key="i"
+                            class="flex items-center justify-between gap-2 rounded-md border border-border px-3 py-1.5 text-[13px]"
+                        >
+                            <span class="truncate">{{
+                                prefill?.saved?.[i]
+                            }}</span>
+                            <button
+                                type="button"
+                                class="tiny-action"
+                                @click="removeSaved(i)"
+                            >
+                                Remove
+                            </button>
+                        </li>
+                    </ul>
                     <ul v-if="form.files.length" class="flex flex-col gap-1">
                         <li
                             v-for="(file, i) in form.files"
@@ -377,7 +412,10 @@ const token = (key: string): string => `{{ ${key} }}`;
                         </li>
                     </ul>
                     <label
-                        v-if="form.files.length < limits.max_files"
+                        v-if="
+                            form.files.length + form.draft_keep.length <
+                            limits.max_files
+                        "
                         class="inline-flex w-fit cursor-pointer items-center gap-2 rounded-md border border-dashed border-border px-3 py-2 text-[13px] text-muted-foreground hover:bg-muted/40"
                     >
                         <AppIcon name="attach_file" :size="16" />
@@ -404,7 +442,16 @@ const token = (key: string): string => `{{ ${key} }}`;
                     </p>
                 </div>
 
-                <div class="flex justify-end">
+                <div class="flex flex-wrap justify-end gap-2">
+                    <Button
+                        type="button"
+                        variant="outline"
+                        :disabled="form.processing"
+                        data-test="save-draft"
+                        @click="submit(urls.save_draft)"
+                    >
+                        <AppIcon name="draft" :size="18" /> Save draft
+                    </Button>
                     <Button type="submit" :disabled="form.processing">
                         <AppIcon name="send" :size="18" /> Send email
                     </Button>

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Email;
 use App\Http\Controllers\Concerns\ResolvesAreaRoutes;
 use App\Http\Controllers\Controller;
 use App\Models\EmailAccount;
+use App\Models\EmailDraft;
 use App\Models\MailboxMessage;
 use App\Support\Email\Imap\ImapConnector;
 use App\Support\Email\Imap\ImapException;
@@ -69,11 +70,21 @@ class InboxController extends Controller
             'messages' => $messages,
             'counts' => [
                 'inbox_unread' => $visible()->where('folder', 'inbox')->where('is_read', false)->count(),
-                'drafts' => $visible()->where('folder', 'drafts')->count(),
+                'drafts' => $visible()->where('folder', 'drafts')->count() + EmailDraft::query()->where('user_id', $user->id)->count(),
                 'spam' => $visible()->where('folder', 'spam')->count(),
                 'trash' => $visible()->where('folder', 'trash')->count(),
             ],
             'accounts' => $accounts,
+            // Drafts written here, shown above the ones saved in webmail.
+            'drafts' => $folder === 'drafts' ? EmailDraft::query()->where('user_id', $user->id)->latest('updated_at')->latest('id')->get()->map(fn (EmailDraft $d) => [
+                'id' => $d->id,
+                'to' => $d->data['to_label'] ?? null,
+                'subject' => $d->data['subject'] ?? null,
+                'updated_at' => $d->updated_at->toIso8601String(),
+                'has_attachments' => ! empty($d->attachments),
+                'url' => $this->areaRoute($request, 'email.compose').'?draft='.$d->id,
+                'delete_url' => $this->areaRoute($request, 'email.drafts.destroy', $d->id),
+            ]) : [],
             'urls' => $this->urls($request),
         ]);
     }
@@ -100,6 +111,7 @@ class InboxController extends Controller
                 'reply' => $this->areaRoute($request, 'email.compose').'?inbox='.$message->id.'&mode=reply',
                 'reply_all' => $this->areaRoute($request, 'email.compose').'?inbox='.$message->id.'&mode=reply_all',
                 'forward' => $this->areaRoute($request, 'email.compose').'?inbox='.$message->id.'&mode=forward',
+                'edit' => $this->areaRoute($request, 'email.compose').'?inbox='.$message->id.'&mode=draft',
             ],
         ]);
     }
@@ -146,7 +158,7 @@ class InboxController extends Controller
                 $this->remote($message, fn ($c) => $c->delete($message->remote_folder, $message->uid));
                 $sync->discard($message);
             } else {
-                $this->moveTo($message, 'trash');
+                $sync->move($message, 'trash');
             }
         } catch (ImapException $e) {
             $this->toast(['type' => 'error', 'message' => $e->getMessage()]);
@@ -161,12 +173,12 @@ class InboxController extends Controller
         return redirect($this->areaRoute($request, 'email.inbox').'?folder='.($permanent ? 'trash' : 'inbox'));
     }
 
-    public function restore(Request $request, MailboxMessage $mailboxMessage): RedirectResponse
+    public function restore(Request $request, MailboxMessage $mailboxMessage, InboxSync $sync): RedirectResponse
     {
         $message = $this->visible($request, $mailboxMessage);
 
         try {
-            $this->moveTo($message, 'inbox');
+            $sync->move($message, 'inbox');
         } catch (ImapException $e) {
             $this->toast(['type' => 'error', 'message' => $e->getMessage()]);
 
@@ -233,25 +245,6 @@ class InboxController extends Controller
             'sync' => $this->areaRoute($request, 'email.inbox.sync'),
             'compose' => $this->areaRoute($request, 'email.compose'),
         ];
-    }
-
-    private function moveTo(MailboxMessage $message, string $role): void
-    {
-        $this->remote($message, function ($connection) use ($message, $role) {
-            $target = $connection->folders()[$role] ?? null;
-
-            if ($target === null) {
-                throw new ImapException(__('The :folder folder was not found on the mail server.', ['folder' => $role]));
-            }
-
-            $uid = $connection->move($message->remote_folder, $message->uid, $target);
-
-            if ($uid === null) {
-                throw new ImapException(__('The mail server did not move the email. Please try again.'));
-            }
-
-            $message->forceFill(['folder' => $role, 'remote_folder' => $target, 'uid' => $uid])->save();
-        });
     }
 
     /**
