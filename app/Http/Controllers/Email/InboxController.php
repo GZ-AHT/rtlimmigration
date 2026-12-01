@@ -33,6 +33,9 @@ class InboxController extends Controller
 
     private const PER_PAGE = 20;
 
+    /** Most emails one bulk action takes. */
+    public const MAX_BULK = 100;
+
     public function index(Request $request): Response
     {
         $user = $request->user();
@@ -186,6 +189,85 @@ class InboxController extends Controller
         }
 
         $this->toast(['type' => 'success', 'message' => __('Email moved to your Inbox.')]);
+
+        return back();
+    }
+
+    /**
+     * Delete or restore the ticked emails. Delete means the same as for one email:
+     * to Trash, or for good when already there. An email that fails is left as it
+     * was and counted, so one problem does not stop the rest.
+     */
+    public function bulk(Request $request, InboxSync $sync, ImapConnector $connector): RedirectResponse
+    {
+        $data = $request->validate([
+            'action' => ['required', 'in:delete,delete_forever,restore'],
+            'ids' => ['required', 'array', 'max:'.self::MAX_BULK],
+            'ids.*' => ['integer'],
+        ]);
+        $action = $data['action'];
+
+        // "Delete for good" and "restore" only ever touch what is where the user saw it: a repeat or a stale page cannot do more.
+        $messages = MailboxMessage::query()->visibleTo($request->user())->with('account')
+            ->whereKey($data['ids'])
+            ->when($action === 'delete', fn ($q) => $q->where('folder', '!=', 'trash'))
+            ->when($action === 'delete_forever', fn ($q) => $q->where('folder', 'trash'))
+            ->when($action === 'restore', fn ($q) => $q->whereIn('folder', ['trash', 'spam']))
+            ->get();
+
+        $done = 0;
+        $errors = [];
+
+        foreach ($messages->groupBy('email_account_id') as $group) {
+            $account = $group->firstOrFail()->account;
+
+            try {
+                $connection = $connector->connect($account);
+            } catch (ImapException $e) {
+                $errors[] = "{$account->email}: {$e->getMessage()}";
+
+                continue;
+            }
+
+            try {
+                foreach ($group as $message) {
+                    try {
+                        if ($action === 'delete_forever') {
+                            if (! $connection->delete($message->remote_folder, $message->uid)) {
+                                throw new ImapException(__('The mail server did not delete the email. Press Sync and try again.'));
+                            }
+
+                            $sync->discard($message);
+                        } else {
+                            $sync->move($message, $action === 'delete' ? 'trash' : 'inbox', $connection);
+                        }
+
+                        $done++;
+                    } catch (Throwable $e) {
+                        report($e);
+                        $errors[] = "{$account->email}: ".($e instanceof ImapException ? $e->getMessage() : __('The mail server returned an error.'));
+                    }
+                }
+            } finally {
+                $connection->close();
+            }
+        }
+
+        $summary = match ($action) {
+            'delete' => trans_choice('{0} No email moved to Trash.|{1} 1 email moved to Trash.|[2,*] :count emails moved to Trash.', $done),
+            'delete_forever' => trans_choice('{0} No email deleted.|{1} 1 email deleted for good.|[2,*] :count emails deleted for good.', $done),
+            default => trans_choice('{0} No email moved to your Inbox.|{1} 1 email moved to your Inbox.|[2,*] :count emails moved to your Inbox.', $done),
+        };
+
+        if ($done > 0) {
+            activity('email')->causedBy($request->user())->withProperties(['action' => $action, 'count' => $done])->log('Changed several received emails');
+        }
+
+        $skipped = count(array_unique($data['ids'])) - $done;
+
+        $this->toast($skipped === 0
+            ? ['type' => 'success', 'message' => $summary]
+            : ['type' => 'error', 'message' => implode(' ', [$summary, trans_choice('{1} 1 was not changed.|[2,*] :count were not changed.', $skipped), ...array_unique($errors)])]);
 
         return back();
     }

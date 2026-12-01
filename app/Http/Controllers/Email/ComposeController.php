@@ -266,6 +266,21 @@ class ComposeController extends Controller
         return back();
     }
 
+    public function destroyDrafts(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'ids' => ['required', 'array', 'max:500'],
+            'ids.*' => ['integer'],
+        ]);
+
+        $drafts = EmailDraft::query()->where('user_id', $request->user()->id)->whereKey($data['ids'])->get();
+        $drafts->each(fn (EmailDraft $d) => $this->discardDraft($d));
+
+        $this->toast(['type' => 'success', 'message' => trans_choice('{0} No draft deleted.|{1} 1 draft deleted.|[2,*] :count drafts deleted.', $drafts->count())]);
+
+        return back();
+    }
+
     /** @return array<string, list<string>> */
     private function draftRules(): array
     {

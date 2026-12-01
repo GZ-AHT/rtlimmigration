@@ -10,9 +10,12 @@ import EmptyState from '@/components/panel/EmptyState.vue';
 import PageHeader from '@/components/panel/PageHeader.vue';
 import PanelCard from '@/components/panel/PanelCard.vue';
 import ProgressBar from '@/components/panel/ProgressBar.vue';
+import SelectionBar from '@/components/panel/SelectionBar.vue';
 import StatusBadge from '@/components/panel/StatusBadge.vue';
 import TablePagination from '@/components/panel/TablePagination.vue';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { useSelection } from '@/composables/useSelection';
 import { relativeTime } from '@/lib/format';
 import type {
     EmailAccountRow,
@@ -86,10 +89,37 @@ function restore(row: EmailMessageRow): void {
     );
 }
 
+// Emails still waiting to send cannot be removed, so they cannot be ticked.
+const selectable = (row: EmailMessageRow): boolean =>
+    props.view === 'trash' || row.status !== 'queued';
+const selected = useSelection(() =>
+    props.sent.data.filter(selectable).map((r) => r.id),
+);
+const bulkOpen = ref(false);
+
+function bulk(action: 'delete' | 'restore'): void {
+    router.post(
+        `${props.urls.message}/messages/bulk`,
+        { action, ids: selected.picked.value },
+        {
+            preserveScroll: true,
+            onStart: () => {
+                working.value = true;
+            },
+            onSuccess: () => selected.clear(),
+            onFinish: () => {
+                working.value = false;
+                bulkOpen.value = false;
+            },
+        },
+    );
+}
+
 const composeUrl = (kind: 'reply' | 'forward', row: EmailMessageRow): string =>
     `${props.urls.compose}?${kind}=${row.id}`;
 
 const columns: TableColumn<EmailMessageRow>[] = [
+    { key: 'select', label: '' },
     { key: 'subject', label: 'Email' },
     { key: 'status', label: 'Status', hideBelow: 'sm' },
     { key: 'open_count', label: 'Opened', hideBelow: 'md', align: 'right' },
@@ -237,6 +267,33 @@ const columns: TableColumn<EmailMessageRow>[] = [
                     ></Link
                 >
             </div>
+            <SelectionBar
+                v-if="sent.data.some(selectable)"
+                :count="selected.picked.value.length"
+                :all="selected.all.value"
+                @toggle-all="selected.toggleAll"
+            >
+                <Button
+                    v-if="view === 'sent'"
+                    size="sm"
+                    variant="outline"
+                    class="text-danger"
+                    :disabled="working"
+                    @click="bulkOpen = true"
+                >
+                    <AppIcon name="delete" :size="16" /> Delete selected
+                </Button>
+                <Button
+                    v-else
+                    size="sm"
+                    variant="outline"
+                    :disabled="working"
+                    @click="bulk('restore')"
+                >
+                    <AppIcon name="restore_from_trash" :size="16" /> Restore
+                    selected
+                </Button>
+            </SelectionBar>
             <DataTable
                 :columns="columns"
                 :rows="sent.data"
@@ -252,6 +309,17 @@ const columns: TableColumn<EmailMessageRow>[] = [
                 "
                 empty-icon="outgoing_mail"
             >
+                <template #cell-select="{ row }">
+                    <Checkbox
+                        v-if="selectable(row)"
+                        :model-value="selected.has(row.id)"
+                        :aria-label="`Select ${row.subject}`"
+                        @update:model-value="
+                            (v) => selected.toggle(row.id, v === true)
+                        "
+                    />
+                    <span v-else />
+                </template>
                 <template #cell-subject="{ row }">
                     <span
                         class="block truncate font-semibold text-foreground"
@@ -344,5 +412,19 @@ const columns: TableColumn<EmailMessageRow>[] = [
         destructive
         :loading="working"
         @confirm="confirmDelete"
+    />
+
+    <ConfirmDialog
+        v-model:open="bulkOpen"
+        :title="
+            selected.picked.value.length === 1
+                ? 'Delete 1 email?'
+                : `Delete ${selected.picked.value.length} emails?`
+        "
+        description="They disappear from your Sent list only. The delivery log, people's history and your mailbox are not touched, and you can restore them from Deleted."
+        confirm-label="Delete"
+        destructive
+        :loading="working"
+        @confirm="bulk('delete')"
     />
 </template>

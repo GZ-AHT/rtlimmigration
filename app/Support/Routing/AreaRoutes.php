@@ -118,6 +118,10 @@ class AreaRoutes
             Route::post('email/signature/preview', [Email\SignatureController::class, 'preview'])->middleware('throttle:90,1')->name('email.signature.preview');
             Route::post('email/signature/image', [Email\SignatureController::class, 'image'])->middleware('throttle:20,1')->name('email.signature.image');
             Route::post('email/mailboxes/{account}/webmail', [Email\MailboxController::class, 'webmail'])->whereNumber('account')->middleware('throttle:10,1')->name('email.webmail');
+            // Actions on several ticked emails at once.
+            Route::post('email/messages/bulk', [Email\MailboxController::class, 'bulk'])->middleware('throttle:30,1')->name('email.messages.bulk');
+            Route::post('email/inbox/bulk', [Email\InboxController::class, 'bulk'])->middleware('throttle:30,1')->name('email.inbox.bulk');
+            Route::post('email/drafts/bulk-delete', [Email\ComposeController::class, 'destroyDrafts'])->middleware('throttle:30,1')->name('email.drafts.bulk');
             Route::delete('email/messages/{message}', [Email\MailboxController::class, 'trash'])->whereNumber('message')->name('email.messages.trash');
             Route::patch('email/messages/{message}/restore', [Email\MailboxController::class, 'restore'])->whereNumber('message')->name('email.messages.restore');
             // Received mail (IMAP): Inbox, Drafts, Spam, Trash.
