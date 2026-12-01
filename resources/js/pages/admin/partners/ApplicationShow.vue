@@ -42,6 +42,11 @@ type Application = {
     years_in_operation: string | null;
     destinations: string[];
     message: string | null;
+    references: {
+        label: string;
+        name: string | null;
+        email: string | null;
+    }[];
     status: string;
     status_label: string;
     status_tone: Tone;
@@ -167,6 +172,18 @@ const a = props.application;
                 <div v-if="a.students_per_year !== null">
                     <dt class="text-muted-foreground">Students per year</dt>
                     <dd>{{ a.students_per_year }}</dd>
+                </div>
+                <div v-for="r in a.references" :key="r.label">
+                    <dt class="text-muted-foreground">{{ r.label }}</dt>
+                    <dd class="break-words">
+                        <p v-if="r.name">{{ r.name }}</p>
+                        <a
+                            v-if="r.email"
+                            :href="`mailto:${r.email}`"
+                            class="text-primary hover:underline"
+                            >{{ r.email }}</a
+                        >
+                    </dd>
                 </div>
                 <div>
                     <dt class="text-muted-foreground">Received</dt>

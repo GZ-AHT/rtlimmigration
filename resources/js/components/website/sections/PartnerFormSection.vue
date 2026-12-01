@@ -55,6 +55,10 @@ const form = useForm({
     years_in_operation: '',
     destinations: [] as string[],
     message: '',
+    reference: '',
+    reference_email: '',
+    reference_2: '',
+    reference_2_email: '',
     documents: [] as File[],
     consent: false,
     company_url: '', // honeypot
@@ -120,6 +124,31 @@ const input =
 const select = `${input} cursor-pointer appearance-none pr-11`;
 const label =
     'mb-2 lg:mb-[11px] block text-[13px] leading-4 font-medium text-site-ink';
+// Two references, each a name box beside an email box.
+const references = (
+    [
+        ['reference', 'reference_email'],
+        ['reference_2', 'reference_2_email'],
+    ] as const
+).map(([name, email], i) => ({
+    key: name,
+    boxes: [
+        {
+            key: name,
+            label: `Reference ${i + 1} name`,
+            type: 'text',
+            max: 160,
+            placeholder: 'Enter full name',
+        },
+        {
+            key: email,
+            label: `Reference ${i + 1} email`,
+            type: 'email',
+            max: 255,
+            placeholder: 'name@company.com',
+        },
+    ],
+}));
 const groups = [
     'Organisation details',
     'Primary contact',
@@ -573,6 +602,32 @@ const groups = [
                                     {{ err('message') }}
                                 </p>
                             </div>
+                            <template v-for="r in references" :key="r.key">
+                                <div v-for="box in r.boxes" :key="box.key">
+                                    <label
+                                        :for="`pa-${box.key}`"
+                                        :class="label"
+                                        >{{ box.label }}</label
+                                    >
+                                    <input
+                                        :id="`pa-${box.key}`"
+                                        v-model="form[box.key]"
+                                        :type="box.type"
+                                        :maxlength="box.max"
+                                        :placeholder="box.placeholder"
+                                        :class="input"
+                                        :aria-invalid="
+                                            !!err(box.key) || undefined
+                                        "
+                                    />
+                                    <p
+                                        v-if="err(box.key)"
+                                        class="mt-1.5 text-xs text-site-red"
+                                    >
+                                        {{ err(box.key) }}
+                                    </p>
+                                </div>
+                            </template>
                         </template>
 
                         <!-- 04 Supporting documents -->
@@ -580,7 +635,7 @@ const groups = [
                             <div class="sm:col-span-2 lg:-mt-[8px]">
                                 <span :class="label"
                                     >Company profile or business registration
-                                    (optional)</span
+                                    (required)</span
                                 >
                                 <label
                                     for="pa-docs"

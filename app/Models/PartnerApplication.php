@@ -26,6 +26,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property list<int>|null $destinations
  * @property int|null $students_per_year
  * @property string|null $message
+ * @property string|null $reference
+ * @property string|null $reference_email
+ * @property string|null $reference_2
+ * @property string|null $reference_2_email
  * @property string $status
  * @property int|null $reviewed_by
  * @property CarbonInterface|null $reviewed_at
@@ -37,7 +41,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property-read User|null $reviewer
  * @property-read Partner|null $partner
  */
-#[Fillable(['organisation', 'contact_name', 'job_title', 'email', 'phone', 'country_id', 'city', 'website', 'type', 'partnership_interest', 'years_in_operation', 'destinations', 'students_per_year', 'message', 'status', 'reviewed_by', 'reviewed_at', 'review_note', 'partner_id', 'ip_address'])]
+#[Fillable(['organisation', 'contact_name', 'job_title', 'email', 'phone', 'country_id', 'city', 'website', 'type', 'partnership_interest', 'years_in_operation', 'destinations', 'students_per_year', 'message', 'reference', 'reference_email', 'reference_2', 'reference_2_email', 'status', 'reviewed_by', 'reviewed_at', 'review_note', 'partner_id', 'ip_address'])]
 class PartnerApplication extends Model
 {
     /** What the applicant wants from the partnership (website form). */

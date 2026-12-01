@@ -21,8 +21,8 @@ use Illuminate\Validation\Rule;
 /**
  * Website partner application form (REQ §16, Figma "Partner application").
  * Fields follow the owner's reference "RTL Bangladesh — Partner
- * application.png". Creates a pending application with optional supporting
- * documents, which are stored privately; reviewers approve or reject it in
+ * application.png". Creates a pending application with its supporting
+ * documents (at least one), which are stored privately; reviewers approve or reject it in
  * the admin panel.
  */
 class PartnerApplicationController extends Controller
@@ -49,13 +49,20 @@ class PartnerApplicationController extends Controller
             'destinations' => ['required', 'array', 'min:1', 'max:20'],
             'destinations.*' => ['integer', 'distinct', Rule::exists(Country::class, 'id')->where('is_destination', true)],
             'message' => ['required', 'string', 'max:3000'],
-            'documents' => ['nullable', 'array', 'max:3'],
+            'reference' => ['nullable', 'string', 'max:160'],
+            'reference_email' => ['nullable', 'email', 'max:255'],
+            'reference_2' => ['nullable', 'string', 'max:160'],
+            'reference_2_email' => ['nullable', 'email', 'max:255'],
+            'documents' => ['required', 'array', 'min:1', 'max:3'],
             'documents.*' => ['file', 'max:10240', 'mimes:pdf,jpg,jpeg,png', 'mimetypes:application/pdf,image/jpeg,image/png'],
             'consent' => ['accepted'],
         ], [
             'phone.regex' => __('Enter a valid phone number, including the country code.'),
             'consent.accepted' => __('Please confirm the details are correct and that we may contact you.'),
             'destinations.required' => __('Choose at least one study destination.'),
+            'reference_email.email' => __('Enter a valid email address.'),
+            'reference_2_email.email' => __('Enter a valid email address.'),
+            'documents.required' => __('Upload your company profile or business registration.'),
             'documents.*.mimes' => __('Documents must be PDF, JPG or PNG files.'),
             'documents.*.max' => __('Each document must be 10 MB or smaller.'),
         ]);
