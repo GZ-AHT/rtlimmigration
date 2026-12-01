@@ -118,6 +118,36 @@ class MailboxController extends Controller
         return back();
     }
 
+    /** Remove from, or restore to, the sent list for the ticked emails. Same rules as for one. */
+    public function bulk(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'action' => ['required', 'in:delete,restore'],
+            'ids' => ['required', 'array', 'max:'.InboxController::MAX_BULK],
+            'ids.*' => ['integer'],
+        ]);
+        $deleting = $data['action'] === 'delete';
+
+        $messages = EmailMessage::query()->where('sent_by', $request->user()->id)->whereKey($data['ids'])
+            ->when($deleting, fn ($q) => $q->whereNull('trashed_at')->where('status', '!=', EmailMessageStatus::Queued), fn ($q) => $q->whereNotNull('trashed_at'))
+            ->get();
+
+        foreach ($messages as $message) {
+            $message->forceFill(['trashed_at' => $deleting ? now() : null])->save();
+            activity('email')->causedBy($request->user())->withProperties(['message' => $message->uuid])
+                ->log($deleting ? 'Removed an email from the sent list' : 'Restored an email to the sent list');
+        }
+
+        $done = $messages->count();
+        $summary = $deleting
+            ? trans_choice('{0} No email removed.|{1} 1 email removed from your sent list.|[2,*] :count emails removed from your sent list.', $done)
+            : trans_choice('{0} No email restored.|{1} 1 email restored to your sent list.|[2,*] :count emails restored to your sent list.', $done);
+
+        $this->toast(['type' => $done > 0 ? 'success' : 'error', 'message' => $summary]);
+
+        return back();
+    }
+
     /** REQ §19.3: Laravel → Roundcube single sign-on through a one-time cPanel webmail session. */
     public function webmail(Request $request, EmailAccount $account, CpanelClient $cpanel, EmailSettings $settings): HttpResponse|RedirectResponse
     {

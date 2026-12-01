@@ -216,13 +216,14 @@ class InboxSync
 
     /**
      * Moves a message to another folder on the mail server first, so the two never disagree.
+     * Pass an open connection to the message's mailbox when moving several.
      *
      * @throws ImapException
      */
-    public function move(MailboxMessage $message, string $role): void
+    public function move(MailboxMessage $message, string $role, ?MailboxConnection $open = null): void
     {
         try {
-            $connection = $this->connector->connect($message->account);
+            $connection = $open ?? $this->connector->connect($message->account);
 
             try {
                 $target = $connection->folders()[$role] ?? null;
@@ -239,7 +240,9 @@ class InboxSync
 
                 $message->forceFill(['folder' => $role, 'remote_folder' => $target, 'uid' => $uid])->save();
             } finally {
-                $connection->close();
+                if ($open === null) {
+                    $connection->close();
+                }
             }
         } catch (ImapException $e) {
             throw $e;

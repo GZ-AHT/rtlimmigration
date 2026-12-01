@@ -7,9 +7,12 @@ import EmailFolderTabs from '@/components/panel/EmailFolderTabs.vue';
 import EmptyState from '@/components/panel/EmptyState.vue';
 import PageHeader from '@/components/panel/PageHeader.vue';
 import PanelCard from '@/components/panel/PanelCard.vue';
+import SelectionBar from '@/components/panel/SelectionBar.vue';
 import TablePagination from '@/components/panel/TablePagination.vue';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
+import { useSelection } from '@/composables/useSelection';
 import { relativeTime } from '@/lib/format';
 import type { MailFolderCounts, MailboxMessageRow, Paginated } from '@/types';
 
@@ -71,22 +74,80 @@ function runSearch(): void {
     );
 }
 
-const deleting = ref<string | null>(null);
-const removing = ref(false);
+const selected = useSelection(() => props.messages.data.map((m) => m.id));
+const selectedDrafts = useSelection(() => props.drafts.map((d) => d.id));
+const working = ref(false);
 
-function deleteDraft(): void {
-    if (!deleting.value) {
-        return;
-    }
+type BulkAction = 'delete' | 'delete_forever' | 'restore';
 
-    removing.value = true;
-    router.delete(deleting.value, {
-        preserveScroll: true,
-        onFinish: () => {
-            removing.value = false;
-            deleting.value = null;
-        },
-    });
+// What is waiting for "are you sure?". One dialog serves every delete here.
+const confirming = ref<{
+    title: string;
+    description: string;
+    label: string;
+    run: () => void;
+} | null>(null);
+
+const finish = {
+    preserveScroll: true,
+    onStart: () => {
+        working.value = true;
+    },
+    onFinish: () => {
+        working.value = false;
+        confirming.value = null;
+    },
+};
+
+function bulk(action: BulkAction): void {
+    router.post(
+        `${props.urls.inbox}/bulk`,
+        { action, ids: selected.picked.value },
+        { ...finish, onSuccess: () => selected.clear() },
+    );
+}
+
+function askBulkDelete(): void {
+    const count = selected.picked.value.length;
+    const inTrash = props.folder === 'trash';
+    const what = count === 1 ? '1 email' : `${count} emails`;
+
+    confirming.value = {
+        title: inTrash ? `Delete ${what} for good?` : `Move ${what} to Trash?`,
+        description: inTrash
+            ? 'They are removed from the mailbox too and cannot be restored.'
+            : 'They move to Trash in your mailbox as well, and you can restore them from there.',
+        label: inTrash ? 'Delete for good' : 'Move to Trash',
+        run: () => bulk(inTrash ? 'delete_forever' : 'delete'),
+    };
+}
+
+function askDeleteDraft(url: string): void {
+    confirming.value = {
+        title: 'Delete this draft?',
+        description: 'It cannot be restored.',
+        label: 'Delete draft',
+        run: () => router.delete(url, finish),
+    };
+}
+
+function askDeleteDrafts(): void {
+    const ids = selectedDrafts.picked.value;
+
+    confirming.value = {
+        title:
+            ids.length === 1
+                ? 'Delete 1 draft?'
+                : `Delete ${ids.length} drafts?`,
+        description: 'Deleted drafts cannot be restored.',
+        label: 'Delete',
+        run: () =>
+            router.post(
+                `${props.urls.inbox.replace(/inbox$/, 'drafts')}/bulk-delete`,
+                { ids },
+                finish,
+            ),
+    };
 }
 
 function sync(): void {
@@ -153,8 +214,31 @@ const sender = (m: MailboxMessageRow): string =>
         <h2 class="border-b px-4 py-3 text-[13px] font-semibold">
             Saved in the dashboard
         </h2>
+        <SelectionBar
+            :count="selectedDrafts.picked.value.length"
+            :all="selectedDrafts.all.value"
+            @toggle-all="selectedDrafts.toggleAll"
+        >
+            <Button
+                size="sm"
+                variant="outline"
+                class="text-danger"
+                @click="askDeleteDrafts"
+            >
+                <AppIcon name="delete" :size="16" /> Delete selected
+            </Button>
+        </SelectionBar>
         <ul class="divide-y divide-border">
             <li v-for="d in drafts" :key="d.id" class="flex items-center">
+                <label class="flex items-center self-stretch pl-4">
+                    <Checkbox
+                        :model-value="selectedDrafts.has(d.id)"
+                        :aria-label="`Select draft ${d.subject || '(no subject)'}`"
+                        @update:model-value="
+                            (v) => selectedDrafts.toggle(d.id, v === true)
+                        "
+                    />
+                </label>
                 <Link
                     :href="d.url"
                     class="min-w-0 flex-1 px-4 py-3 transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none"
@@ -183,7 +267,7 @@ const sender = (m: MailboxMessageRow): string =>
                     variant="ghost"
                     class="mr-2 text-danger"
                     aria-label="Delete draft"
-                    @click="deleting = d.delete_url"
+                    @click="askDeleteDraft(d.delete_url)"
                 >
                     <AppIcon name="delete" :size="16" />
                 </Button>
@@ -192,14 +276,14 @@ const sender = (m: MailboxMessageRow): string =>
     </PanelCard>
 
     <ConfirmDialog
-        :open="deleting !== null"
-        title="Delete this draft?"
-        description="It cannot be restored."
-        confirm-label="Delete draft"
+        :open="confirming !== null"
+        :title="confirming?.title ?? ''"
+        :description="confirming?.description ?? ''"
+        :confirm-label="confirming?.label ?? 'Delete'"
         destructive
-        :loading="removing"
-        @update:open="(v: boolean) => !v && (deleting = null)"
-        @confirm="deleteDraft"
+        :loading="working"
+        @update:open="(v: boolean) => !v && (confirming = null)"
+        @confirm="confirming?.run()"
     />
 
     <PanelCard flush>
@@ -257,11 +341,56 @@ const sender = (m: MailboxMessageRow): string =>
             "
         />
 
-        <ul v-else class="divide-y divide-border" aria-label="Messages">
-            <li v-for="m in messages.data" :key="m.id">
+        <SelectionBar
+            v-if="messages.data.length"
+            :count="selected.picked.value.length"
+            :all="selected.all.value"
+            @toggle-all="selected.toggleAll"
+        >
+            <Button
+                v-if="folder === 'trash' || folder === 'spam'"
+                size="sm"
+                variant="outline"
+                :disabled="working"
+                @click="bulk('restore')"
+            >
+                <AppIcon name="move_to_inbox" :size="16" /> Move to Inbox
+            </Button>
+            <Button
+                size="sm"
+                variant="outline"
+                class="text-danger"
+                :disabled="working"
+                @click="askBulkDelete"
+            >
+                <AppIcon name="delete" :size="16" />
+                {{ folder === 'trash' ? 'Delete for good' : 'Delete selected' }}
+            </Button>
+        </SelectionBar>
+
+        <ul
+            v-if="messages.data.length"
+            class="divide-y divide-border"
+            aria-label="Messages"
+        >
+            <li
+                v-for="m in messages.data"
+                :key="m.id"
+                class="flex"
+                :class="selected.has(m.id) && 'bg-muted/50'"
+            >
+                <label class="flex items-start pt-4 pl-4">
+                    <Checkbox
+                        :model-value="selected.has(m.id)"
+                        :aria-label="`Select ${m.subject ?? '(no subject)'}`"
+                        @update:model-value="
+                            (v) => selected.toggle(m.id, v === true)
+                        "
+                    />
+                </label>
                 <Link
                     :href="`${urls.inbox}/${m.id}`"
-                    class="flex gap-3 px-4 py-3 transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none"
+                    class="flex min-w-0 flex-1 gap-3 px-4 py-3 transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none"
                     :class="!m.is_read && 'bg-primary/[0.04]'"
                 >
                     <span
