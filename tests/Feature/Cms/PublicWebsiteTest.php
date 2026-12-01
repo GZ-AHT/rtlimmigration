@@ -58,6 +58,7 @@ function partnerApplication(array $overrides = []): array
         'partnership_interest' => 'recruitment', 'years_in_operation' => '3-5',
         'destinations' => [Country::where('iso2', 'CA')->value('id'), Country::where('iso2', 'AU')->value('id')],
         'message' => 'We place 40 students a year in Canada and Australia.', 'consent' => true,
+        'documents' => [UploadedFile::fake()->create('licence.pdf', 200, 'application/pdf')],
         ...$overrides,
     ];
 }
@@ -355,7 +356,10 @@ it('shows a university profile with its active courses only', function () {
 it('records a partner application with documents and alerts reviewers', function () {
     Notification::fake();
     $reviewer = $this->userWithRole(Role::SuperAdmin);
-    $data = partnerApplication(['documents' => [UploadedFile::fake()->create('licence.pdf', 200, 'application/pdf')]]);
+    $data = partnerApplication([
+        'reference' => 'Karim Uddin', 'reference_email' => 'karim@example.test',
+        'reference_2' => 'Sadia Rahman', 'reference_2_email' => 'sadia@example.test',
+    ]);
 
     $this->post(route('partners.apply'), $data)->assertRedirect();
     $this->post(route('partners.apply'), $data)->assertRedirect(); // a resubmit doesn't duplicate it
@@ -363,10 +367,27 @@ it('records a partner application with documents and alerts reviewers', function
     $application = PartnerApplication::sole();
     expect($application->status)->toBe('pending')->and($application->documents)->toHaveCount(1)
         ->and($application->job_title)->toBe('Director')
+        ->and($application->only(['reference', 'reference_email', 'reference_2', 'reference_2_email']))->toBe([
+            'reference' => 'Karim Uddin', 'reference_email' => 'karim@example.test',
+            'reference_2' => 'Sadia Rahman', 'reference_2_email' => 'sadia@example.test',
+        ])
         ->and($application->partnership_interest)->toBe('recruitment')
         ->and($application->destinations)->toBe([Country::where('iso2', 'CA')->value('id'), Country::where('iso2', 'AU')->value('id')]);
     Storage::disk((string) config('documents.disk'))->assertExists($application->documents->first()->path);
     Notification::assertSentTo($reviewer, PartnerApplicationReceived::class);
+});
+
+it('requires a company profile or business registration', function () {
+    $this->post(route('partners.apply'), partnerApplication(['documents' => []]))->assertSessionHasErrors('documents');
+
+    expect(PartnerApplication::count())->toBe(0);
+});
+
+it('rejects an invalid reference email', function () {
+    $this->post(route('partners.apply'), partnerApplication(['reference_email' => 'nope', 'reference_2_email' => 'also nope']))
+        ->assertSessionHasErrors(['reference_email', 'reference_2_email']);
+
+    expect(PartnerApplication::count())->toBe(0);
 });
 
 it('rejects unsafe partner documents', function () {

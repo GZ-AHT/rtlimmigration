@@ -66,6 +66,11 @@ class PartnerApplicationController extends Controller
                 'years_in_operation' => PartnerApplication::YEARS[$application->years_in_operation ?? ''] ?? null,
                 'destinations' => Country::query()->whereKey($application->destinations ?? [])->orderBy('name')->pluck('name')->values(),
                 'message' => $application->message,
+                'references' => collect([
+                    ['name' => $application->reference, 'email' => $application->reference_email],
+                    ['name' => $application->reference_2, 'email' => $application->reference_2_email],
+                ])->map(fn (array $r, int $i) => [...$r, 'label' => 'Reference '.($i + 1)])
+                    ->filter(fn (array $r) => $r['name'] || $r['email'])->values(),
                 'reviewer' => $application->reviewer?->name,
                 'reviewed_at' => $application->reviewed_at?->toIso8601String(),
                 'review_note' => $application->review_note,
