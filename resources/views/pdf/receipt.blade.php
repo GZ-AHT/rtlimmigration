@@ -120,7 +120,7 @@
                 <td class="c" style="width:240pt;vertical-align:top;"><div style="border-top:1pt solid #333;padding-top:3pt;font-weight:bold;">Applicant / Guardian's Signature</div><div style="color:#e31e24;font-weight:bold;font-size:9pt;">(NID / Passport)</div></td>
                 <td class="c" style="width:60pt; position:relative;">
                     <img src="{{ $img('stamp.png') }}"
-                        style="width:58pt; position:absolute; top:-2pt; left:10pt;"
+                        style="width:58pt; position:absolute; top:-1pt; left:15pt;"
                         alt="photo">
                 </td>
                 <td class="c" style="vertical-align:top;"><div style="border-top:1pt solid #333;padding-top:3pt;font-weight:bold;">Asst. Manager / Manager (Accounts)</div>@if ($payment->confirmer)<div style="font-size:8.5pt;color:#444;">{{ $payment->confirmer->name }}</div>@endif</td>
