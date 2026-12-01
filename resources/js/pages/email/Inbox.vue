@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import AppIcon from '@/components/panel/AppIcon.vue';
+import ConfirmDialog from '@/components/panel/ConfirmDialog.vue';
 import EmailFolderTabs from '@/components/panel/EmailFolderTabs.vue';
 import EmptyState from '@/components/panel/EmptyState.vue';
 import PageHeader from '@/components/panel/PageHeader.vue';
@@ -28,6 +29,15 @@ const props = defineProps<{
         error: string | null;
     }[];
     urls: { inbox: string; sent: string; sync: string; compose: string };
+    drafts: {
+        id: number;
+        to: string | null;
+        subject: string | null;
+        updated_at: string;
+        has_attachments: boolean;
+        url: string;
+        delete_url: string;
+    }[];
 }>();
 
 const TITLES: Record<Folder, string> = {
@@ -59,6 +69,24 @@ function runSearch(): void {
         },
         { preserveScroll: true, preserveState: true },
     );
+}
+
+const deleting = ref<string | null>(null);
+const removing = ref(false);
+
+function deleteDraft(): void {
+    if (!deleting.value) {
+        return;
+    }
+
+    removing.value = true;
+    router.delete(deleting.value, {
+        preserveScroll: true,
+        onFinish: () => {
+            removing.value = false;
+            deleting.value = null;
+        },
+    });
 }
 
 function sync(): void {
@@ -121,6 +149,59 @@ const sender = (m: MailboxMessageRow): string =>
         save the mailbox password and the IMAP server under Email → Settings.
     </p>
 
+    <PanelCard v-if="drafts.length" flush class="mb-4">
+        <h2 class="border-b px-4 py-3 text-[13px] font-semibold">
+            Saved in the dashboard
+        </h2>
+        <ul class="divide-y divide-border">
+            <li v-for="d in drafts" :key="d.id" class="flex items-center">
+                <Link
+                    :href="d.url"
+                    class="min-w-0 flex-1 px-4 py-3 transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none"
+                >
+                    <span class="flex items-baseline gap-2">
+                        <span
+                            class="min-w-0 flex-1 truncate text-[13.5px] text-foreground"
+                            >{{ d.to || 'No recipient yet' }}</span
+                        >
+                        <AppIcon
+                            v-if="d.has_attachments"
+                            name="attach_file"
+                            :size="14"
+                        />
+                        <span class="text-[11px] text-muted-foreground">{{
+                            relativeTime(d.updated_at)
+                        }}</span>
+                    </span>
+                    <span
+                        class="block truncate text-[13px] text-muted-foreground"
+                        >{{ d.subject || '(no subject)' }}</span
+                    >
+                </Link>
+                <Button
+                    size="sm"
+                    variant="ghost"
+                    class="mr-2 text-danger"
+                    aria-label="Delete draft"
+                    @click="deleting = d.delete_url"
+                >
+                    <AppIcon name="delete" :size="16" />
+                </Button>
+            </li>
+        </ul>
+    </PanelCard>
+
+    <ConfirmDialog
+        :open="deleting !== null"
+        title="Delete this draft?"
+        description="It cannot be restored."
+        confirm-label="Delete draft"
+        destructive
+        :loading="removing"
+        @update:open="(v: boolean) => !v && (deleting = null)"
+        @confirm="deleteDraft"
+    />
+
     <PanelCard flush>
         <form
             class="flex flex-col gap-2 border-b px-4 py-3 sm:flex-row sm:items-center"
@@ -161,9 +242,11 @@ const sender = (m: MailboxMessageRow): string =>
             v-if="messages.data.length === 0"
             :icon="folder === 'trash' ? 'delete' : 'inbox'"
             :title="
-                q
-                    ? 'No email matches your search'
-                    : `${TITLES[folder]} is empty`
+                folder === 'drafts' && drafts.length && !q
+                    ? 'No drafts saved in webmail'
+                    : q
+                      ? 'No email matches your search'
+                      : `${TITLES[folder]} is empty`
             "
             :description="
                 q

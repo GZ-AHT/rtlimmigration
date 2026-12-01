@@ -18,11 +18,13 @@ const props = defineProps<{
         reply: string;
         reply_all: string;
         forward: string;
+        edit: string;
     };
 }>();
 
 const confirmOpen = ref(false);
 const working = ref(false);
+const isDraft = props.message.folder === 'drafts';
 const inTrash = props.message.folder === 'trash';
 const base = `${props.urls.inbox}/${props.message.id}`;
 
@@ -69,26 +71,33 @@ const size = (bytes: number): string =>
 
     <PanelCard flush>
         <div class="flex flex-wrap gap-2 border-b px-4 py-3">
-            <Button size="sm" as-child>
-                <Link :href="urls.reply"
-                    ><AppIcon name="reply" :size="16" /> Reply</Link
+            <Button v-if="isDraft" size="sm" as-child>
+                <Link :href="urls.edit"
+                    ><AppIcon name="edit" :size="16" /> Continue editing</Link
                 >
             </Button>
-            <Button size="sm" variant="outline" as-child>
-                <Link :href="urls.reply_all"
-                    ><AppIcon name="reply_all" :size="16" />
-                    <span class="max-sm:sr-only">Reply all</span></Link
-                >
-            </Button>
-            <Button size="sm" variant="outline" as-child>
-                <Link :href="urls.forward"
-                    ><AppIcon name="forward" :size="16" />
-                    <span class="max-sm:sr-only">Forward</span></Link
-                >
-            </Button>
+            <template v-else>
+                <Button size="sm" as-child>
+                    <Link :href="urls.reply"
+                        ><AppIcon name="reply" :size="16" /> Reply</Link
+                    >
+                </Button>
+                <Button size="sm" variant="outline" as-child>
+                    <Link :href="urls.reply_all"
+                        ><AppIcon name="reply_all" :size="16" />
+                        <span class="max-sm:sr-only">Reply all</span></Link
+                    >
+                </Button>
+                <Button size="sm" variant="outline" as-child>
+                    <Link :href="urls.forward"
+                        ><AppIcon name="forward" :size="16" />
+                        <span class="max-sm:sr-only">Forward</span></Link
+                    >
+                </Button>
+            </template>
             <span class="flex-1" />
             <Button
-                v-if="message.folder !== 'inbox'"
+                v-if="message.folder !== 'inbox' && !isDraft"
                 size="sm"
                 variant="outline"
                 @click="restore"

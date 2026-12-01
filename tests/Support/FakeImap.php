@@ -78,6 +78,7 @@ class FakeImap extends ImapConnector implements MailboxConnection
             html: $o['html'] ?? null,
             attachments: $o['attachments'] ?? [],
             seen: $o['seen'] ?? false,
+            bcc: $o['bcc'] ?? [],
         )];
 
         return $uid;
@@ -116,7 +117,7 @@ class FakeImap extends ImapConnector implements MailboxConnection
         $new = $this->next++;
         $this->store[$to][$new] = ['seen' => $row['seen'], 'msg' => new RemoteMessage(
             $new, $row['msg']->messageId, $row['msg']->fromEmail, $row['msg']->fromName, $row['msg']->to, $row['msg']->cc, $row['msg']->replyTo,
-            $row['msg']->subject, $row['msg']->date, $row['msg']->text, $row['msg']->html, $row['msg']->attachments, $row['seen'],
+            $row['msg']->subject, $row['msg']->date, $row['msg']->text, $row['msg']->html, $row['msg']->attachments, $row['seen'], $row['msg']->bcc,
         )];
 
         return $new;

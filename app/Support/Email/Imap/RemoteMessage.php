@@ -10,6 +10,7 @@ final class RemoteMessage
     /**
      * @param  list<string>  $to
      * @param  list<string>  $cc
+     * @param  list<string>  $bcc  only kept on drafts and sent mail
      * @param  list<array{name: string, mime: string, content: string, cid: string|null, inline: bool}>  $attachments
      */
     public function __construct(
@@ -26,5 +27,6 @@ final class RemoteMessage
         public readonly ?string $html,
         public readonly array $attachments,
         public readonly bool $seen,
+        public readonly array $bcc = [],
     ) {}
 }

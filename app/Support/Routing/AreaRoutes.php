@@ -128,6 +128,8 @@ class AreaRoutes
             Route::patch('email/inbox/{mailboxMessage}/read', [Email\InboxController::class, 'read'])->whereNumber('mailboxMessage')->name('email.inbox.read');
             Route::patch('email/inbox/{mailboxMessage}/restore', [Email\InboxController::class, 'restore'])->whereNumber('mailboxMessage')->name('email.inbox.restore');
             Route::delete('email/inbox/{mailboxMessage}', [Email\InboxController::class, 'destroy'])->whereNumber('mailboxMessage')->name('email.inbox.destroy');
+            Route::post('email/drafts', [Email\ComposeController::class, 'saveDraft'])->middleware('throttle:60,1')->name('email.drafts.save');
+            Route::delete('email/drafts/{draft}', [Email\ComposeController::class, 'destroyDraft'])->whereNumber('draft')->name('email.drafts.destroy');
             Route::get('email/compose', [Email\ComposeController::class, 'create'])->name('email.compose');
             Route::post('email/compose', [Email\ComposeController::class, 'store'])->middleware('throttle:30,1')->name('email.send');
         });

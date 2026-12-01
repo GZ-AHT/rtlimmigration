@@ -183,6 +183,7 @@ class WebklexConnection implements MailboxConnection
             html: $message->hasHTMLBody() ? (string) $message->getHTMLBody() : null,
             attachments: $attachments,
             seen: $message->getFlags()->has('seen'),
+            bcc: $this->addresses($message->getBcc()),
         );
     }
 
