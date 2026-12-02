@@ -642,3 +642,18 @@
         transform: none;
     }
 }
+
+/* Pathway cards: the card still tilts, but its photo and text stay on the
+   card face. Raised 3D layers left a hairline seam across the card. */
+.home-3d [data-section='pathways'] [data-fx='card'][data-tilt] {
+    transform-style: flat;
+}
+
+.home-3d [data-section='pathways'] [data-fx-active][data-fx='card'] > img,
+.home-3d
+    [data-section='pathways']
+    [data-fx-active][data-fx='card']
+    > div:first-child:not(:last-child),
+.home-3d [data-section='pathways'] [data-fx-active] > div:last-child {
+    transform: none;
+}
