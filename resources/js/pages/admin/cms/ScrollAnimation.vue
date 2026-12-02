@@ -22,7 +22,12 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import NewsTicker from '@/components/website/NewsTicker.vue';
-import { buildPlan, previewKeyframes } from '@/lib/scrollAnimation';
+import {
+    buildPlan,
+    previewKeyframes,
+    splitLetters,
+    unsplitLetters,
+} from '@/lib/scrollAnimation';
 import type {
     AnimationRole,
     ScrollAnimationConfig,
@@ -57,6 +62,7 @@ const TYPE_OPTIONS = [
     { value: 'slide', label: 'Slide' },
     { value: 'reveal', label: 'Reveal' },
     { value: 'marquee', label: 'Marquee (drifts as you scroll)' },
+    { value: 'letters', label: 'Letter by letter (headings)' },
 ];
 const DIRECTION_OPTIONS = [
     { value: 'alternate', label: 'Alternate between sections' },
@@ -175,6 +181,10 @@ function play(): void {
         return;
     }
 
+    root.querySelectorAll<HTMLElement>('[data-role=heading]').forEach(
+        unsplitLetters,
+    );
+
     const { off, settings } = effective();
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -192,6 +202,27 @@ function play(): void {
                 rowIndex,
                 Number(el.dataset.index ?? 0),
             );
+
+            if (plan.type === 'letters' && el.dataset.role === 'heading') {
+                const count = splitLetters(el);
+                const stagger = Math.min(
+                    34 / (850 / plan.duration),
+                    900 / Math.max(count, 1),
+                );
+                el.querySelectorAll<HTMLElement>('[data-sa-char]').forEach(
+                    (char, i) =>
+                        running.push(
+                            char.animate(previewKeyframes(plan), {
+                                duration: plan.duration,
+                                delay: plan.delay + i * stagger,
+                                easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+                                fill: 'backwards',
+                            }),
+                        ),
+                );
+
+                return;
+            }
 
             if (plan.type === 'marquee') {
                 const amplitude =
@@ -425,9 +456,11 @@ function toggleMessage(m: Message): void {
                         <strong>Slide</strong> moves text in from the side while
                         fading it in. <strong>Reveal</strong> wipes it in from
                         the side. <strong>Marquee</strong> keeps the text
-                        drifting sideways as it travels up the screen. Visitors
-                        who turn on “reduce motion” in their device settings see
-                        no animation at all.
+                        drifting sideways as it travels up the screen.
+                        <strong>Letter by letter</strong> slides each letter of
+                        a heading in one after another (other text slides).
+                        Visitors who turn on “reduce motion” in their device
+                        settings see no animation at all.
                     </p>
                 </PanelCard>
             </template>

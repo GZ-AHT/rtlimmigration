@@ -615,12 +615,46 @@
     clip-path: inset(-50px);
 }
 
+/* Letter by letter: the heading itself stays put, each letter slides in. */
+[data-sa-type='letters'][data-sa] {
+    opacity: 1;
+    translate: none;
+    clip-path: none;
+    transition: none;
+    will-change: auto;
+}
+
+[data-sa-type='letters'] [data-sa-char] {
+    display: inline-block;
+}
+
+[data-sa-type='letters'][data-sa='wait'] [data-sa-char] {
+    opacity: 0;
+    translate: var(--sa-x, 0) 0;
+}
+
+[data-sa-type='letters'][data-sa='in'] [data-sa-char] {
+    opacity: 1;
+    translate: 0 0;
+    transition:
+        translate var(--sa-dur, 850ms) cubic-bezier(0.16, 1, 0.3, 1)
+            calc(var(--sa-delay, 0ms) + var(--i, 0) * var(--sa-stagger, 30ms)),
+        opacity calc(var(--sa-dur, 850ms) * 0.6) ease-out
+            calc(var(--sa-delay, 0ms) + var(--i, 0) * var(--sa-stagger, 30ms));
+}
+
 [data-sa='drift'] {
     translate: var(--sa-x, 0) 0;
     will-change: translate;
 }
 
 @media (prefers-reduced-motion: reduce) {
+    [data-sa-char] {
+        opacity: 1 !important;
+        translate: none !important;
+        transition: none !important;
+    }
+
     [data-sa] {
         opacity: 1 !important;
         translate: none !important;

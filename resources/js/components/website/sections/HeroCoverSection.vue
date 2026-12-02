@@ -27,6 +27,12 @@ const props = defineProps<{
 }>();
 
 const home3d = inject(HOME_3D, false);
+// One text node, so the letter-by-letter animation can split it.
+const fullTitle = computed(() =>
+    props.data.title_accent
+        ? `${props.data.title}\n${props.data.title_accent}`
+        : props.data.title,
+);
 const overlay = computed(() => overlayStyle(props.data));
 const mobileOverlay = computed(() => mobileOverlayStyle(props.data));
 const centered = computed(() => props.data.text_align === 'center');
@@ -84,10 +90,7 @@ const HEIGHTS: Record<string, string> = {
                     v-scroll-anim="{ role: 'heading' }"
                     class="mt-6 text-[34px] leading-[1.08] font-bold tracking-[-0.03em] whitespace-pre-line text-white max-lg:[text-shadow:0_1px_14px_rgb(0_0_0/0.35)] max-sm:mt-2 max-sm:text-[28px] sm:text-[48px] sm:leading-[1.05] sm:max-lg:text-[40px] lg:mt-6.25 lg:text-[66px] lg:leading-[73px] lg:tracking-[-0.5px]"
                 >
-                    {{ data.title
-                    }}<template v-if="data.title_accent"
-                        >{{ '\n' }}{{ data.title_accent }}</template
-                    >
+                    {{ fullTitle }}
                 </h1>
                 <p
                     v-if="data.description"

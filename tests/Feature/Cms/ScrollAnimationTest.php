@@ -122,3 +122,9 @@ it('builds the scrolling text band from admin data and shows it on the page', fu
     Page::create(['title' => 'Band', 'slug' => 'band', 'status' => PublishStatus::Published, 'visibility' => 'public', 'sections' => $clean]);
     $this->get('/band')->assertInertia(fn (Assert $page) => $page->where('sections.0.type', 'text_band')->where('sections.0.data.speed', 10));
 });
+
+it('accepts the letter by letter animation type', function () {
+    $this->actingAs($this->admin)->put(route('admin.cms.scroll-animation.update'), animationPayload(['type' => 'letters']))->assertRedirect();
+
+    $this->get('/')->assertInertia(fn (Assert $page) => $page->where('scrollAnimation.type', 'letters'));
+});
