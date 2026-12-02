@@ -194,7 +194,7 @@ const err = (k: string) =>
                         />
                         <button
                             type="submit"
-                            class="h-[54px] rounded-[10px] border border-site-ink px-5 text-[14px] font-semibold text-site-ink hover:bg-site-ink hover:text-white"
+                            class="h-[54px] rounded-site-btn border border-site-ink px-5 text-[14px] font-semibold text-site-ink hover:bg-site-ink hover:text-white"
                         >
                             Change country
                         </button>

@@ -716,7 +716,7 @@ const groups = [
                     <button
                         type="submit"
                         :disabled="form.processing"
-                        class="inline-flex h-[50px] items-center gap-2.5 rounded-[2px] bg-site-red px-5 text-[15px] font-semibold text-white hover:bg-site-red-dark disabled:opacity-60 sm:w-[294px]"
+                        class="inline-flex h-[50px] items-center gap-2.5 rounded-site-btn bg-site-red px-5 text-[15px] font-semibold text-white hover:bg-site-red-dark disabled:opacity-60 sm:w-[294px]"
                     >
                         <template v-if="form.processing">Sending…</template>
                         <template v-else

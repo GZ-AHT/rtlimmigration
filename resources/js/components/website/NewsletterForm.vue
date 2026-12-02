@@ -84,7 +84,7 @@ async function submit(): Promise<void> {
             <button
                 type="submit"
                 :disabled="form.processing"
-                class="inline-flex h-[46px] shrink-0 items-center gap-2.5 rounded-[4px] bg-site-red px-5 text-[14px] font-semibold text-white hover:bg-site-red-dark disabled:opacity-60 sm:w-[160px]"
+                class="inline-flex h-[46px] shrink-0 items-center gap-2.5 rounded-site-btn bg-site-red px-5 text-[14px] font-semibold text-white hover:bg-site-red-dark disabled:opacity-60 sm:w-[160px]"
             >
                 {{ form.processing ? 'Subscribing…' : button }}
                 <SiteArrow v-if="!form.processing" />
@@ -147,7 +147,7 @@ async function submit(): Promise<void> {
         <button
             type="submit"
             :disabled="form.processing"
-            class="h-[50px] shrink-0 rounded-[12px] bg-site-red px-6 text-[14px] font-semibold text-white hover:bg-site-red-dark disabled:opacity-60"
+            class="h-[50px] shrink-0 rounded-site-btn bg-site-red px-6 text-[14px] font-semibold text-white hover:bg-site-red-dark disabled:opacity-60"
         >
             {{ form.processing ? 'Subscribing…' : button }}
         </button>

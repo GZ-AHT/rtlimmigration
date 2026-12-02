@@ -357,7 +357,7 @@ async function submit(): Promise<void> {
                         <button
                             type="submit"
                             :disabled="form.processing"
-                            class="h-[50px] rounded-[12px] bg-site-red px-5 text-sm font-semibold text-white hover:bg-site-red-dark disabled:opacity-60"
+                            class="h-[50px] rounded-site-btn bg-site-red px-5 text-sm font-semibold text-white hover:bg-site-red-dark disabled:opacity-60"
                         >
                             {{ form.processing ? 'Sending…' : 'Post comment' }}
                         </button>

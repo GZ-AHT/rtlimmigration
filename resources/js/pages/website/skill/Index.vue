@@ -70,7 +70,7 @@ function go(): void {
                 />
                 <button
                     type="submit"
-                    class="flex h-[54px] w-full shrink-0 items-center justify-center gap-2.5 rounded-[10px] bg-site-red px-5 text-[14px] font-semibold text-white hover:bg-site-red-dark sm:w-auto sm:text-[15px]"
+                    class="flex h-[54px] w-full shrink-0 items-center justify-center gap-2.5 rounded-site-btn bg-site-red px-5 text-[14px] font-semibold text-white hover:bg-site-red-dark sm:w-auto sm:text-[15px]"
                 >
                     Find Skill Migration Assessment <SiteArrow glyph="→" />
                 </button>

@@ -469,9 +469,9 @@ const field =
     'h-[50px] w-full rounded-[10px] border border-site-field-border bg-site-field px-[13px] text-sm text-site-ink outline-none placeholder:text-site-muted focus:border-site-red focus:ring-3 focus:ring-site-red/15 aria-invalid:border-site-red';
 const label = 'mb-2 block text-sm leading-[19.5px] font-medium text-site-ink';
 const primary =
-    'inline-flex h-[50px] items-center justify-center gap-2 rounded-[12px] bg-site-red px-6 text-sm font-semibold text-white transition-colors hover:bg-site-red-dark focus-visible:ring-4 focus-visible:ring-site-red/30 focus-visible:outline-none disabled:opacity-60';
+    'inline-flex h-[50px] items-center justify-center gap-2 rounded-site-btn bg-site-red px-6 text-sm font-semibold text-white transition-colors hover:bg-site-red-dark focus-visible:ring-4 focus-visible:ring-site-red/30 focus-visible:outline-none disabled:opacity-60';
 const secondary =
-    'inline-flex h-[50px] items-center justify-center gap-2 rounded-[12px] border border-site-line px-5 text-sm font-semibold text-site-ink transition-colors hover:bg-site-sand focus-visible:ring-4 focus-visible:ring-site-red/20 focus-visible:outline-none';
+    'inline-flex h-[50px] items-center justify-center gap-2 rounded-site-btn border border-site-line px-5 text-sm font-semibold text-site-ink transition-colors hover:bg-site-sand focus-visible:ring-4 focus-visible:ring-site-red/20 focus-visible:outline-none';
 </script>
 
 <template>

@@ -71,7 +71,7 @@ defineProps<{
                     :href="records.map_url"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="absolute top-4 left-4 flex h-13 items-center gap-2.5 rounded-xl bg-white px-4 text-[15px] font-semibold text-site-red shadow-sm hover:underline sm:w-62"
+                    class="absolute top-4 left-4 flex h-13 items-center gap-2.5 rounded-site-btn bg-white px-4 text-[15px] font-semibold text-site-red shadow-sm hover:underline sm:w-62"
                 >
                     <AppIcon
                         name="map"

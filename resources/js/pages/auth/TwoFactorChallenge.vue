@@ -92,7 +92,7 @@ const toggleRecoveryMode = (clearErrors: () => void): void => {
 
                 <button
                     type="submit"
-                    class="mt-2 flex h-13 w-full items-center justify-center gap-2.5 rounded-xl bg-site-red text-[15px] font-semibold text-white transition-colors hover:bg-site-red-dark focus-visible:ring-4 focus-visible:ring-site-red/30 focus-visible:outline-none disabled:opacity-60"
+                    class="mt-2 flex h-13 w-full items-center justify-center gap-2.5 rounded-site-btn bg-site-red text-[15px] font-semibold text-white transition-colors hover:bg-site-red-dark focus-visible:ring-4 focus-visible:ring-site-red/30 focus-visible:outline-none disabled:opacity-60"
                     :disabled="processing || code.length < 6"
                 >
                     <AppIcon
@@ -153,7 +153,7 @@ const toggleRecoveryMode = (clearErrors: () => void): void => {
 
                 <button
                     type="submit"
-                    class="mt-2 flex h-13 w-full items-center justify-center gap-2.5 rounded-xl bg-site-red text-[15px] font-semibold text-white transition-colors hover:bg-site-red-dark focus-visible:ring-4 focus-visible:ring-site-red/30 focus-visible:outline-none disabled:opacity-60"
+                    class="mt-2 flex h-13 w-full items-center justify-center gap-2.5 rounded-site-btn bg-site-red text-[15px] font-semibold text-white transition-colors hover:bg-site-red-dark focus-visible:ring-4 focus-visible:ring-site-red/30 focus-visible:outline-none disabled:opacity-60"
                     :disabled="processing"
                 >
                     <AppIcon

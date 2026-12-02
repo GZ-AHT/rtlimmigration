@@ -4,6 +4,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import AppIcon from '@/components/panel/AppIcon.vue';
 import SiteButton from '@/components/website/SiteButton.vue';
 import SiteLink from '@/components/website/SiteLink.vue';
+import SocialIcons from '@/components/website/SocialIcons.vue';
 import SiteLogo from '@/components/website/SiteLogo.vue';
 import { isCurrent, useSite } from '@/composables/useSite';
 import type { MenuLink } from '@/types/website';
@@ -90,12 +91,22 @@ const smart = computed(() => flag('header', 'sticky', true));
 const hasStrip = computed(() => flag('header', 'top_bar', true));
 const scrollMode = ref<'top' | 'shown' | 'hidden'>('top');
 const collapsed = computed(() => smart.value && scrollMode.value === 'hidden');
+// Tablet and desktop: the main bar is roomy at the top of the page and
+// tightens once you scroll (with a gap, so the page never jumps).
+const shrunk = ref(false);
 let lastY = 0;
 let frame = 0;
 let phone: MediaQueryList | null = null;
 
 function updateScroll(): void {
     frame = 0;
+
+    // Two thresholds, so it never flickers around a single scroll position.
+    if (window.scrollY > 60) {
+        shrunk.value = true;
+    } else if (window.scrollY < 10) {
+        shrunk.value = false;
+    }
 
     if (!phone?.matches || open.value) {
         lastY = window.scrollY;
@@ -129,6 +140,7 @@ onMounted(() => {
     phone = window.matchMedia('(max-width: 639px)');
     lastY = window.scrollY;
     scrollMode.value = lastY > 8 ? 'hidden' : 'top';
+    shrunk.value = lastY > 60;
     window.addEventListener('scroll', onScroll, { passive: true });
 });
 
@@ -161,6 +173,12 @@ onBeforeUnmount(() => {
         class="z-40 bg-white"
         :class="[
             smart ? 'sticky top-0' : 'relative',
+            // Desktop: the contact strip (38px) scrolls away; the main bar stays.
+            smart && hasStrip && 'sm:-top-9.5',
+            // The bar loses 14px (tablet) / 32px (desktop) when shrunk; the same
+            // margin keeps the page below exactly where it was.
+            shrunk && 'sm:mb-3.5 lg:mb-8',
+            'motion-reduce:transition-none sm:transition-[margin] sm:duration-300',
             smart &&
                 'max-sm:fixed max-sm:inset-x-0 max-sm:top-0 max-sm:bg-white/80 max-sm:shadow-[0_8px_24px_rgba(15,23,42,0.1)] max-sm:ring-1 max-sm:ring-white/60 max-sm:backdrop-blur-[20px] max-sm:backdrop-saturate-150 max-sm:transition-[transform,opacity] max-sm:duration-300 max-sm:ease-[cubic-bezier(0.16,1,0.3,1)] max-sm:ring-inset motion-reduce:max-sm:transition-none',
             smart &&
@@ -232,11 +250,12 @@ onBeforeUnmount(() => {
                             .trim()
                     }}</span>
                 </span>
+                <SocialIcons header class="hidden max-lg:ml-auto md:flex" />
                 <template v-if="flag('header', 'show_login', true)">
                     <Link
                         v-if="user"
                         href="/dashboard"
-                        class="ml-auto inline-flex items-center gap-1.5 font-medium whitespace-pre text-white hover:text-site-blush lg:ml-0"
+                        class="ml-auto inline-flex items-center gap-1.5 font-medium whitespace-pre text-white hover:text-site-blush lg:ml-0 md:[[data-social]+&]:ml-3"
                     >
                         <AppIcon
                             name="account_circle"
@@ -249,7 +268,7 @@ onBeforeUnmount(() => {
                     <Link
                         v-else
                         href="/login"
-                        class="ml-auto inline-flex items-center gap-1.5 font-medium whitespace-pre text-white hover:text-site-blush lg:ml-0"
+                        class="ml-auto inline-flex items-center gap-1.5 font-medium whitespace-pre text-white hover:text-site-blush lg:ml-0 md:[[data-social]+&]:ml-3"
                     >
                         <AppIcon
                             name="login"
@@ -266,7 +285,8 @@ onBeforeUnmount(() => {
         <!-- Brand, navigation, call to action -->
         <div class="border-b border-site-line/70 max-sm:border-b-0">
             <div
-                class="mx-auto flex h-19 max-w-360 items-center gap-6 px-4 max-sm:h-14 max-sm:gap-3 max-sm:px-3 sm:px-6 lg:h-23.5 lg:px-24"
+                class="mx-auto flex max-w-360 items-center gap-6 px-4 motion-reduce:transition-none max-sm:h-14 max-sm:gap-3 max-sm:px-3 sm:px-6 sm:transition-[height] sm:duration-300 lg:px-24"
+                :class="shrunk ? 'h-15.5' : 'h-19 lg:h-23.5'"
             >
                 <!-- Figma: the logo block spans 96–367px, the nav starts at 438px (47px + the 24px gap). -->
                 <SiteLogo class="xl:min-w-67.75" />
