@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vScrollAnim } from '@/lib/scrollAnimation';
 import { computed, inject } from 'vue';
 import ArrowLink from '@/components/website/ArrowLink.vue';
 import BannerMedia from '@/components/website/BannerMedia.vue';
@@ -74,11 +75,13 @@ const HEIGHTS: Record<string, string> = {
             >
                 <p
                     v-if="data.eyebrow"
+                    v-scroll-anim="{ role: 'eyebrow' }"
                     class="text-[12px] leading-[15px] font-semibold text-white uppercase"
                 >
                     {{ data.eyebrow }}
                 </p>
                 <h1
+                    v-scroll-anim="{ role: 'heading' }"
                     class="mt-6 text-[34px] leading-[1.08] font-bold tracking-[-0.03em] whitespace-pre-line text-white max-lg:[text-shadow:0_1px_14px_rgb(0_0_0/0.35)] max-sm:mt-2 max-sm:text-[28px] sm:text-[48px] sm:leading-[1.05] sm:max-lg:text-[40px] lg:mt-6.25 lg:text-[66px] lg:leading-[73px] lg:tracking-[-0.5px]"
                 >
                     {{ data.title
@@ -88,6 +91,7 @@ const HEIGHTS: Record<string, string> = {
                 </h1>
                 <p
                     v-if="data.description"
+                    v-scroll-anim="{ role: 'description' }"
                     class="mt-6 max-w-[540px] text-[16px] leading-[1.7] text-white max-lg:[text-shadow:0_1px_10px_rgb(0_0_0/0.35)] max-sm:mt-2 max-sm:line-clamp-2 max-sm:text-[14px] max-sm:leading-[1.5] sm:text-[17px] sm:leading-[29px] sm:max-lg:line-clamp-3 sm:max-lg:text-[16px] lg:mt-7 lg:whitespace-pre-line"
                     :class="centered && 'mx-auto'"
                 >

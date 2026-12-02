@@ -211,6 +211,12 @@ Route::middleware(['auth', 'verified', 'can:'.Area::Admin->accessPermission()])
             Route::put('testimonials/order', [Admin\Cms\TestimonialController::class, 'reorder'])->name('testimonials.reorder');
             Route::put('testimonials/{testimonial}', [Admin\Cms\TestimonialController::class, 'update'])->name('testimonials.update');
             Route::delete('testimonials/{testimonial}', [Admin\Cms\TestimonialController::class, 'destroy'])->name('testimonials.destroy');
+            Route::get('scroll-animation', [Admin\Cms\ScrollAnimationController::class, 'edit'])->name('scroll-animation.edit');
+            Route::put('scroll-animation', [Admin\Cms\ScrollAnimationController::class, 'update'])->name('scroll-animation.update');
+            Route::post('scroll-animation/messages', [Admin\Cms\ScrollAnimationController::class, 'store'])->name('scroll-animation.messages.store');
+            Route::put('scroll-animation/messages/order', [Admin\Cms\ScrollAnimationController::class, 'reorder'])->name('scroll-animation.messages.reorder');
+            Route::put('scroll-animation/messages/{message}', [Admin\Cms\ScrollAnimationController::class, 'updateMessage'])->name('scroll-animation.messages.update');
+            Route::delete('scroll-animation/messages/{message}', [Admin\Cms\ScrollAnimationController::class, 'destroy'])->name('scroll-animation.messages.destroy');
             Route::get('newsletter', [Admin\Cms\NewsletterController::class, 'index'])->name('newsletter.index');
             Route::get('newsletter/export', [Admin\Cms\NewsletterController::class, 'export'])->name('newsletter.export');
             Route::delete('newsletter/{subscriber}', [Admin\Cms\NewsletterController::class, 'destroy'])->name('newsletter.destroy');

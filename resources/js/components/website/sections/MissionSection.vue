@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vScrollAnim } from '@/lib/scrollAnimation';
 import SectionHeading from '@/components/website/SectionHeading.vue';
 
 /** Figma About "Mission and vision" (node 12:298): a dark and a blush panel, then the values. */
@@ -33,6 +34,7 @@ defineProps<{
             <article
                 v-for="(card, i) in data.cards"
                 :key="i"
+                v-scroll-anim="{ role: 'body', index: i }"
                 class="w-[85vw] max-w-[400px] shrink-0 snap-start rounded-[8px] px-6 pt-7.5 pb-10 sm:w-[70vw] sm:px-8 md:w-auto md:max-w-none lg:min-h-100.5"
                 :class="i === 0 ? 'bg-site-panel' : 'bg-site-blush-panel'"
             >

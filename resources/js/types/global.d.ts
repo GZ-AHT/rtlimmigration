@@ -32,6 +32,8 @@ declare module '@inertiajs/core' {
             /** Website chat popup: on for visitors and students while website chat is enabled. */
             guestChat: boolean;
             site: Record<string, Record<string, unknown>>;
+            /** Scroll animation settings and ticker messages (Website CMS). */
+            scrollAnimation: import('@/lib/scrollAnimation').ScrollAnimationConfig;
             /** Public website pages only (ShareWebsiteData). */
             menus?: import('@/types/website').SiteMenus;
             siteMedia?: Record<

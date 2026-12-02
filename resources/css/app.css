@@ -579,3 +579,59 @@
     color: var(--color-site-red);
     font-weight: 600;
 }
+
+/*
+ * Scroll text animation (resources/js/lib/scrollAnimation.ts). The script
+ * sets data-sa to wait / in / drift; only translate, opacity and clip-path
+ * change, so layout never shifts. The transition lives on the "in" state, so
+ * resetting off screen is instant and invisible.
+ */
+[data-sa='wait'] {
+    opacity: 0;
+    will-change: translate, opacity;
+}
+
+[data-sa='wait'][data-sa-type='slide'] {
+    translate: var(--sa-x, 0) 0;
+}
+
+[data-sa='wait'][data-sa-type='reveal'] {
+    translate: calc(var(--sa-x, 0px) / 3) 0;
+    clip-path: var(--sa-clip, inset(0));
+}
+
+[data-sa='in'] {
+    opacity: 1;
+    translate: 0 0;
+    transition:
+        translate var(--sa-dur, 850ms) cubic-bezier(0.16, 1, 0.3, 1)
+            var(--sa-delay, 0ms),
+        opacity calc(var(--sa-dur, 850ms) * 0.75) ease-out var(--sa-delay, 0ms),
+        clip-path var(--sa-dur, 850ms) cubic-bezier(0.16, 1, 0.3, 1)
+            var(--sa-delay, 0ms);
+}
+
+[data-sa='in'][data-sa-type='reveal'] {
+    clip-path: inset(-50px);
+}
+
+[data-sa='drift'] {
+    translate: var(--sa-x, 0) 0;
+    will-change: translate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-sa] {
+        opacity: 1 !important;
+        translate: none !important;
+        clip-path: none !important;
+        transition: none !important;
+    }
+}
+
+/* News ticker: two identical groups slide by exactly one group's width. */
+@keyframes ticker-slide {
+    to {
+        transform: translateX(-50%);
+    }
+}

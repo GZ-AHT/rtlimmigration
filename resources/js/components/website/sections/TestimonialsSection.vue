@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vScrollAnim } from '@/lib/scrollAnimation';
 import { computed, ref } from 'vue';
 import ArrowLink from '@/components/website/ArrowLink.vue';
 import SectionHeading from '@/components/website/SectionHeading.vue';
@@ -48,8 +49,9 @@ function step(by: number): void {
             class="-mx-4 mt-10 no-scrollbar flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pt-1 pb-4 sm:-mx-6 sm:px-6 md:mx-0 md:block md:columns-2 md:overflow-visible md:px-0 md:pt-0 md:pb-0 lg:mt-12"
         >
             <li
-                v-for="t in items"
+                v-for="(t, ti) in items"
                 :key="t.id"
+                v-scroll-anim="{ role: 'body', index: ti }"
                 class="mb-6 w-[85vw] max-w-[360px] shrink-0 snap-start break-inside-avoid rounded-[24px] bg-site-sand p-7 sm:w-[65vw] sm:p-8 md:w-auto md:max-w-none md:shrink"
             >
                 <span

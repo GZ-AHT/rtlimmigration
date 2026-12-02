@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vScrollAnim } from '@/lib/scrollAnimation';
 import SectionHeading from '@/components/website/SectionHeading.vue';
 
 /** Figma About "Company credentials" (node 12:315): numbered cards. */
@@ -29,6 +30,7 @@ defineProps<{
             <li
                 v-for="(item, i) in data.items"
                 :key="i"
+                v-scroll-anim="{ role: 'body', index: i }"
                 class="w-[82vw] max-w-[340px] shrink-0 snap-start rounded-[6px] px-6 pt-5.5 pb-8 sm:w-[60vw] md:w-auto md:max-w-none lg:min-h-44.5"
                 :class="
                     dark

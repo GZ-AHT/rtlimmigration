@@ -64,6 +64,11 @@ export function useHome3d(
         );
 
         el.querySelectorAll<HTMLElement>(REVEAL).forEach((target) => {
+            // Text and cards the scroll animation system moves are its job.
+            if (target.hasAttribute('data-sa')) {
+                return;
+            }
+
             const box = target.getBoundingClientRect();
 
             // Only blocks still below the screen, so nothing visible blinks.

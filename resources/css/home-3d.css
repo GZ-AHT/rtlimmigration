@@ -37,7 +37,7 @@
         linear-gradient(0deg, rgb(17 19 23 / 0.55), transparent 42%);
 }
 
-.home-3d [data-fx='hero-copy'] > * {
+.home-3d [data-fx='hero-copy'] > *:not([data-sa]) {
     animation: fx-rise 0.8s var(--fx-ease, ease) backwards;
 }
 

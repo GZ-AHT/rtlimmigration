@@ -141,6 +141,7 @@ return [
                     ['title' => 'Menus', 'route' => 'admin.cms.menus.index', 'permission' => 'cms.manage', 'phase' => 9],
                     ['title' => 'FAQs', 'route' => 'admin.cms.faqs.index', 'permission' => 'cms.manage', 'phase' => 9],
                     ['title' => 'Testimonials', 'route' => 'admin.cms.testimonials.index', 'permission' => 'cms.manage', 'phase' => 9],
+                    ['title' => 'Scroll animation', 'route' => 'admin.cms.scroll-animation.edit', 'permission' => 'cms.manage', 'phase' => 9],
                     ['title' => 'Newsletter', 'route' => 'admin.cms.newsletter.index', 'permission' => 'cms.manage', 'phase' => 9],
                 ]],
                 ['title' => 'Video Consultations', 'icon' => 'video_call', 'children' => [

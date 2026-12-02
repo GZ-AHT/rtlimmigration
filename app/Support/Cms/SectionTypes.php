@@ -182,6 +182,17 @@ class SectionTypes
                     'url' => ['type' => 'text', 'label' => 'Link (optional)', 'max' => 255],
                 ]]],
             ],
+            'text_band' => [
+                'label' => 'Scrolling text band', 'icon' => 'text_rotation_none', 'description' => 'Rows of very large words that slide sideways as visitors scroll, each row in its own direction. Solid and outlined words can alternate.',
+                'fields' => [
+                    'rows' => ['type' => 'repeater', 'label' => 'Rows (two or three look best)', 'max' => 4, 'fields' => [
+                        'words' => ['type' => 'textarea', 'label' => 'Words or short phrases, one per line', 'max' => 300, 'rows' => 3],
+                        'style' => ['type' => 'select', 'label' => 'Lettering', 'options' => ['alternate' => 'Solid and outlined, alternating', 'alternate_outline' => 'Outlined and solid, alternating', 'solid' => 'All solid', 'outline' => 'All outlined'], 'default' => 'alternate'],
+                        'direction' => ['type' => 'select', 'label' => 'Moves while scrolling down', 'options' => ['left_to_right' => 'Left to right', 'right_to_left' => 'Right to left'], 'default' => 'right_to_left'],
+                    ]],
+                    'speed' => ['type' => 'number', 'label' => 'Movement per scroll (1 gentle, 10 strong)', 'min' => 1, 'max' => 10, 'default' => 4],
+                ],
+            ],
             'partner' => [
                 'label' => 'Partner invitation', 'icon' => 'handshake', 'description' => 'Photo beside a short invitation to partner with you, with key points and a button.',
                 'fields' => [
