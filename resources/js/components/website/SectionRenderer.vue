@@ -27,6 +27,7 @@ import SkillSearchSection from './sections/SkillSearchSection.vue';
 import StatsSection from './sections/StatsSection.vue';
 import StepsSection from './sections/StepsSection.vue';
 import StorySection from './sections/StorySection.vue';
+import TextBandSection from './sections/TextBandSection.vue';
 import TestimonialsSection from './sections/TestimonialsSection.vue';
 import UniversitiesSection from './sections/UniversitiesSection.vue';
 import VideoSection from './sections/VideoSection.vue';
@@ -57,6 +58,7 @@ const components: Record<string, Component> = {
     contact: ContactSection,
     partner_form: PartnerFormSection,
     partner: PartnerSection,
+    text_band: TextBandSection,
     cta: CtaSection,
     image_text: ImageTextSection,
     rich_text: RichTextSection,
@@ -114,6 +116,7 @@ const FIGMA_PADDING: Record<string, string> = {
     // Figma Blog page.
     newsletter: 'py-14 max-sm:py-10 lg:pt-[44px] lg:pb-[58px]',
     partner: 'py-14 max-sm:py-10 lg:py-[72px]',
+    text_band: 'py-8 max-sm:py-6 lg:py-[40px]',
     // Owner's reference "Partner application.png".
     partner_form: 'py-14 max-sm:py-10 lg:pt-[55px] lg:pb-[70px]',
     steps: 'py-12 lg:pt-[39px] lg:pb-[94px]',
@@ -181,6 +184,7 @@ function classes(section: PublicSection, index: number): string[] {
             :id="section.settings.anchor || undefined"
             :class="classes(section, index)"
             :data-section="section.type"
+            :data-section-index="index"
             class="w-full overflow-x-clip"
         >
             <component

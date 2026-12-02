@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { Head, usePage } from '@inertiajs/vue3';
+import { computed, watch } from 'vue';
+import NewsTicker from '@/components/website/NewsTicker.vue';
 import BackToTop from '@/components/website/BackToTop.vue';
 import SiteFooter from '@/components/website/SiteFooter.vue';
 import SiteHeader from '@/components/website/SiteHeader.vue';
@@ -8,6 +9,8 @@ import ConsultationModal from '@/components/website/ConsultationModal.vue';
 import SiteLaunchers from '@/components/website/SiteLaunchers.vue';
 import { Toaster } from '@/components/ui/sonner';
 import { useSite } from '@/composables/useSite';
+import { setScrollAnimationConfig } from '@/lib/scrollAnimation';
+import type { ScrollAnimationConfig } from '@/lib/scrollAnimation';
 
 /**
  * Public website shell (Figma RTLIMMIG): header, page, footer and the
@@ -15,6 +18,19 @@ import { useSite } from '@/composables/useSite';
  * come from Site settings → Logo & branding and Theme (REQ §21.5, §21.6).
  */
 const { text, media } = useSite();
+
+// Scroll animation settings (Website CMS → Scroll animation): handed to the
+// animation script now and again whenever an admin saves new ones.
+const page = usePage();
+const animation = computed(
+    () => page.props.scrollAnimation as ScrollAnimationConfig | undefined,
+);
+watch(animation, (config) => config && setScrollAnimationConfig(config), {
+    immediate: true,
+});
+const ticker = computed(() =>
+    animation.value?.ticker.enabled ? animation.value.ticker : null,
+);
 
 // Fonts bundled with the app; any other choice loads from Bunny Fonts.
 const BUNDLED = ['Inter', 'DM Sans', 'Manrope'];
@@ -101,9 +117,11 @@ const theme = computed(() => {
         :style="theme"
     >
         <SiteHeader />
+        <NewsTicker v-if="ticker?.position === 'top'" :ticker="ticker" />
         <main id="main" class="flex-1" tabindex="-1">
             <slot />
         </main>
+        <NewsTicker v-if="ticker?.position === 'bottom'" :ticker="ticker" />
         <SiteFooter
             class="max-sm:pb-[calc(4.75rem+env(safe-area-inset-bottom))]"
         />

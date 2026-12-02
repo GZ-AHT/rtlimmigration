@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vScrollAnim } from '@/lib/scrollAnimation';
 import SiteButton from '@/components/website/SiteButton.vue';
 import type { LinkValue } from '@/types/website';
 
@@ -15,12 +16,14 @@ defineProps<{
         >
             <div>
                 <h2
+                    v-scroll-anim="{ role: 'heading' }"
                     class="text-[28px] leading-[1.2] font-bold text-white sm:text-[36px] sm:leading-[43px]"
                 >
                     {{ data.title }}
                 </h2>
                 <p
                     v-if="data.description"
+                    v-scroll-anim="{ role: 'description' }"
                     class="mt-[18px] text-[16px] leading-6 text-[#fff1f1]"
                 >
                     {{ data.description }}

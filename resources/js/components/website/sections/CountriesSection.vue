@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vScrollAnim } from '@/lib/scrollAnimation';
 import { Link } from '@inertiajs/vue3';
 import SectionHeading from '@/components/website/SectionHeading.vue';
 import { flag } from '@/lib/flag';
@@ -30,8 +31,9 @@ defineProps<{
             class="-mx-4 mt-9 no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pt-1 pb-4 sm:-mx-6 sm:px-6 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0 md:pt-0 md:pb-0 lg:grid-cols-4 lg:gap-6"
         >
             <li
-                v-for="c in records.items"
+                v-for="(c, ci) in records.items"
                 :key="c.id"
+                v-scroll-anim="{ role: 'body', index: ci }"
                 class="w-[74vw] max-w-[280px] shrink-0 snap-start sm:w-[48vw] md:w-auto md:max-w-none"
             >
                 <Link

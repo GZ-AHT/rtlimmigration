@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vScrollAnim } from '@/lib/scrollAnimation';
 import ArrowLink from '@/components/website/ArrowLink.vue';
 import SectionHeading from '@/components/website/SectionHeading.vue';
 import SiteImg from '@/components/website/SiteImg.vue';
@@ -49,6 +50,7 @@ defineProps<{
             <li
                 v-for="(item, i) in data.items"
                 :key="i"
+                v-scroll-anim="{ role: 'body', index: i }"
                 class="w-[78vw] max-w-[340px] shrink-0 snap-start sm:w-[60vw] md:w-auto md:max-w-none"
             >
                 <component

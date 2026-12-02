@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vScrollAnim } from '@/lib/scrollAnimation';
 import ArrowLink from '@/components/website/ArrowLink.vue';
 import type { LinkValue } from '@/types/website';
 
@@ -21,6 +22,7 @@ defineProps<{
             <div
                 v-for="(item, i) in data.items"
                 :key="i"
+                v-scroll-anim="{ role: 'body', index: i }"
                 data-fx="stat"
                 class="lg:border-l lg:border-[#ded5d1] lg:pl-6 lg:first:border-0 lg:first:pl-0"
                 :class="i % 2 === 1 && 'border-l border-[#ded5d1] pl-5 lg:pl-6'"

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vScrollAnim } from '@/lib/scrollAnimation';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import ArrowLink from '@/components/website/ArrowLink.vue';
 import BannerMedia from '@/components/website/BannerMedia.vue';
@@ -75,11 +76,13 @@ onBeforeUnmount(() => window.clearInterval(timer));
             >
                 <p
                     v-if="data.eyebrow"
+                    v-scroll-anim="{ role: 'eyebrow' }"
                     class="text-[11px] leading-[15.6px] font-semibold tracking-[1.2px] text-site-red-text uppercase"
                 >
                     {{ data.eyebrow }}
                 </p>
                 <h1
+                    v-scroll-anim="{ role: 'heading' }"
                     class="mt-6 text-[36px] leading-[1.08] font-bold tracking-[-0.03em] whitespace-pre-line text-site-ink max-sm:mt-2 max-sm:text-[28px] sm:text-[54px] sm:leading-[1.05] sm:tracking-[-0.04em] lg:mt-8.25 lg:text-[82px] lg:leading-[86px] lg:tracking-[-3.4px]"
                 >
                     <template v-if="current === 0 || !slide.title"
@@ -95,6 +98,7 @@ onBeforeUnmount(() => window.clearInterval(timer));
                 </h1>
                 <p
                     v-if="slide.description"
+                    v-scroll-anim="{ role: 'description' }"
                     class="mt-6 max-w-[530px] text-[16px] leading-[1.7] whitespace-pre-line text-site-muted max-sm:mt-2 max-sm:line-clamp-2 max-sm:text-[14px] max-sm:leading-[1.5] sm:text-[17px] sm:leading-[28.8px] lg:mt-8"
                     :class="centered && 'mx-auto'"
                 >

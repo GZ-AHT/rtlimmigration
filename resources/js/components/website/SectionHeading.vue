@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { vScrollAnim } from '@/lib/scrollAnimation';
+
 /**
  * The Figma section heading: red small caps eyebrow, bold tight heading,
  * muted introduction. Line breaks typed in the CMS are kept.
@@ -20,6 +22,7 @@ withDefaults(
     <div>
         <p
             v-if="eyebrow"
+            v-scroll-anim="{ role: 'eyebrow' }"
             class="text-[11px] leading-[14.3px] font-semibold tracking-[0.06em] uppercase"
             :class="dark ? 'text-site-coral' : 'text-site-red'"
         >
@@ -28,6 +31,7 @@ withDefaults(
         <component
             :is="as"
             v-if="title"
+            v-scroll-anim="{ role: 'heading' }"
             class="mt-3 font-bold break-words whitespace-pre-line"
             :class="[
                 dark ? 'text-white' : 'text-site-ink',
@@ -40,6 +44,7 @@ withDefaults(
         </component>
         <p
             v-if="description"
+            v-scroll-anim="{ role: 'description' }"
             class="mt-4 max-w-[960px] text-[16px] leading-[1.5] whitespace-pre-line sm:text-[17px]"
             :class="dark ? 'text-site-on-dark' : 'text-site-muted'"
         >

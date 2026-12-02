@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { vScrollAnim } from '@/lib/scrollAnimation';
 /** Numbered steps, e.g. "What happens next" (owner's reference "Partner application.png"). */
 defineProps<{
     data: {
@@ -39,6 +40,7 @@ defineProps<{
             <li
                 v-for="(step, i) in data.items"
                 :key="i"
+                v-scroll-anim="{ role: 'body', index: i }"
                 class="flex w-[82vw] max-w-[320px] shrink-0 snap-start gap-4 md:w-auto md:max-w-none lg:gap-7.5"
             >
                 <span

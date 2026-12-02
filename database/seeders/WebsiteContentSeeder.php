@@ -402,6 +402,13 @@ class WebsiteContentSeeder extends Seeder
                 'title' => "Big questions.\nClear answers.",
                 'description' => 'A little clarity before your next step.',
             ], ['background' => 'sand']),
+            $this->s('text_band', [
+                'rows' => [
+                    ['words' => "Student visas\nWork permits\nVisitor visas\nSkilled migration", 'style' => 'alternate', 'direction' => 'right_to_left'],
+                    ['words' => "Your journey\nOur expertise\nVisa made simple", 'style' => 'alternate_outline', 'direction' => 'left_to_right'],
+                ],
+                'speed' => 4,
+            ]),
             $this->s('partner', [
                 'eyebrow' => 'PARTNER WITH RTL BANGLADESH',
                 'title' => "Stronger partnerships.\nBrighter futures.",

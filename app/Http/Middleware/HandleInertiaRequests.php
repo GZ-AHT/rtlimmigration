@@ -7,6 +7,7 @@ use App\Http\Controllers\NotificationController;
 use App\Models\User;
 use App\Support\Chat\ChatSecuritySettings;
 use App\Support\Chat\ChatSettings;
+use App\Support\Cms\ScrollAnimation;
 use App\Support\Cms\SiteSettings;
 use App\Support\Navigation;
 use App\Support\Settings\SettingsRepository;
@@ -71,6 +72,8 @@ class HandleInertiaRequests extends Middleware
             'guestChat' => fn () => app(ChatSecuritySettings::class)->guestChatEnabled() && ($user === null || $user->homeArea() === Area::Portal),
             // Website settings, with the Figma defaults for anything an admin hasn't saved yet.
             'site' => fn () => array_replace_recursive(Arr::undot(SiteSettings::defaults()), app(SettingsRepository::class)->public()),
+            // Scroll animation settings and ticker messages, cached until an admin saves.
+            'scrollAnimation' => fn () => app(ScrollAnimation::class)->forFrontend(),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }
