@@ -19,7 +19,7 @@ class ScrollAnimation
 
     private const CACHE = 'scroll_animation.frontend';
 
-    public const TYPES = ['slide', 'reveal', 'marquee'];
+    public const TYPES = ['slide', 'reveal', 'marquee', 'letters'];
 
     public const DIRECTIONS = ['alternate', 'left_to_right', 'right_to_left'];
 

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Link, useForm, usePage } from '@inertiajs/vue3';
+import RecaptchaNotice from '@/components/website/RecaptchaNotice.vue';
 import { useRecaptcha } from '@/composables/useRecaptcha';
 import { useRevealStatus } from '@/composables/useRevealStatus';
 import { ref } from 'vue';
@@ -341,7 +342,7 @@ const describedBy = (key: keyof typeof form.errors, id: string) =>
                     <button
                         type="submit"
                         :disabled="form.processing"
-                        class="h-13 rounded-xl bg-site-red px-5 text-sm font-semibold whitespace-pre text-white transition-colors hover:bg-site-red-dark disabled:opacity-60"
+                        class="h-13 rounded-site-btn bg-site-red px-5 text-sm font-semibold whitespace-pre text-white transition-colors hover:bg-site-red-dark disabled:opacity-60"
                     >
                         <template v-if="form.processing">Sending…</template
                         ><template v-else
@@ -351,6 +352,7 @@ const describedBy = (key: keyof typeof form.errors, id: string) =>
                     <p class="text-xs text-site-muted">
                         Your details stay private.
                     </p>
+                    <RecaptchaNotice class="w-full" />
                 </div>
             </form>
         </div>

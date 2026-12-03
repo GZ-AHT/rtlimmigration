@@ -3,7 +3,6 @@ import { vScrollAnim } from '@/lib/scrollAnimation';
 import { computed, inject } from 'vue';
 import ArrowLink from '@/components/website/ArrowLink.vue';
 import BannerMedia from '@/components/website/BannerMedia.vue';
-import HeroGlobe from '@/components/website/HeroGlobe.vue';
 import { HOME_3D } from '@/composables/useHome3d';
 import PathwayFinder from '@/components/website/PathwayFinder.vue';
 import SiteButton from '@/components/website/SiteButton.vue';
@@ -27,6 +26,12 @@ const props = defineProps<{
 }>();
 
 const home3d = inject(HOME_3D, false);
+// One text node, so the letter-by-letter animation can split it.
+const fullTitle = computed(() =>
+    props.data.title_accent
+        ? `${props.data.title}\n${props.data.title_accent}`
+        : props.data.title,
+);
 const overlay = computed(() => overlayStyle(props.data));
 const mobileOverlay = computed(() => mobileOverlayStyle(props.data));
 const centered = computed(() => props.data.text_align === 'center');
@@ -84,10 +89,7 @@ const HEIGHTS: Record<string, string> = {
                     v-scroll-anim="{ role: 'heading' }"
                     class="mt-6 text-[34px] leading-[1.08] font-bold tracking-[-0.03em] whitespace-pre-line text-white max-lg:[text-shadow:0_1px_14px_rgb(0_0_0/0.35)] max-sm:mt-2 max-sm:text-[28px] sm:text-[48px] sm:leading-[1.05] sm:max-lg:text-[40px] lg:mt-6.25 lg:text-[66px] lg:leading-[73px] lg:tracking-[-0.5px]"
                 >
-                    {{ data.title
-                    }}<template v-if="data.title_accent"
-                        >{{ '\n' }}{{ data.title_accent }}</template
-                    >
+                    {{ fullTitle }}
                 </h1>
                 <p
                     v-if="data.description"
@@ -120,22 +122,24 @@ const HEIGHTS: Record<string, string> = {
 
             <p
                 v-if="data.image_caption"
-                class="mt-10 text-[11px] leading-[14px] font-semibold text-white uppercase max-sm:hidden xl:absolute xl:top-[436px] xl:right-[215px] xl:mt-0"
-                :class="centered && 'text-center xl:static xl:mt-10'"
+                class="mt-10 text-[11px] leading-[14px] font-semibold text-white uppercase max-sm:hidden lg:mb-7 lg:self-end"
+                :class="centered && 'text-center lg:self-center'"
             >
                 {{ data.image_caption }}
             </p>
 
-            <HeroGlobe v-if="home3d && !centered" />
-
-            <PathwayFinder
+            <div
                 v-if="data.show_finder && records"
-                :tabs="data.finder_tabs"
-                :help="data.finder_help"
-                :records="records"
-                variant="bar"
+                data-fx="finder-band"
                 class="mt-10 max-lg:mt-auto lg:mt-auto"
-            />
+            >
+                <PathwayFinder
+                    :tabs="data.finder_tabs"
+                    :help="data.finder_help"
+                    :records="records"
+                    variant="bar"
+                />
+            </div>
         </div>
     </BannerMedia>
 </template>

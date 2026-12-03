@@ -124,7 +124,7 @@ class SiteSettings
                 'label' => 'Theme', 'description' => 'Appearance. The website is light-only, as in the Figma design (roadmap Q9); the admin panel supports light, dark and system.',
                 'fields' => [
                     'admin_mode' => ['type' => 'select', 'label' => 'Default admin appearance', 'options' => ['system' => 'Follow the device', 'light' => 'Light', 'dark' => 'Dark']],
-                    'button_style' => ['type' => 'select', 'label' => 'Button corners', 'options' => ['rounded' => 'Rounded (as designed)', 'pill' => 'Pill', 'square' => 'Square']],
+                    'button_style' => ['type' => 'select', 'label' => 'Button corners', 'options' => ['rounded' => 'Rounded (25px, default)', 'pill' => 'Pill', 'square' => 'Square']],
                 ],
             ],
             'code' => [

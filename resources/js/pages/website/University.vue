@@ -305,7 +305,7 @@ const facts = computed(() =>
             <section v-if="university.gallery.length" class="mt-12">
                 <h2 class="text-[24px] font-bold">Gallery</h2>
                 <ul
-                    class="-mx-4 mt-4 no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 sm:pb-0"
+                    class="-mx-4 mt-4 no-scrollbar flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 sm:pb-0"
                 >
                     <li
                         v-for="(img, i) in university.gallery"

@@ -217,7 +217,9 @@ const selectBox = computed(() =>
                     data-fx="btn"
                     class="flex h-[50px] items-center justify-center gap-2.5 bg-site-red px-5 text-[15px] font-semibold text-white transition-colors hover:bg-site-red-dark focus-visible:ring-4 focus-visible:ring-site-red/30 focus-visible:outline-none max-lg:h-11 max-lg:rounded-lg max-lg:text-[14px] md:max-lg:col-span-2 lg:justify-start"
                     :class="
-                        bar ? 'rounded-[4px]' : 'rounded-[12px] lg:mt-[15px]'
+                        bar
+                            ? 'rounded-site-btn'
+                            : 'rounded-site-btn lg:mt-[15px]'
                     "
                 >
                     Find my pathway <SiteArrow glyph="→" />

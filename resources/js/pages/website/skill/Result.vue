@@ -206,7 +206,7 @@ function tryOther(): void {
                     />
                     <button
                         type="submit"
-                        class="h-[50px] rounded-[10px] bg-site-ink px-5 text-[14px] font-semibold text-white hover:bg-black"
+                        class="h-[50px] rounded-site-btn bg-site-ink px-5 text-[14px] font-semibold text-white hover:bg-black"
                     >
                         Start that assessment
                     </button>

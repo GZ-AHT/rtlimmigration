@@ -108,7 +108,7 @@ function ask(): void {
                     :href="booking.meeting_url"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="mt-5 inline-flex h-[50px] items-center justify-center rounded-[12px] bg-site-red px-6 text-sm font-semibold text-white hover:bg-site-red-dark"
+                    class="mt-5 inline-flex h-[50px] items-center justify-center rounded-site-btn bg-site-red px-6 text-sm font-semibold text-white hover:bg-site-red-dark"
                     >Join the video consultation</a
                 >
 
@@ -139,13 +139,13 @@ function ask(): void {
                             <button
                                 type="submit"
                                 :disabled="sending"
-                                class="h-[46px] rounded-[12px] bg-site-red px-5 text-sm font-semibold text-white hover:bg-site-red-dark disabled:opacity-60"
+                                class="h-[46px] rounded-site-btn bg-site-red px-5 text-sm font-semibold text-white hover:bg-site-red-dark disabled:opacity-60"
                             >
                                 Ask for another time
                             </button>
                             <button
                                 type="button"
-                                class="h-[46px] rounded-[12px] border border-site-line px-5 text-sm font-semibold hover:bg-site-sand"
+                                class="h-[46px] rounded-site-btn border border-site-line px-5 text-sm font-semibold hover:bg-site-sand"
                                 @click="cancel"
                             >
                                 Cancel appointment

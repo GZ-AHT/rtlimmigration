@@ -7,7 +7,8 @@ import type { LinkValue, SiteImage } from '@/types/website';
 
 /**
  * Figma About "About hero" (node 12:265): breadcrumb, large heading, text,
- * button and a photo on a coloured panel with a red edge. Without a photo
+ * button and a photo with a red edge (the photo sits on the page banner
+ * background, not on a separate coloured panel). Without a photo
  * it is a shorter page header for the derived pages.
  */
 defineProps<{
@@ -26,11 +27,6 @@ const pageTitle = inject<string>('pageTitle', '');
 
 <template>
     <div class="relative overflow-hidden">
-        <div
-            v-if="data.image"
-            class="absolute inset-y-0 right-0 hidden w-[37.2%] bg-site-blush-panel lg:block"
-            aria-hidden="true"
-        />
         <div
             class="relative site-container grid gap-10 pt-8 pb-12 lg:pt-[43px]"
             :class="

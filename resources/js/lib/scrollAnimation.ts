@@ -17,7 +17,7 @@ import type { Directive } from 'vue';
  * the homepage's pointer tilt (which uses `transform`) is untouched.
  */
 
-export type AnimationType = 'slide' | 'reveal' | 'marquee';
+export type AnimationType = 'slide' | 'reveal' | 'marquee' | 'letters';
 export type AnimationDirection =
     | 'alternate'
     | 'left_to_right'
@@ -171,13 +171,115 @@ function clipHidden(fromLeft: boolean): string {
         : 'inset(-50px -50px -50px 100%)';
 }
 
+const segmenter =
+    typeof Intl !== 'undefined' && 'Segmenter' in Intl
+        ? new Intl.Segmenter(undefined, { granularity: 'grapheme' })
+        : null;
+
+/** Letters of a word; whole grapheme clusters, so Bangla conjuncts stay intact. */
+function letters(word: string): string[] {
+    return segmenter
+        ? [...segmenter.segment(word)].map((s) => s.segment)
+        : Array.from(word);
+}
+
+/** A heading that is one plain text node can be split into letters safely. */
+function splittable(el: HTMLElement): boolean {
+    return (
+        !!el.querySelector('[data-sa-char]') ||
+        (el.childNodes.length === 1 &&
+            el.firstChild?.nodeType === Node.TEXT_NODE &&
+            !!el.textContent?.trim())
+    );
+}
+
+/** Wraps every letter in a span (words stay unbroken); returns the letter count. */
+export function splitLetters(el: HTMLElement): number {
+    const existing = el.querySelectorAll('[data-sa-char]').length;
+
+    if (existing) {
+        return existing;
+    }
+
+    delete el.dataset.saSplit;
+
+    const text = el.textContent ?? '';
+    const fragment = document.createDocumentFragment();
+    let index = 0;
+
+    for (const part of text.split(/(\s+)/)) {
+        if (!part) {
+            continue;
+        }
+
+        if (/^\s+$/.test(part)) {
+            fragment.append(part);
+            continue;
+        }
+
+        const word = document.createElement('span');
+        word.setAttribute('aria-hidden', 'true');
+        word.style.cssText = 'display:inline-block;white-space:nowrap';
+
+        for (const letter of letters(part)) {
+            const char = document.createElement('span');
+            char.dataset.saChar = '';
+            char.style.setProperty('--i', String(index++));
+            char.textContent = letter;
+            word.append(char);
+        }
+
+        fragment.append(word);
+    }
+
+    el.dataset.saSplit = text;
+    el.setAttribute('aria-label', text.replace(/\s+/g, ' ').trim());
+    el.replaceChildren(fragment);
+
+    return index;
+}
+
+/** Puts the plain text back. */
+export function unsplitLetters(el: HTMLElement): void {
+    if (el.dataset.saSplit === undefined) {
+        return;
+    }
+
+    // If Vue already rewrote the heading (new text), keep what it wrote.
+    if (el.querySelector('[data-sa-char]')) {
+        el.textContent = el.dataset.saSplit;
+    }
+
+    delete el.dataset.saSplit;
+    el.removeAttribute('aria-label');
+}
+
+/**
+ * Inside a sideways swipe row, a shifted card moves the row's snap point: the
+ * row scrolls to the shifted position and the card ends up cut off on the left.
+ */
+function inSwipeRow(el: HTMLElement): boolean {
+    for (
+        let parent = el.parentElement;
+        parent && !parent.matches('[data-section]');
+        parent = parent.parentElement
+    ) {
+        if (['auto', 'scroll'].includes(getComputedStyle(parent).overflowX)) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
 function clear(el: HTMLElement): void {
+    unsplitLetters(el);
     observer?.unobserve(el);
     driftVisible.delete(el);
     delete el.dataset.sa;
     delete el.dataset.saType;
-    ['--sa-x', '--sa-dur', '--sa-delay', '--sa-clip'].forEach((name) =>
-        el.style.removeProperty(name),
+    ['--sa-x', '--sa-dur', '--sa-delay', '--sa-clip', '--sa-stagger'].forEach(
+        (name) => el.style.removeProperty(name),
     );
 }
 
@@ -190,8 +292,28 @@ function apply(el: HTMLElement, options: AnimationOptions): void {
         return;
     }
 
-    const x = plan.fromLeft ? -plan.distance : plan.distance;
-    el.dataset.saType = plan.type;
+    // Cards in a swipe row fade in where they are.
+    const distance = inSwipeRow(el) ? 0 : plan.distance;
+    const x = plan.fromLeft ? -distance : distance;
+    // Letter by letter is for plain headings; anything else slides instead.
+    const type =
+        plan.type === 'letters' &&
+        !(options.role === 'heading' && splittable(el))
+            ? 'slide'
+            : plan.type;
+
+    if (type === 'letters') {
+        const count = splitLetters(el);
+        const speed = BASE_DURATION / plan.duration;
+        el.style.setProperty(
+            '--sa-stagger',
+            `${Math.min(34 / speed, 900 / Math.max(count, 1)).toFixed(1)}ms`,
+        );
+    } else {
+        unsplitLetters(el);
+    }
+
+    el.dataset.saType = type;
     el.style.setProperty('--sa-x', `${plan.drift ? 0 : x}px`);
     el.style.setProperty('--sa-dur', `${plan.duration}ms`);
     el.style.setProperty('--sa-delay', `${plan.delay}ms`);
@@ -200,7 +322,7 @@ function apply(el: HTMLElement, options: AnimationOptions): void {
 
     if (plan.drift) {
         el.dataset.sa = 'drift';
-        el.dataset.saDistance = String(plan.distance);
+        el.dataset.saDistance = String(distance);
         el.dataset.saSign = plan.fromLeft ? '-1' : '1';
     } else if (el.dataset.sa === 'drift') {
         el.dataset.sa = 'wait';
@@ -308,7 +430,9 @@ export const vScrollAnim: Directive<HTMLElement, AnimationOptions> = {
         if (
             !previous ||
             previous.role !== binding.value.role ||
-            previous.index !== binding.value.index
+            previous.index !== binding.value.index ||
+            (el.dataset.saType === 'letters' &&
+                !el.querySelector('[data-sa-char]'))
         ) {
             entries.set(el, binding.value);
             apply(el, binding.value);

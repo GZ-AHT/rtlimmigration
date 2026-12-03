@@ -35,7 +35,7 @@ defineProps<{
             {{ data.description }}
         </p>
         <ol
-            class="-mx-4 mt-8 no-scrollbar flex snap-x snap-mandatory gap-6 overflow-x-auto px-4 pt-1 pb-4 sm:-mx-6 sm:px-6 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0 md:pt-0 md:pb-0 lg:mt-8.5 lg:gap-6"
+            class="-mx-4 mt-8 no-scrollbar flex snap-x snap-mandatory scroll-px-4 gap-6 overflow-x-auto px-4 pt-1 pb-4 sm:-mx-6 sm:scroll-px-6 sm:px-6 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0 md:pt-0 md:pb-0 lg:mt-8.5 lg:gap-6"
         >
             <li
                 v-for="(step, i) in data.items"

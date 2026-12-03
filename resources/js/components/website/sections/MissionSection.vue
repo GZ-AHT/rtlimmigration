@@ -29,7 +29,7 @@ defineProps<{
             :class="dark && '[&>p:first-child]:text-[#ff9ca2]'"
         />
         <div
-            class="-mx-4 mt-10 no-scrollbar flex snap-x snap-mandatory gap-6 overflow-x-auto px-4 pt-1 pb-4 sm:-mx-6 sm:px-6 md:mx-0 md:grid md:grid-cols-2 md:overflow-visible md:px-0 md:pt-0 md:pb-0"
+            class="-mx-4 mt-10 no-scrollbar flex snap-x snap-mandatory scroll-px-4 gap-6 overflow-x-auto px-4 pt-1 pb-4 sm:-mx-6 sm:scroll-px-6 sm:px-6 md:mx-0 md:grid md:grid-cols-2 md:overflow-visible md:px-0 md:pt-0 md:pb-0"
         >
             <article
                 v-for="(card, i) in data.cards"

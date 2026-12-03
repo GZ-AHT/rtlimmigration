@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Component } from 'vue';
+import PageBannerBackdrop from './PageBannerBackdrop.vue';
 import AboutSection from './sections/AboutSection.vue';
 import BlogSection from './sections/BlogSection.vue';
 import ContactHeroSection from './sections/ContactHeroSection.vue';
@@ -75,6 +76,9 @@ const components: Record<string, Component> = {
     visit: VisitSection,
 };
 
+// Inner-page headers get the decorative banner background behind them.
+const BANNER_BACKDROP = ['page_hero', 'page_intro', 'contact_hero'];
+
 // These draw their own padding and background (full-bleed bands).
 const SELF_SPACED = [
     'hero',
@@ -103,6 +107,8 @@ const SPACING: Record<string, string> = {
 
 const JOINED: Record<string, string> = {
     visit: 'pt-0 pb-12 lg:pb-[14px]',
+    // Breathing room between the contact cards above and the form.
+    contact: 'pt-8 pb-14 max-sm:pt-6 lg:pt-[56px] lg:pb-[44px]',
 };
 
 // Figma homepage frames pad these sections unevenly; "Normal" spacing
@@ -172,6 +178,7 @@ function classes(section: PublicSection, index: number): string[] {
             : '',
         padding(section),
         s.hide_on_mobile ? 'hidden md:block' : '',
+        BANNER_BACKDROP.includes(section.type) ? 'relative isolate' : '',
         'scroll-mt-28',
     ];
 }
@@ -187,6 +194,10 @@ function classes(section: PublicSection, index: number): string[] {
             :data-section-index="index"
             class="w-full overflow-x-clip"
         >
+            <PageBannerBackdrop
+                v-if="BANNER_BACKDROP.includes(section.type)"
+                :dark="section.settings.background === 'navy'"
+            />
             <component
                 :is="components[section.type]"
                 :data="section.data"

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Link, useForm, usePage } from '@inertiajs/vue3';
+import RecaptchaNotice from '@/components/website/RecaptchaNotice.vue';
 import { useRecaptcha } from '@/composables/useRecaptcha';
 import { computed, ref } from 'vue';
 import FormField from '@/components/website/FormField.vue';
@@ -357,13 +358,14 @@ async function submit(): Promise<void> {
                         <button
                             type="submit"
                             :disabled="form.processing"
-                            class="h-[50px] rounded-[12px] bg-site-red px-5 text-sm font-semibold text-white hover:bg-site-red-dark disabled:opacity-60"
+                            class="h-[50px] rounded-site-btn bg-site-red px-5 text-sm font-semibold text-white hover:bg-site-red-dark disabled:opacity-60"
                         >
                             {{ form.processing ? 'Sending…' : 'Post comment' }}
                         </button>
                         <p class="mt-2 text-xs text-site-muted">
                             Comments are reviewed before they appear.
                         </p>
+                        <RecaptchaNotice class="mt-2" />
                     </div>
                 </form>
             </div>
@@ -386,7 +388,7 @@ async function submit(): Promise<void> {
                 More insights for your next step.
             </h2>
             <ul
-                class="-mx-4 mt-9 no-scrollbar flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pt-1 pb-4 sm:-mx-6 sm:px-6 md:mx-0 md:grid md:grid-cols-2 md:overflow-visible md:px-0 md:pt-0 md:pb-0 lg:grid-cols-3 lg:gap-6"
+                class="-mx-4 mt-9 no-scrollbar flex snap-x snap-mandatory scroll-px-4 gap-5 overflow-x-auto px-4 pt-1 pb-4 sm:-mx-6 sm:scroll-px-6 sm:px-6 md:mx-0 md:grid md:grid-cols-2 md:overflow-visible md:px-0 md:pt-0 md:pb-0 lg:grid-cols-3 lg:gap-6"
             >
                 <li
                     v-for="p in related"
