@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+import FaqPanel from '@/components/website/FaqPanel.vue';
 import SectionHeading from '@/components/website/SectionHeading.vue';
 import type { FaqGroup } from '@/types/website';
 import SiteArrow from '@/components/website/SiteArrow.vue';
@@ -165,7 +166,7 @@ function pad(n: number): string {
                         <li
                             v-for="f in g.items"
                             :key="f.id"
-                            class="rounded-[5px] border"
+                            class="rounded-[5px] border transition-colors duration-300 motion-reduce:transition-none"
                             :class="
                                 open === f.id
                                     ? 'border-site-warm-line bg-site-sand'
@@ -183,24 +184,23 @@ function pad(n: number): string {
                                 <span>{{ f.question }}</span>
                                 <span
                                     aria-hidden="true"
-                                    class="w-[18px] shrink-0 text-center"
+                                    class="w-[18px] shrink-0 text-center text-[18px] leading-6 transition-[transform,color] duration-300 motion-reduce:transition-none"
                                     :class="
                                         open === f.id
-                                            ? 'text-[24px] leading-6 text-site-red'
-                                            : 'text-[18px] leading-6 text-site-muted'
+                                            ? 'rotate-180 text-site-red'
+                                            : 'text-site-muted'
                                     "
-                                    >{{ open === f.id ? '−' : '⌄' }}</span
+                                    >⌄</span
                                 >
                             </button>
-                            <div
-                                v-show="open === f.id"
+                            <FaqPanel
+                                :open="open === f.id"
                                 :id="`faq-a-${f.id}`"
-                                role="region"
-                                :aria-labelledby="`faq-q-${f.id}`"
-                                class="px-6 pb-6 text-[14px] leading-[22.4px] whitespace-pre-line text-site-muted max-sm:px-4 max-sm:pb-4"
+                                :labelledby="`faq-q-${f.id}`"
+                                inner-class="px-6 pb-6 text-[14px] leading-[22.4px] whitespace-pre-line text-site-muted max-sm:px-4 max-sm:pb-4"
                             >
                                 {{ f.answer }}
-                            </div>
+                            </FaqPanel>
                         </li>
                     </ul>
                 </section>
@@ -210,7 +210,7 @@ function pad(n: number): string {
                     v-for="f in items"
                     :key="f.id"
                     data-fx="row"
-                    class="rounded-[12px] border bg-white"
+                    class="rounded-[12px] border bg-white transition-colors duration-300 motion-reduce:transition-none"
                     :class="
                         open === f.id
                             ? 'border-site-warm-line'
@@ -221,7 +221,7 @@ function pad(n: number): string {
                         <button
                             :id="`faq-q-${f.id}`"
                             type="button"
-                            class="flex min-h-12 w-full items-start justify-between gap-6 px-6 text-left max-sm:gap-4 max-sm:px-4"
+                            class="flex min-h-12 w-full items-start justify-between gap-6 px-6 text-left transition-[padding] duration-300 motion-reduce:transition-none max-sm:gap-4 max-sm:px-4"
                             :class="
                                 open === f.id ? 'pt-[21px] pb-0' : 'py-[14px]'
                             "
@@ -230,6 +230,7 @@ function pad(n: number): string {
                             @click="open = open === f.id ? null : f.id"
                         >
                             <span
+                                class="transition-[font-size,line-height] duration-300 motion-reduce:transition-none"
                                 :class="
                                     open === f.id
                                         ? 'text-[17px] leading-[24.65px] font-semibold text-site-ink'
@@ -239,25 +240,24 @@ function pad(n: number): string {
                             >
                             <span
                                 aria-hidden="true"
-                                class="w-[26px] shrink-0 text-[22px]"
+                                class="w-[26px] shrink-0 text-center text-[22px] transition-[transform,color,line-height] duration-300 motion-reduce:transition-none"
                                 :class="
                                     open === f.id
-                                        ? 'leading-[24.65px] font-medium text-site-red'
+                                        ? 'rotate-45 leading-[24.65px] font-medium text-site-red'
                                         : 'leading-5 text-site-muted'
                                 "
-                                >{{ open === f.id ? '−' : '+' }}</span
+                                >+</span
                             >
                         </button>
                     </h3>
-                    <div
-                        v-show="open === f.id"
+                    <FaqPanel
+                        :open="open === f.id"
                         :id="`faq-a-${f.id}`"
-                        role="region"
-                        :aria-labelledby="`faq-q-${f.id}`"
-                        class="px-6 pt-[16px] pb-[24px] text-[15px] leading-6 whitespace-pre-line text-site-muted max-sm:px-4 max-sm:pt-3 max-sm:pb-4 max-sm:text-[14px] lg:max-w-[778px]"
+                        :labelledby="`faq-q-${f.id}`"
+                        inner-class="px-6 pt-[16px] pb-[24px] text-[15px] leading-6 whitespace-pre-line text-site-muted max-sm:px-4 max-sm:pt-3 max-sm:pb-4 max-sm:text-[14px] lg:max-w-[778px]"
                     >
                         {{ f.answer }}
-                    </div>
+                    </FaqPanel>
                 </li>
             </ul>
         </div>

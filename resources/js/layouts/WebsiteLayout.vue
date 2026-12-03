@@ -35,7 +35,7 @@ const ticker = computed(() =>
 // Fonts bundled with the app; any other choice loads from Bunny Fonts.
 const BUNDLED = ['Inter', 'DM Sans', 'Manrope'];
 const RADIUS: Record<string, string> = {
-    rounded: '14px',
+    rounded: '25px',
     pill: '999px',
     square: '4px',
 };
@@ -72,7 +72,7 @@ const theme = computed(() => {
     const vars: Record<string, string> = {
         '--site-body-font': `'${bodyFont.value}'`,
         '--site-heading-font': `'${headingFont.value}'`,
-        '--site-btn-radius': RADIUS[text('theme', 'button_style')] ?? '14px',
+        '--site-btn-radius': RADIUS[text('theme', 'button_style')] ?? '25px',
     };
     const primary = text('branding', 'primary_color');
     const secondary = text('branding', 'secondary_color');

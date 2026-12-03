@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Link, useForm, usePage } from '@inertiajs/vue3';
+import RecaptchaNotice from '@/components/website/RecaptchaNotice.vue';
 import { useRecaptcha } from '@/composables/useRecaptcha';
 import { computed, ref } from 'vue';
 import FormField from '@/components/website/FormField.vue';
@@ -357,13 +358,14 @@ async function submit(): Promise<void> {
                         <button
                             type="submit"
                             :disabled="form.processing"
-                            class="h-[50px] rounded-[12px] bg-site-red px-5 text-sm font-semibold text-white hover:bg-site-red-dark disabled:opacity-60"
+                            class="h-[50px] rounded-site-btn bg-site-red px-5 text-sm font-semibold text-white hover:bg-site-red-dark disabled:opacity-60"
                         >
                             {{ form.processing ? 'Sending…' : 'Post comment' }}
                         </button>
                         <p class="mt-2 text-xs text-site-muted">
                             Comments are reviewed before they appear.
                         </p>
+                        <RecaptchaNotice class="mt-2" />
                     </div>
                 </form>
             </div>

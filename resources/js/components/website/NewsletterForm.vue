@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useForm } from '@inertiajs/vue3';
+import RecaptchaNotice from '@/components/website/RecaptchaNotice.vue';
 import { useRecaptcha } from '@/composables/useRecaptcha';
 import { ref } from 'vue';
 import SiteArrow from '@/components/website/SiteArrow.vue';
@@ -84,7 +85,7 @@ async function submit(): Promise<void> {
             <button
                 type="submit"
                 :disabled="form.processing"
-                class="inline-flex h-[46px] shrink-0 items-center gap-2.5 rounded-[4px] bg-site-red px-5 text-[14px] font-semibold text-white hover:bg-site-red-dark disabled:opacity-60 sm:w-[160px]"
+                class="inline-flex h-[46px] shrink-0 items-center gap-2.5 rounded-site-btn bg-site-red px-5 text-[14px] font-semibold text-white hover:bg-site-red-dark disabled:opacity-60 sm:w-[160px]"
             >
                 {{ form.processing ? 'Subscribing…' : button }}
                 <SiteArrow v-if="!form.processing" />
@@ -97,10 +98,11 @@ async function submit(): Promise<void> {
         >
             {{ form.errors.email }}
         </p>
+        <RecaptchaNotice class="mt-2" :dark="dark" />
     </form>
     <form
         v-else
-        class="flex w-full max-w-[560px] flex-col gap-3 sm:flex-row"
+        class="flex w-full max-w-[560px] flex-col gap-3 sm:flex-row sm:flex-wrap"
         novalidate
         @submit.prevent="submit"
     >
@@ -147,9 +149,10 @@ async function submit(): Promise<void> {
         <button
             type="submit"
             :disabled="form.processing"
-            class="h-[50px] shrink-0 rounded-[12px] bg-site-red px-6 text-[14px] font-semibold text-white hover:bg-site-red-dark disabled:opacity-60"
+            class="h-[50px] shrink-0 rounded-site-btn bg-site-red px-6 text-[14px] font-semibold text-white hover:bg-site-red-dark disabled:opacity-60"
         >
             {{ form.processing ? 'Subscribing…' : button }}
         </button>
+        <RecaptchaNotice class="w-full" :dark="dark" />
     </form>
 </template>

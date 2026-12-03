@@ -113,7 +113,7 @@ function go(): void {
                 <button
                     type="submit"
                     data-fx="btn"
-                    class="flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-site-red px-4 text-[14px] font-semibold text-white transition-all hover:bg-site-red-dark focus-visible:ring-4 focus-visible:ring-site-red/30 focus-visible:outline-none active:scale-[0.99] sm:h-[54px] sm:px-6 sm:text-[15px]"
+                    class="flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-site-btn bg-site-red px-4 text-[14px] font-semibold text-white transition-all hover:bg-site-red-dark focus-visible:ring-4 focus-visible:ring-site-red/30 focus-visible:outline-none active:scale-[0.99] sm:h-[54px] sm:px-6 sm:text-[15px]"
                 >
                     <span class="truncate">{{
                         data.button || 'Find Skill Migration Assessment'

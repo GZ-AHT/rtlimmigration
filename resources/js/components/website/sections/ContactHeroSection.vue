@@ -107,7 +107,7 @@ function cardIcon(label: string): string {
                             ? { href: data.image_caption.url }
                             : {}
                     "
-                    class="absolute right-10 bottom-6 left-6 flex h-12 items-center gap-2.5 rounded-xl bg-white px-4.5 text-[15px] font-semibold text-site-ink"
+                    class="absolute right-10 bottom-6 left-6 flex h-12 items-center gap-2.5 rounded-site-btn bg-white px-4.5 text-[15px] font-semibold text-site-ink"
                     :class="data.image_caption.url && 'hover:text-site-red'"
                 >
                     {{ data.image_caption.label }}

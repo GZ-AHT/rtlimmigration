@@ -154,7 +154,7 @@ const field =
                 <div class="flex items-end gap-2">
                     <button
                         type="submit"
-                        class="h-[50px] flex-1 rounded-[12px] bg-site-red px-5 text-[15px] font-semibold whitespace-nowrap text-white hover:bg-site-red-dark max-lg:h-11 lg:flex-none"
+                        class="h-[50px] flex-1 rounded-site-btn bg-site-red px-5 text-[15px] font-semibold whitespace-nowrap text-white hover:bg-site-red-dark max-lg:h-11 lg:flex-none"
                     >
                         Search <SiteArrow glyph="→" />
                     </button>

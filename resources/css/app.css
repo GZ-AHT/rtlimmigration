@@ -118,7 +118,7 @@
     --font-site-heading:
         var(--site-heading-font, 'Inter'), 'LiShadhinata', 'ShurjoWeb',
         ui-sans-serif, system-ui, sans-serif;
-    --radius-site-btn: var(--site-btn-radius, 14px);
+    --radius-site-btn: var(--site-btn-radius, 25px);
     --color-site-red: var(--site-primary, #d71920);
     --color-site-red-dark: var(--site-primary-dark, #b5141a);
     --color-site-red-deep: #b41017;
@@ -615,12 +615,46 @@
     clip-path: inset(-50px);
 }
 
+/* Letter by letter: the heading itself stays put, each letter slides in. */
+[data-sa-type='letters'][data-sa] {
+    opacity: 1;
+    translate: none;
+    clip-path: none;
+    transition: none;
+    will-change: auto;
+}
+
+[data-sa-type='letters'] [data-sa-char] {
+    display: inline-block;
+}
+
+[data-sa-type='letters'][data-sa='wait'] [data-sa-char] {
+    opacity: 0;
+    translate: var(--sa-x, 0) 0;
+}
+
+[data-sa-type='letters'][data-sa='in'] [data-sa-char] {
+    opacity: 1;
+    translate: 0 0;
+    transition:
+        translate var(--sa-dur, 850ms) cubic-bezier(0.16, 1, 0.3, 1)
+            calc(var(--sa-delay, 0ms) + var(--i, 0) * var(--sa-stagger, 30ms)),
+        opacity calc(var(--sa-dur, 850ms) * 0.6) ease-out
+            calc(var(--sa-delay, 0ms) + var(--i, 0) * var(--sa-stagger, 30ms));
+}
+
 [data-sa='drift'] {
     translate: var(--sa-x, 0) 0;
     will-change: translate;
 }
 
 @media (prefers-reduced-motion: reduce) {
+    [data-sa-char] {
+        opacity: 1 !important;
+        translate: none !important;
+        transition: none !important;
+    }
+
     [data-sa] {
         opacity: 1 !important;
         translate: none !important;
@@ -634,4 +668,205 @@
     to {
         transform: translateX(-50%);
     }
+}
+
+/*
+ * Inner-page header background (PageBannerBackdrop.vue): wash, glows, dot
+ * grid, dashed flight path and pulsing marks. Brand colours come from the
+ * --color-site-* variables, so a changed brand colour carries through.
+ */
+.page-banner {
+    --pb-red: var(--color-site-red);
+    --pb-ink: var(--color-site-ink);
+    background: linear-gradient(
+        115deg,
+        color-mix(in srgb, var(--color-site-blush-bg) 92%, #fff) 0%,
+        #fff 46%,
+        color-mix(in srgb, var(--color-site-sand) 70%, #fff) 100%
+    );
+}
+
+.page-banner--dark {
+    --pb-ink: #fff;
+    background: linear-gradient(
+        115deg,
+        #1b1e24 0%,
+        var(--color-site-navy) 100%
+    );
+}
+
+.page-banner__glow {
+    position: absolute;
+    border-radius: 9999px;
+    filter: blur(70px);
+    will-change: transform;
+    animation: page-banner-float 20s ease-in-out infinite alternate;
+}
+
+.page-banner__glow--red {
+    top: -220px;
+    right: -120px;
+    width: 560px;
+    height: 560px;
+    background: color-mix(in srgb, var(--pb-red) 17%, transparent);
+}
+
+.page-banner__glow--rose {
+    bottom: -260px;
+    left: 8%;
+    width: 480px;
+    height: 480px;
+    background: color-mix(in srgb, var(--color-site-rose) 45%, transparent);
+    animation-duration: 26s;
+    animation-direction: alternate-reverse;
+}
+
+.page-banner--dark .page-banner__glow--rose {
+    background: color-mix(in srgb, var(--pb-red) 14%, transparent);
+}
+
+.page-banner__dots {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(
+        circle,
+        color-mix(in srgb, var(--pb-ink) 22%, transparent) 1px,
+        transparent 1.6px
+    );
+    background-size: 22px 22px;
+    -webkit-mask-image: radial-gradient(
+        ellipse 70% 120% at 100% 0%,
+        #000 0%,
+        transparent 70%
+    );
+    mask-image: radial-gradient(
+        ellipse 70% 120% at 100% 0%,
+        #000 0%,
+        transparent 70%
+    );
+}
+
+.page-banner__art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    /* Fades out under the text on the left so reading is never affected. */
+    -webkit-mask-image: linear-gradient(to right, transparent 18%, #000 62%);
+    mask-image: linear-gradient(to right, transparent 18%, #000 62%);
+}
+
+.page-banner__route-faint {
+    stroke: color-mix(in srgb, var(--pb-ink) 12%, transparent);
+    stroke-width: 1.5;
+}
+
+.page-banner__route {
+    stroke: var(--pb-red);
+    stroke-opacity: 0.55;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-dasharray: 1 11;
+    animation: page-banner-route 22s linear infinite;
+}
+
+.page-banner__pin-dot {
+    fill: var(--pb-red);
+}
+
+.page-banner__pin-ring {
+    fill: none;
+    stroke: var(--pb-red);
+    stroke-width: 1.5;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: page-banner-pulse 3.6s ease-out infinite;
+    animation-delay: var(--d, 0s);
+}
+
+.page-banner__spark {
+    fill: color-mix(in srgb, var(--pb-ink) 30%, transparent);
+}
+
+.page-banner__edge {
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    background: linear-gradient(
+        to right,
+        transparent,
+        color-mix(in srgb, var(--pb-red) 38%, transparent) 30%,
+        color-mix(in srgb, var(--pb-red) 38%, transparent) 70%,
+        transparent
+    );
+}
+
+/* Phones: smaller, fainter glows and the route kept to the lower part, clear of the text. */
+@media (max-width: 639px) {
+    .page-banner__glow--red {
+        top: -170px;
+        right: -170px;
+        width: 340px;
+        height: 340px;
+        background: color-mix(in srgb, var(--pb-red) 13%, transparent);
+    }
+
+    .page-banner__glow--rose {
+        bottom: -200px;
+        left: -60px;
+        width: 320px;
+        height: 320px;
+    }
+
+    .page-banner__art {
+        opacity: 0.8;
+        -webkit-mask-image: linear-gradient(
+            to bottom,
+            transparent 62%,
+            #000 92%
+        );
+        mask-image: linear-gradient(to bottom, transparent 62%, #000 92%);
+    }
+}
+
+@keyframes page-banner-float {
+    to {
+        transform: translate3d(-36px, 28px, 0) scale(1.08);
+    }
+}
+
+@keyframes page-banner-route {
+    to {
+        stroke-dashoffset: -480;
+    }
+}
+
+@keyframes page-banner-pulse {
+    0% {
+        opacity: 0.7;
+        transform: scale(1);
+    }
+
+    80%,
+    100% {
+        opacity: 0;
+        transform: scale(4.2);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .page-banner__glow,
+    .page-banner__route,
+    .page-banner__pin-ring {
+        animation: none;
+    }
+
+    .page-banner__pin-ring {
+        opacity: 0;
+    }
+}
+
+/* reCAPTCHA v3: badge hidden, so each protected form shows RecaptchaNotice.vue. */
+.grecaptcha-badge {
+    visibility: hidden;
 }
