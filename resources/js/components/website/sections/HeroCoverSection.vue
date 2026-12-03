@@ -3,7 +3,6 @@ import { vScrollAnim } from '@/lib/scrollAnimation';
 import { computed, inject } from 'vue';
 import ArrowLink from '@/components/website/ArrowLink.vue';
 import BannerMedia from '@/components/website/BannerMedia.vue';
-import HeroGlobe from '@/components/website/HeroGlobe.vue';
 import { HOME_3D } from '@/composables/useHome3d';
 import PathwayFinder from '@/components/website/PathwayFinder.vue';
 import SiteButton from '@/components/website/SiteButton.vue';
@@ -123,22 +122,24 @@ const HEIGHTS: Record<string, string> = {
 
             <p
                 v-if="data.image_caption"
-                class="mt-10 text-[11px] leading-[14px] font-semibold text-white uppercase max-sm:hidden xl:absolute xl:top-[436px] xl:right-[215px] xl:mt-0"
-                :class="centered && 'text-center xl:static xl:mt-10'"
+                class="mt-10 text-[11px] leading-[14px] font-semibold text-white uppercase max-sm:hidden lg:mb-7 lg:self-end"
+                :class="centered && 'text-center lg:self-center'"
             >
                 {{ data.image_caption }}
             </p>
 
-            <HeroGlobe v-if="home3d && !centered" />
-
-            <PathwayFinder
+            <div
                 v-if="data.show_finder && records"
-                :tabs="data.finder_tabs"
-                :help="data.finder_help"
-                :records="records"
-                variant="bar"
+                data-fx="finder-band"
                 class="mt-10 max-lg:mt-auto lg:mt-auto"
-            />
+            >
+                <PathwayFinder
+                    :tabs="data.finder_tabs"
+                    :help="data.finder_help"
+                    :records="records"
+                    variant="bar"
+                />
+            </div>
         </div>
     </BannerMedia>
 </template>
