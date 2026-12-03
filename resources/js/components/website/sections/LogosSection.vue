@@ -24,7 +24,7 @@ defineProps<{
             class="text-center [&_p]:mx-auto"
         />
         <ul
-            class="-mx-4 mt-9 no-scrollbar flex snap-x snap-mandatory items-center gap-4 overflow-x-auto px-4 pt-1 pb-3 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 sm:pt-0 sm:pb-0 lg:grid-cols-6"
+            class="-mx-4 mt-9 no-scrollbar flex snap-x snap-mandatory scroll-px-4 items-center gap-4 overflow-x-auto px-4 pt-1 pb-3 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 sm:pt-0 sm:pb-0 lg:grid-cols-6"
         >
             <li
                 v-for="(logo, i) in data.items"

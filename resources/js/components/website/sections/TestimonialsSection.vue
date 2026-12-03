@@ -46,7 +46,7 @@ function step(by: number): void {
         </p>
         <ul
             v-else
-            class="-mx-4 mt-10 no-scrollbar flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pt-1 pb-4 sm:-mx-6 sm:px-6 md:mx-0 md:block md:columns-2 md:overflow-visible md:px-0 md:pt-0 md:pb-0 lg:mt-12"
+            class="-mx-4 mt-10 no-scrollbar flex snap-x snap-mandatory scroll-px-4 gap-5 overflow-x-auto px-4 pt-1 pb-4 sm:-mx-6 sm:scroll-px-6 sm:px-6 md:mx-0 md:block md:columns-2 md:overflow-visible md:px-0 md:pt-0 md:pb-0 lg:mt-12"
         >
             <li
                 v-for="(t, ti) in items"

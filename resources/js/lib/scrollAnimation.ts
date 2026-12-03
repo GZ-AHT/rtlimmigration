@@ -254,6 +254,24 @@ export function unsplitLetters(el: HTMLElement): void {
     el.removeAttribute('aria-label');
 }
 
+/**
+ * Inside a sideways swipe row, a shifted card moves the row's snap point: the
+ * row scrolls to the shifted position and the card ends up cut off on the left.
+ */
+function inSwipeRow(el: HTMLElement): boolean {
+    for (
+        let parent = el.parentElement;
+        parent && !parent.matches('[data-section]');
+        parent = parent.parentElement
+    ) {
+        if (['auto', 'scroll'].includes(getComputedStyle(parent).overflowX)) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
 function clear(el: HTMLElement): void {
     unsplitLetters(el);
     observer?.unobserve(el);
@@ -274,7 +292,9 @@ function apply(el: HTMLElement, options: AnimationOptions): void {
         return;
     }
 
-    const x = plan.fromLeft ? -plan.distance : plan.distance;
+    // Cards in a swipe row fade in where they are.
+    const distance = inSwipeRow(el) ? 0 : plan.distance;
+    const x = plan.fromLeft ? -distance : distance;
     // Letter by letter is for plain headings; anything else slides instead.
     const type =
         plan.type === 'letters' &&
@@ -302,7 +322,7 @@ function apply(el: HTMLElement, options: AnimationOptions): void {
 
     if (plan.drift) {
         el.dataset.sa = 'drift';
-        el.dataset.saDistance = String(plan.distance);
+        el.dataset.saDistance = String(distance);
         el.dataset.saSign = plan.fromLeft ? '-1' : '1';
     } else if (el.dataset.sa === 'drift') {
         el.dataset.sa = 'wait';
