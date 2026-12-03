@@ -870,3 +870,55 @@
 .grecaptcha-badge {
     visibility: hidden;
 }
+
+/*
+ * Reading text on the public website: 16px on tablet and desktop, 14px on
+ * phones. Headings, uppercase eyebrows and 12px-or-smaller notes keep their
+ * own sizes. Unlayered, so it wins over the Tailwind size utilities.
+ */
+#site-root
+    :is(
+        p:is(
+            .text-sm,
+            .text-base,
+            .text-\[13px\],
+            .text-\[14px\],
+            .text-\[15px\],
+            .text-\[16px\],
+            .text-\[17px\]
+        ),
+        li:is(.text-sm, .text-\[13px\], .text-\[14px\], .text-\[15px\]),
+        span.block:is(.text-\[13px\], .text-\[14px\]):not(
+                .font-medium,
+                .font-semibold,
+                .font-bold
+            )
+    ):not(.uppercase),
+#site-root .site-prose {
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+@media (width >= 40rem) {
+    #site-root
+        :is(
+            p:is(
+                .text-sm,
+                .text-base,
+                .text-\[13px\],
+                .text-\[14px\],
+                .text-\[15px\],
+                .text-\[16px\],
+                .text-\[17px\]
+            ),
+            li:is(.text-sm, .text-\[13px\], .text-\[14px\], .text-\[15px\]),
+            span.block:is(.text-\[13px\], .text-\[14px\]):not(
+                    .font-medium,
+                    .font-semibold,
+                    .font-bold
+                )
+        ):not(.uppercase),
+    #site-root .site-prose {
+        font-size: 16px;
+    }
+}
