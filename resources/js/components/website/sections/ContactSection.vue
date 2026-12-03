@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Link, useForm, usePage } from '@inertiajs/vue3';
+import RecaptchaNotice from '@/components/website/RecaptchaNotice.vue';
 import { useRecaptcha } from '@/composables/useRecaptcha';
 import { useRevealStatus } from '@/composables/useRevealStatus';
 import { ref } from 'vue';
@@ -351,6 +352,7 @@ const describedBy = (key: keyof typeof form.errors, id: string) =>
                     <p class="text-xs text-site-muted">
                         Your details stay private.
                     </p>
+                    <RecaptchaNotice class="w-full" />
                 </div>
             </form>
         </div>

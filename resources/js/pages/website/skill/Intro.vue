@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { router, useForm } from '@inertiajs/vue3';
+import RecaptchaNotice from '@/components/website/RecaptchaNotice.vue';
 import { useRecaptcha } from '@/composables/useRecaptcha';
 import { ref } from 'vue';
 import CountryCombobox from '@/components/website/CountryCombobox.vue';
@@ -350,6 +351,7 @@ const err = (k: string) =>
                             }}
                             <SiteArrow v-if="!form.processing" glyph="→" />
                         </button>
+                        <RecaptchaNotice class="mt-3" dark />
                     </form>
                 </div>
             </aside>

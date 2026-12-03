@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useForm } from '@inertiajs/vue3';
+import RecaptchaNotice from '@/components/website/RecaptchaNotice.vue';
 import { useRecaptcha } from '@/composables/useRecaptcha';
 import { useRevealStatus } from '@/composables/useRevealStatus';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
@@ -729,6 +730,7 @@ const groups = [
                     >
                         {{ data.submit_note }}
                     </p>
+                    <RecaptchaNotice class="w-full" />
                 </div>
             </form>
         </div>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useForm } from '@inertiajs/vue3';
+import RecaptchaNotice from '@/components/website/RecaptchaNotice.vue';
 import { useRecaptcha } from '@/composables/useRecaptcha';
 import { ref } from 'vue';
 import SiteArrow from '@/components/website/SiteArrow.vue';
@@ -97,10 +98,11 @@ async function submit(): Promise<void> {
         >
             {{ form.errors.email }}
         </p>
+        <RecaptchaNotice class="mt-2" :dark="dark" />
     </form>
     <form
         v-else
-        class="flex w-full max-w-[560px] flex-col gap-3 sm:flex-row"
+        class="flex w-full max-w-[560px] flex-col gap-3 sm:flex-row sm:flex-wrap"
         novalidate
         @submit.prevent="submit"
     >
@@ -151,5 +153,6 @@ async function submit(): Promise<void> {
         >
             {{ form.processing ? 'Subscribing…' : button }}
         </button>
+        <RecaptchaNotice class="w-full" :dark="dark" />
     </form>
 </template>

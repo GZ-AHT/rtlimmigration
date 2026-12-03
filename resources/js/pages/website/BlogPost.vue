@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Link, useForm, usePage } from '@inertiajs/vue3';
+import RecaptchaNotice from '@/components/website/RecaptchaNotice.vue';
 import { useRecaptcha } from '@/composables/useRecaptcha';
 import { computed, ref } from 'vue';
 import FormField from '@/components/website/FormField.vue';
@@ -364,6 +365,7 @@ async function submit(): Promise<void> {
                         <p class="mt-2 text-xs text-site-muted">
                             Comments are reviewed before they appear.
                         </p>
+                        <RecaptchaNotice class="mt-2" />
                     </div>
                 </form>
             </div>
