@@ -132,7 +132,7 @@ class Student extends Model
      */
     public function scopeVisibleTo(Builder $query, User $user): void
     {
-        if (! $user->can('students.assign-counselor')) {
+        if (! $user->can('students.assign-counselor') && ! $user->can('students.view-all')) {
             $query->where('counselor_id', $user->id);
         }
     }

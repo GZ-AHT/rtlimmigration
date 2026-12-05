@@ -10,6 +10,7 @@ use App\Support\Chat\ChatSettings;
 use App\Support\Cms\ScrollAnimation;
 use App\Support\Cms\SiteSettings;
 use App\Support\Navigation;
+use App\Support\Presenters\UserPresenter;
 use App\Support\Settings\SettingsRepository;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -60,7 +61,13 @@ class HandleInertiaRequests extends Middleware
                 'isSuperAdmin' => fn () => (bool) $user?->isSuperAdmin(),
                 'permissions' => fn () => $user?->getAllPermissions()->pluck('name')->values() ?? [],
             ],
-            'area' => $area ? ['key' => $area->value, 'label' => $area->label()] : null,
+            'area' => $area ? [
+                'key' => $area->value,
+                // A custom role is shown by its own name, not the area's.
+                'label' => $user->primaryRole() === null && ($role = $user->getRoleNames()->first())
+                    ? UserPresenter::roleLabel($role)
+                    : $area->label(),
+            ] : null,
             'navigation' => fn () => $user && $area ? app(Navigation::class)->for($area, $user) : [],
             'notifications' => fn () => $user ? [
                 'unread' => $user->unreadNotifications()->count(),

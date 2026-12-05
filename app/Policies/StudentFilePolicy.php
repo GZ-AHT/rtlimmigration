@@ -17,7 +17,7 @@ class StudentFilePolicy
     public function view(User $user, StudentFile $file): bool
     {
         return StudentPolicy::isOwner($user, $file->student)
-            || ($user->can('files.view') && StudentPolicy::inScope($user, $file->student));
+            || ($user->can('files.view') && StudentPolicy::canSee($user, $file->student));
     }
 
     public function open(User $user, Student $student): bool

@@ -197,7 +197,8 @@ class ApplicationController extends Controller
             'history' => $application->history->map(fn ($h) => ApplicationPresenter::history($h, fn (Document $d) => $this->areaRoute($request, 'documents.show', $d)))->values(),
             'checklist' => ApplicationPresenter::checklist($application),
             'requirements' => ApplicationPresenter::requirements($application),
-            'invoices' => $invoices->map(fn (PaymentRequest $r) => [
+            // Amounts only for people who may open the invoice itself.
+            'invoices' => $invoices->filter(fn (PaymentRequest $r) => $user->can('view', $r))->values()->map(fn (PaymentRequest $r) => [
                 ...PaymentPresenter::request($r),
                 'url' => $this->areaHas($request, 'payment-requests.show') && $user->can('view', $r) ? $this->areaRoute($request, 'payment-requests.show', $r) : null,
             ])->values(),

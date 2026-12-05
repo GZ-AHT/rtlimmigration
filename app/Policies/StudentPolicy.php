@@ -15,7 +15,7 @@ class StudentPolicy
 
     public function view(User $user, Student $student): bool
     {
-        return $user->can('students.view') && $this->inScope($user, $student);
+        return $user->can('students.view') && self::canSee($user, $student);
     }
 
     public function create(User $user): bool
@@ -50,6 +50,12 @@ class StudentPolicy
     public static function inScope(User $user, Student $student): bool
     {
         return $user->can('students.assign-counselor') || $student->counselor_id === $user->id;
+    }
+
+    /** Who may read a student's records. Changes always go through inScope(). */
+    public static function canSee(User $user, Student $student): bool
+    {
+        return $user->can('students.view-all') || self::inScope($user, $student);
     }
 
     public static function isOwner(User $user, Student $student): bool
