@@ -179,6 +179,8 @@ function classes(section: PublicSection, index: number): string[] {
         padding(section),
         s.hide_on_mobile ? 'hidden md:block' : '',
         BANNER_BACKDROP.includes(section.type) ? 'relative isolate' : '',
+        // The text band draws its own background layers behind the words.
+        section.type === 'text_band' ? 'relative isolate' : '',
         'scroll-mt-28',
     ];
 }

@@ -73,6 +73,7 @@ class SectionSanitizer
 
             $out[$key] = match ($field['type']) {
                 'text', 'textarea' => Str::limit(trim(strip_tags((string) (is_scalar($value) ? $value : ''))), (int) ($field['max'] ?? 255), ''),
+                'color' => is_string($value) && preg_match('/^#[0-9a-fA-F]{6}$/', $value) ? strtolower($value) : '',
                 'richtext' => RichText::clean(is_string($value) ? $value : ''),
                 'toggle' => (bool) ($value ?? $field['default'] ?? false),
                 'number' => max((int) ($field['min'] ?? 0), min((int) ($field['max'] ?? 1000), (int) (is_numeric($value) ? $value : ($field['default'] ?? 0)))),

@@ -299,6 +299,17 @@ const optionList = (o?: Record<string, string>) =>
                             (v: string | number) => set(String(key), String(v))
                         "
                     />
+                    <button
+                        v-if="str(String(key))"
+                        type="button"
+                        class="text-[12px] font-semibold text-primary hover:underline"
+                        @click="set(String(key), '')"
+                    >
+                        Clear
+                    </button>
+                    <span v-else class="text-[12px] text-muted-foreground"
+                        >Default</span
+                    >
                 </div>
             </FormField>
 

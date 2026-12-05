@@ -123,6 +123,22 @@ it('builds the scrolling text band from admin data and shows it on the page', fu
     $this->get('/band')->assertInertia(fn (Assert $page) => $page->where('sections.0.type', 'text_band')->where('sections.0.data.speed', 10));
 });
 
+it('keeps only safe text band appearance settings', function () {
+    $data = app(SectionSanitizer::class)->clean([[
+        'id' => 'band-2', 'type' => 'text_band', 'enabled' => true,
+        'data' => ['text_color' => '#FF0000', 'overlay_color' => 'red;background:url(x)', 'motion' => 'auto', 'text_transform' => 'lowercase', 'font_size' => 999],
+        'settings' => [],
+    ]])[0]['data'];
+
+    expect($data['text_color'])->toBe('#ff0000')
+        ->and($data['overlay_color'])->toBe('')
+        ->and($data['motion'])->toBe('auto')
+        ->and($data['text_transform'])->toBe('lowercase')
+        ->and($data['font_size'])->toBe(240)
+        ->and($data['font_size_mobile'])->toBe(56)
+        ->and($data['direction'])->toBe('rows');
+});
+
 it('accepts the letter by letter animation type', function () {
     $this->actingAs($this->admin)->put(route('admin.cms.scroll-animation.update'), animationPayload(['type' => 'letters']))->assertRedirect();
 

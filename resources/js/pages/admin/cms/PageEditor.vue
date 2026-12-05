@@ -105,7 +105,14 @@ const form = useForm({
 });
 
 // Sections live outside useForm: their free-form data doesn't fit Inertia's form typing.
-const sections = ref<PageSection[]>(clone(props.page?.sections ?? []));
+// Sections saved before a field existed get its default, so the form shows it.
+function withDefaults(list: PageSection[]): PageSection[] {
+    return clone(list).map((s) => ({
+        ...s,
+        data: { ...clone(props.sectionDefaults[s.type] ?? {}), ...s.data },
+    }));
+}
+const sections = ref<PageSection[]>(withDefaults(props.page?.sections ?? []));
 const sectionsDirty = ref(false);
 watch(sections, () => (sectionsDirty.value = true), { deep: true });
 
@@ -217,7 +224,7 @@ function doRestore(): void {
             preserveScroll: true,
             onSuccess: () => {
                 form.title = props.page!.title;
-                sections.value = clone(props.page!.sections);
+                sections.value = withDefaults(props.page!.sections);
                 void nextTick(() => (sectionsDirty.value = false));
             },
             onFinish: () => (restoring.value = null),

@@ -62,7 +62,7 @@ const columns = computed(() => [
 
         <div class="mx-auto max-w-360 px-4 sm:px-6 lg:px-24">
             <div
-                class="grid gap-10 pt-12 pb-10 md:grid-cols-2 lg:grid-cols-[412px_246px_264px_1fr] lg:gap-0 lg:pt-9.25 lg:pb-10.5"
+                class="grid gap-10 pt-12 pb-10 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.3fr] lg:gap-0 lg:pt-9.25 lg:pb-10.5 xl:grid-cols-[412px_246px_264px_1fr]"
             >
                 <div class="lg:pr-14">
                     <SiteLogo dark />
@@ -78,18 +78,18 @@ const columns = computed(() => [
                 <div v-for="col in columns" :key="col.title" class="lg:pt-2">
                     <template v-if="col.items.length">
                         <p
-                            class="text-[11px] leading-[14.3px] font-semibold uppercase"
+                            class="text-[16px] leading-[1.4] font-semibold uppercase"
                         >
                             {{ col.title }}
                         </p>
                         <ul
-                            class="mt-5.25 flex flex-col gap-[10.8px] text-[13px] leading-[18.2px]"
+                            class="mt-5.25 flex flex-col gap-[10.8px] text-[14px] leading-[1.5] sm:text-[16px]"
                         >
                             <li v-for="item in col.items" :key="item.label">
                                 <SiteLink
                                     :href="item.href"
                                     :new-tab="item.new_tab"
-                                    class="text-[13px] leading-[18.2px] text-site-soft-gray hover:text-white"
+                                    class="text-site-soft-gray hover:text-white"
                                     >{{ item.label }}</SiteLink
                                 >
                             </li>
@@ -99,12 +99,12 @@ const columns = computed(() => [
 
                 <div class="lg:pt-2">
                     <p
-                        class="text-[11px] leading-[14.3px] font-semibold uppercase"
+                        class="text-[16px] leading-[1.4] font-semibold uppercase"
                     >
                         Let’s talk
                     </p>
                     <ul
-                        class="mt-5.25 flex flex-col gap-3 text-[13px] leading-[18.2px] text-site-soft-gray"
+                        class="mt-5.25 flex flex-col gap-3 text-[14px] leading-[1.5] text-site-soft-gray sm:text-[16px]"
                     >
                         <li
                             v-if="text('general', 'phone')"
@@ -157,12 +157,14 @@ const columns = computed(() => [
                                 :href="whatsappUrl"
                                 tone="white"
                                 weight="normal"
+                                class="text-[14px]! sm:text-[16px]!"
                                 >WhatsApp</ArrowLink
                             >
                             <ArrowLink
                                 href="/contact"
                                 tone="white"
                                 weight="normal"
+                                class="text-[14px]! sm:text-[16px]!"
                                 >Contact us</ArrowLink
                             >
                         </li>
@@ -178,9 +180,9 @@ const columns = computed(() => [
             </div>
 
             <div
-                class="flex flex-col gap-4 border-t border-[#3c3e43] py-6 text-[12px] leading-[16.8px] text-site-soft-gray lg:flex-row lg:items-center lg:justify-between lg:pt-6.75 lg:pb-9.25"
+                class="flex flex-col gap-4 border-t border-[#3c3e43] py-6 text-[14px] leading-[1.5] text-site-soft-gray sm:text-[16px] lg:flex-row lg:items-center lg:justify-between lg:pt-6.75 lg:pb-9.25"
             >
-                <p>{{ copyright }}</p>
+                <p class="text-[14px] sm:text-[16px]">{{ copyright }}</p>
                 <div
                     v-if="media?.payment_logos?.length"
                     class="flex flex-wrap items-center gap-3"
