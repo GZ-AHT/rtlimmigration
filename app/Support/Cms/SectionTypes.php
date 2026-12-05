@@ -9,7 +9,7 @@ namespace App\Support\Cms;
  * SectionSanitizer enforces them on save, so this file is the single list.
  *
  * Field types: text, textarea, richtext, image, video, link {label, url}, toggle,
- * number, select (options), repeater (fields, max).
+ * number, color (#rrggbb or blank), select (options), repeater (fields, max).
  * "Dynamic" sections also pull live records (posts, FAQs, universities…).
  */
 class SectionTypes
@@ -190,7 +190,22 @@ class SectionTypes
                         'style' => ['type' => 'select', 'label' => 'Lettering', 'options' => ['alternate' => 'Solid and outlined, alternating', 'alternate_outline' => 'Outlined and solid, alternating', 'solid' => 'All solid', 'outline' => 'All outlined'], 'default' => 'alternate'],
                         'direction' => ['type' => 'select', 'label' => 'Moves while scrolling down', 'options' => ['left_to_right' => 'Left to right', 'right_to_left' => 'Right to left'], 'default' => 'right_to_left'],
                     ]],
-                    'speed' => ['type' => 'number', 'label' => 'Movement per scroll (1 gentle, 10 strong)', 'min' => 1, 'max' => 10, 'default' => 4],
+                    'single_text' => ['type' => 'text', 'label' => 'Single text (when filled, only this line scrolls and the rows above are ignored)', 'max' => 120],
+                    'motion' => ['type' => 'select', 'label' => 'Animation', 'options' => ['scroll' => 'Moves as visitors scroll', 'auto' => 'Moves by itself, continuously', 'none' => 'Still (no movement)'], 'default' => 'scroll'],
+                    'speed' => ['type' => 'number', 'label' => 'Animation speed (1 slow, 10 fast)', 'min' => 1, 'max' => 10, 'default' => 4],
+                    'direction' => ['type' => 'select', 'label' => 'Direction', 'options' => ['rows' => 'As set on each row', 'right_to_left' => 'All right to left', 'left_to_right' => 'All left to right'], 'default' => 'rows'],
+                    'text_transform' => ['type' => 'select', 'label' => 'Letter case', 'options' => ['uppercase' => 'UPPERCASE', 'lowercase' => 'lowercase', 'capitalize' => 'Capitalise Each Word', 'none' => 'As typed'], 'default' => 'uppercase'],
+                    'font_size' => ['type' => 'number', 'label' => 'Font size on desktop (px)', 'min' => 20, 'max' => 240, 'default' => 120],
+                    'font_size_mobile' => ['type' => 'number', 'label' => 'Font size on phones (px)', 'min' => 16, 'max' => 120, 'default' => 56],
+                    'text_color' => ['type' => 'color', 'label' => 'Text colour'],
+                    'dot_color' => ['type' => 'color', 'label' => 'Colour of the dots between words'],
+                    'background_color' => ['type' => 'color', 'label' => 'Background colour (replaces the section background)'],
+                    'background_image' => ['type' => 'image', 'label' => 'Background image'],
+                    'overlay_color' => ['type' => 'color', 'label' => 'Overlay colour (over the background)'],
+                    'overlay_opacity' => ['type' => 'number', 'label' => 'Overlay strength (%)', 'min' => 0, 'max' => 100, 'default' => 50],
+                    'glass' => ['type' => 'toggle', 'label' => 'Glass effect behind the words (shows best over a background image or colour)', 'default' => false],
+                    'glass_blur' => ['type' => 'number', 'label' => 'Glass blur (px)', 'min' => 0, 'max' => 40, 'default' => 12],
+                    'glass_opacity' => ['type' => 'number', 'label' => 'Glass whiteness (%)', 'min' => 0, 'max' => 90, 'default' => 20],
                 ],
             ],
             'partner' => [
