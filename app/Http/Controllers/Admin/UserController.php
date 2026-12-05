@@ -87,11 +87,12 @@ class UserController extends Controller
     {
         Gate::authorize('create', User::class);
 
-        $user = $save->create($request->payload() + ['status' => UserStatus::Active->value, 'roles' => []], $request->user());
+        $payload = $request->payload() + ['status' => UserStatus::Active->value, 'roles' => []];
+        $user = $save->create($payload, $request->user());
 
         $this->toast([
             'type' => 'success',
-            'message' => ($request->boolean('send_invitation', true))
+            'message' => ($payload['send_invitation'] ?? true)
                 ? __('User created. An invitation email has been sent.')
                 : __('User created.'),
         ]);

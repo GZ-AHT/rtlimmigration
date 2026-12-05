@@ -9,6 +9,7 @@ use App\Models\User;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 use Spatie\Permission\Models\Role as RoleModel;
 
 /**
@@ -39,6 +40,11 @@ class UserRequest extends FormRequest
             'send_invitation' => ['sometimes', 'boolean'],
         ];
 
+        // Optional, new accounts only: otherwise the user chooses one by invitation.
+        if ($target === null) {
+            $rules['password'] = ['nullable', 'string', Password::default(), 'confirmed'];
+        }
+
         // Users cannot change their own roles or status (lock-out guard).
         if (! $editingSelf) {
             $rules['status'] = ['required', Rule::enum(UserStatus::class)];
@@ -59,11 +65,18 @@ class UserRequest extends FormRequest
     }
 
     /**
-     * @return array{name: string, email: string, status?: string, roles?: list<string>, send_invitation?: bool}
+     * @return array{name: string, email: string, status?: string, roles?: list<string>, send_invitation?: bool, password?: string|null}
      */
     public function payload(): array
     {
-        /** @var array{name: string, email: string, status?: string, roles?: list<string>, send_invitation?: bool} */
-        return $this->safe()->only(['name', 'email', 'status', 'roles', 'send_invitation']);
+        /** @var array{name: string, email: string, status?: string, roles?: list<string>, send_invitation?: bool, password?: string|null} */
+        $data = $this->safe()->only(['name', 'email', 'status', 'roles', 'send_invitation', 'password']);
+
+        // A password set here replaces the invitation.
+        if (filled($data['password'] ?? null)) {
+            $data['send_invitation'] = false;
+        }
+
+        return $data;
     }
 }

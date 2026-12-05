@@ -18,7 +18,7 @@ use Illuminate\Validation\ValidationException;
 class SaveUser
 {
     /**
-     * @param  array{name: string, email: string, status: string, roles: list<string>, send_invitation?: bool}  $data
+     * @param  array{name: string, email: string, status: string, roles: list<string>, send_invitation?: bool, password?: string|null}  $data
      */
     public function create(array $data, User $actor): User
     {
@@ -27,8 +27,8 @@ class SaveUser
                 'name' => $data['name'],
                 'email' => $data['email'],
                 'status' => $data['status'],
-                // Unusable random password until the invitation is accepted.
-                'password' => Str::password(40),
+                // Without one, an unusable random password until the invitation is accepted.
+                'password' => ($data['password'] ?? null) ?: Str::password(40),
             ]);
             $user->save();
             $user->syncRoles($data['roles']);
@@ -40,6 +40,12 @@ class SaveUser
 
         if ($data['send_invitation'] ?? true) {
             $user->notify(new AccountInvitation($actor->name));
+        }
+
+        // With a password set by the admin there is no invitation to prove the
+        // address, so the verification code goes out now.
+        if (filled($data['password'] ?? null)) {
+            $user->sendEmailVerificationNotification();
         }
 
         return $user;

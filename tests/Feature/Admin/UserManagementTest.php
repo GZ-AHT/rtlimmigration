@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Notifications\AccountInvitation;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Spatie\Activitylog\Models\Activity;
@@ -93,6 +94,30 @@ describe('creating', function () {
             ->post(route('admin.users.store'), validUser(['send_invitation' => false]));
 
         Notification::assertNothingSent();
+    });
+
+    it('lets the admin set the password instead of inviting', function () {
+        Notification::fake();
+        Mail::fake();
+
+        $this->actingAs($this->userWithRole(Role::SuperAdmin))->post(route('admin.users.store'), validUser([
+            'password' => 'Chosen-Password-2026!', 'password_confirmation' => 'Chosen-Password-2026!',
+        ]))->assertSessionHasNoErrors();
+
+        $user = User::where('email', 'new.counselor@example.com')->firstOrFail();
+
+        expect(Hash::check('Chosen-Password-2026!', $user->password))->toBeTrue();
+        Notification::assertNotSentTo($user, AccountInvitation::class);
+        Mail::assertQueued(OtpMail::class, fn (OtpMail $mail) => $mail->hasTo($user->email));
+        expect($user->hasVerifiedEmail())->toBeFalse();
+    });
+
+    it('rejects a weak or unconfirmed password', function () {
+        $this->actingAs($this->userWithRole(Role::SuperAdmin))
+            ->post(route('admin.users.store'), validUser(['password' => 'short', 'password_confirmation' => 'other']))
+            ->assertSessionHasErrors('password');
+
+        expect(User::where('email', 'new.counselor@example.com')->exists())->toBeFalse();
     });
 
     it('validates input', function () {
