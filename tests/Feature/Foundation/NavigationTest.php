@@ -2,8 +2,10 @@
 
 use App\Enums\Area;
 use App\Enums\Role;
+use App\Models\Page;
 use App\Support\Navigation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 
 uses(RefreshDatabase::class);
 
@@ -103,4 +105,23 @@ it('uses the home area sidebar on shared screens like profile settings', functio
     $this->actingAs($this->userWithRole(Role::Counselor))
         ->get(route('profile.edit'))
         ->assertInertia(fn ($page) => $page->where('area.key', 'counselor'));
+});
+
+it('tells the sidebar which entry is active where the path cannot', function () {
+    $this->actingAs($this->userWithRole(Role::SuperAdmin));
+    $home = Page::query()->where('system_key', 'home')->first()
+        ?? Page::create(['title' => 'Home', 'slug' => 'home', 'system_key' => 'home', 'status' => 'published', 'visibility' => 'public', 'sections' => []]);
+
+    $expected = [
+        route('admin.system.settings', ['tab' => 'integrations']) => '/admin/system/settings?tab=integrations',
+        route('admin.system.settings', ['tab' => 'security']) => '/admin/system/settings?tab=security',
+        route('admin.system.settings') => '/admin/system/settings?tab=overview',
+        route('admin.pages.edit', $home) => '/admin/cms/homepage',
+        route('admin.countries.index') => '/admin/countries',
+        route('admin.countries.index', ['from' => 'skill']) => '/admin/countries?from=skill',
+    ];
+
+    foreach ($expected as $url => $href) {
+        $this->get($url)->assertInertia(fn (Assert $page) => $page->where('activeNav', $href));
+    }
 });
