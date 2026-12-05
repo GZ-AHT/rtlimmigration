@@ -96,15 +96,11 @@ const vars = computed(() => ({
     '--band-size-md': `${Math.round((props.data.font_size + props.data.font_size_mobile) / 2)}px`,
 }));
 
-const glass = computed(() =>
-    props.data.glass
-        ? {
-              backgroundColor: `rgb(255 255 255 / ${props.data.glass_opacity}%)`,
-              backdropFilter: `blur(${props.data.glass_blur}px)`,
-              WebkitBackdropFilter: `blur(${props.data.glass_blur}px)`,
-          }
-        : {},
-);
+const glass = computed(() => ({
+    backgroundColor: `rgb(255 255 255 / ${props.data.glass_opacity}%)`,
+    backdropFilter: `blur(${props.data.glass_blur}px)`,
+    WebkitBackdropFilter: `blur(${props.data.glass_blur}px)`,
+}));
 
 function outlined(style: string, index: number): boolean {
     if (style === 'outline') {
@@ -125,7 +121,8 @@ function outlined(style: string, index: number): boolean {
             v-if="
                 data.background_color ||
                 data.background_image ||
-                data.overlay_color
+                data.overlay_color ||
+                data.glass
             "
             aria-hidden="true"
             class="absolute inset-0 -z-10 overflow-hidden"
@@ -146,16 +143,13 @@ function outlined(style: string, index: number): boolean {
                     opacity: data.overlay_opacity / 100,
                 }"
             />
+            <!-- Frosts the whole section: it sits over the image and overlay. -->
+            <div v-if="data.glass" class="absolute inset-0" :style="glass" />
         </div>
         <div
             ref="root"
-            :style="[vars, glass]"
-            class="flex flex-col gap-1 overflow-hidden select-none sm:gap-2"
-            :class="
-                data.glass
-                    ? 'border-y border-white/40 py-4 shadow-lg sm:py-6'
-                    : ''
-            "
+            :style="vars"
+            class="flex flex-col gap-1 overflow-hidden py-2 select-none sm:gap-2"
         >
             <p class="sr-only">
                 {{ rows.flatMap((r) => r.words).join(', ') }}

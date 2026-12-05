@@ -203,7 +203,7 @@ class SectionTypes
                     'background_image' => ['type' => 'image', 'label' => 'Background image'],
                     'overlay_color' => ['type' => 'color', 'label' => 'Overlay colour (over the background)'],
                     'overlay_opacity' => ['type' => 'number', 'label' => 'Overlay strength (%)', 'min' => 0, 'max' => 100, 'default' => 50],
-                    'glass' => ['type' => 'toggle', 'label' => 'Glass effect behind the words (shows best over a background image or colour)', 'default' => false],
+                    'glass' => ['type' => 'toggle', 'label' => 'Glass effect over the whole section (shows best over a background image or colour)', 'default' => false],
                     'glass_blur' => ['type' => 'number', 'label' => 'Glass blur (px)', 'min' => 0, 'max' => 40, 'default' => 12],
                     'glass_opacity' => ['type' => 'number', 'label' => 'Glass whiteness (%)', 'min' => 0, 'max' => 90, 'default' => 20],
                 ],
