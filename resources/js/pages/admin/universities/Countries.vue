@@ -42,6 +42,7 @@ const props = defineProps<{
     countries: Row[];
     search: string;
     canManage: boolean;
+    fromSkill: boolean;
 }>();
 defineOptions({
     layout: { breadcrumbs: [{ title: 'Countries', href: index() }] },
@@ -50,7 +51,12 @@ defineOptions({
 const search = ref(props.search);
 watch(search, (v) =>
     router.get(
-        index.url({ query: v ? { search: v } : {} }),
+        index.url({
+            query: {
+                ...(props.fromSkill ? { from: 'skill' } : {}),
+                ...(v ? { search: v } : {}),
+            },
+        }),
         {},
         {
             preserveState: true,

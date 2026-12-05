@@ -205,6 +205,8 @@ class PageController extends Controller
                     'id' => $r->id, 'title' => $r->title, 'sections' => count($r->sections), 'author' => $r->author?->name, 'created_at' => $r->created_at?->toIso8601String(),
                 ]),
             ] : null,
+            // The homepage has its own sidebar entry, not Page Management's.
+            'activeNav' => $page?->system_key === 'home' ? route('admin.cms.homepage', absolute: false) : null,
             'sectionTypes' => SectionTypes::all(),
             'sectionDefaults' => collect(SectionTypes::all())->map(fn ($t, string $key) => SectionTypes::defaults($key)),
             'backgrounds' => SectionTypes::BACKGROUNDS,

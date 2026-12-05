@@ -38,6 +38,8 @@ class SystemController extends Controller
 
         return Inertia::render('admin/system/Settings', [
             'tab' => $tab,
+            // Which sidebar entry this tab belongs to (they share one path).
+            'activeNav' => route('admin.system.settings', ['tab' => in_array($tab, ['integrations', 'security'], true) ? $tab : 'overview'], absolute: false),
             'tabs' => array_map(fn (string $t) => ['key' => $t, 'label' => ucfirst($t)], $allowed),
             'groups' => $groups,
             ...$settings->forAdmin($allowed),

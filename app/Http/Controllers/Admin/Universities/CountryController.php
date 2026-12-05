@@ -26,7 +26,12 @@ class CountryController extends Controller
 
         $search = (string) ($request->validate(['search' => ['nullable', 'string', 'max:60']])['search'] ?? '');
 
+        // Listed under two menus; the Skill Migration link carries ?from=skill.
+        $fromSkill = $request->query('from') === 'skill';
+
         return Inertia::render('admin/universities/Countries', [
+            'fromSkill' => $fromSkill,
+            'activeNav' => route('admin.countries.index', $fromSkill ? ['from' => 'skill'] : [], absolute: false),
             'countries' => Country::query()
                 ->withCount('universities')
                 ->when($search !== '', fn (Builder $q) => $q->where('name', 'like', '%'.addcslashes($search, '%_\\').'%'))
