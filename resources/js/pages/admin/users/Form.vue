@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import FormField from '@/components/panel/FormField.vue';
 import PageHeader from '@/components/panel/PageHeader.vue';
 import PanelCard from '@/components/panel/PanelCard.vue';
+import PasswordInput from '@/components/PasswordInput.vue';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
@@ -39,7 +40,11 @@ const form = useForm({
     status: props.user?.status ?? 'active',
     roles: props.user?.roles ?? ([] as string[]),
     send_invitation: true,
+    password: '',
+    password_confirmation: '',
 });
+
+const setPassword = ref(false);
 
 function toggleRole(role: string, checked: boolean | 'indeterminate'): void {
     form.roles =
@@ -49,6 +54,12 @@ function toggleRole(role: string, checked: boolean | 'indeterminate'): void {
 }
 
 function submit(): void {
+    if (!editing.value && setPassword.value && !form.password) {
+        form.setError('password', 'Enter a password.');
+
+        return;
+    }
+
     // Your own roles and status are not editable (lock-out guard), so
     // leave them out rather than sending unchanged values.
     form.transform((data) => {
@@ -63,7 +74,13 @@ function submit(): void {
         }
 
         if (!editing.value) {
-            payload.send_invitation = data.send_invitation;
+            if (setPassword.value) {
+                payload.password = data.password;
+                payload.password_confirmation = data.password_confirmation;
+                payload.send_invitation = false;
+            } else {
+                payload.send_invitation = data.send_invitation;
+            }
         }
 
         return payload;
@@ -71,6 +88,7 @@ function submit(): void {
 
     form.submit(editing.value ? update(props.user!.id) : store(), {
         preserveScroll: true,
+        onError: () => form.reset('password', 'password_confirmation'),
     });
 }
 </script>
@@ -84,7 +102,7 @@ function submit(): void {
         :description="
             editing
                 ? 'Update profile details, roles and access.'
-                : 'Create a staff or client account. They will receive an email to set their own password.'
+                : 'Create a staff or client account. Send an invitation, or set a password yourself.'
         "
     />
 
@@ -135,7 +153,46 @@ function submit(): void {
 
             <label
                 v-if="!editing"
-                class="mt-5 flex items-start gap-2.5 rounded-lg border bg-muted p-3 text-[13px]"
+                class="mt-5 flex items-center gap-2.5 text-[13px] font-semibold"
+            >
+                <Checkbox
+                    :model-value="setPassword"
+                    @update:model-value="(v) => (setPassword = v === true)"
+                />
+                Set a password now
+            </label>
+
+            <div
+                v-if="!editing && setPassword"
+                class="mt-3 grid gap-3.5 sm:grid-cols-2"
+            >
+                <FormField
+                    v-slot="{ id, describedBy, invalid }"
+                    label="Password"
+                    required
+                    :error="form.errors.password"
+                    hint="Give it to the user yourself. A verification code is emailed to them; the password is not."
+                >
+                    <PasswordInput
+                        :id="id"
+                        v-model="form.password"
+                        autocomplete="new-password"
+                        :aria-describedby="describedBy"
+                        :aria-invalid="invalid"
+                    />
+                </FormField>
+                <FormField v-slot="{ id }" label="Confirm password" required>
+                    <PasswordInput
+                        :id="id"
+                        v-model="form.password_confirmation"
+                        autocomplete="new-password"
+                    />
+                </FormField>
+            </div>
+
+            <label
+                v-if="!editing && !setPassword"
+                class="mt-3 flex items-start gap-2.5 rounded-lg border bg-muted p-3 text-[13px]"
             >
                 <Checkbox
                     :model-value="form.send_invitation"
