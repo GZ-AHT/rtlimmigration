@@ -522,3 +522,10 @@ export type EmailTemplateItem = {
     body: string;
     is_active?: boolean;
 };
+
+export type SignatureState = {
+    allowed: boolean;
+    has: boolean;
+    enabled: boolean;
+    url: string | null;
+};

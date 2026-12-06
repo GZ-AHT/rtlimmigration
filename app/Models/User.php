@@ -46,12 +46,14 @@ use Throwable;
  * @property UserStatus $status
  * @property CarbonInterface|null $last_login_at
  * @property string|null $last_login_ip
+ * @property string|null $signature_path
+ * @property bool $signature_enabled
  * @property CarbonInterface|null $deleted_at
  * @property CarbonInterface|null $created_at
  * @property CarbonInterface|null $updated_at
  */
 #[Fillable(['name', 'email', 'password', 'status'])]
-#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
+#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token', 'signature_path'])]
 class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
@@ -130,6 +132,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             'status' => UserStatus::class,
             'last_login_at' => 'datetime',
             'notification_preferences' => 'array',
+            'signature_enabled' => 'boolean',
         ];
     }
 

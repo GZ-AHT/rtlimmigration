@@ -11,6 +11,7 @@ use App\Models\Document;
 use App\Models\DocumentCategory;
 use App\Models\Student;
 use App\Models\StudentFile;
+use App\Support\Signature;
 use App\Support\StudentRecords;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
@@ -32,6 +33,7 @@ class PortalController extends Controller
             'profile' => StudentRecords::profileForm($student),
             'completeness' => StudentRecords::completeness($student),
             'options' => StudentRecords::profileOptions(),
+            'signature' => Signature::forPage($request->user()),
         ]);
     }
 
