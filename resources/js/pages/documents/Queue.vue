@@ -9,6 +9,7 @@ import {
 } from '@inertiajs/vue3';
 import { ref, watch } from 'vue';
 import { toast } from 'vue-sonner';
+import DocumentPreviewDialog from '@/components/documents/DocumentPreviewDialog.vue';
 import ConfirmDialog from '@/components/panel/ConfirmDialog.vue';
 import DataTable from '@/components/panel/DataTable.vue';
 import PageHeader from '@/components/panel/PageHeader.vue';
@@ -44,6 +45,14 @@ const props = defineProps<{
 }>();
 const page = usePage();
 setLayoutProps({ breadcrumbs: [{ title: 'Document review', href: page.url }] });
+
+const preview = ref<{ url: string; name: string } | null>(null);
+const previewOpen = ref(false);
+
+function openPreview(url: string, name: string): void {
+    preview.value = { url, name };
+    previewOpen.value = true;
+}
 
 const tab = ref(props.status);
 watch(tab, (v) =>
@@ -120,9 +129,10 @@ const columns: TableColumn<Row>[] = [
             <template #cell-name="{ row }">
                 <a
                     :href="row.view_url"
-                    target="_blank"
-                    rel="noopener"
                     class="font-semibold text-foreground hover:text-primary"
+                    @click.prevent="
+                        openPreview(row.view_url, row.original_name)
+                    "
                     >{{ row.name }}</a
                 >
                 <span
@@ -156,9 +166,10 @@ const columns: TableColumn<Row>[] = [
             <template #actions="{ row }">
                 <a
                     :href="row.view_url"
-                    target="_blank"
-                    rel="noopener"
                     class="tiny-action"
+                    @click.prevent="
+                        openPreview(row.view_url, row.original_name)
+                    "
                     >View</a
                 >
                 <template v-if="row.can_review && status === 'pending'">
@@ -211,4 +222,9 @@ const columns: TableColumn<Row>[] = [
             {{ reject.errors.rejection_reason }}
         </p>
     </ConfirmDialog>
+    <DocumentPreviewDialog
+        v-model:open="previewOpen"
+        :url="preview?.url ?? null"
+        :name="preview?.name ?? ''"
+    />
 </template>

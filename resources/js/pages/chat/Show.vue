@@ -20,6 +20,7 @@ import StatusBadge from '@/components/panel/StatusBadge.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { formatDateTime } from '@/lib/format';
+import { isMeetingLink } from '@/lib/meetingLink';
 import type {
     ChatComposerLimits,
     ChatDetail,
@@ -79,6 +80,60 @@ setLayoutProps({
 });
 
 const busy = ref(false);
+
+/* Meeting link: kept on the conversation, copied, or sent into the chat. */
+// Bound from here: a static attribute holding https:// breaks vue-tsc's slot typing.
+const meetingExample = 'https://zoom.us/j/… or https://meet.google.com/…';
+const threadRef = ref<InstanceType<typeof MessageThread> | null>(null);
+const meeting = ref(c.value.meeting_link ?? '');
+const meetingValid = computed(() => isMeetingLink(meeting.value));
+const meetingSaved = computed(
+    () => meeting.value.trim() === (c.value.meeting_link ?? ''),
+);
+
+function saveMeeting(then?: () => void): void {
+    busy.value = true;
+    router.patch(
+        props.urls.update,
+        { meeting_link: meeting.value.trim() || null },
+        {
+            preserveScroll: true,
+            onError: (e) =>
+                toast.error(Object.values(e)[0] ?? 'Could not save.'),
+            onSuccess: () => {
+                meeting.value = c.value.meeting_link ?? '';
+                then?.();
+            },
+            onFinish: () => (busy.value = false),
+        },
+    );
+}
+
+async function copyMeeting(): Promise<void> {
+    try {
+        await navigator.clipboard.writeText(meeting.value.trim());
+        toast.success('Meeting link copied.');
+    } catch {
+        // Clipboard needs a secure page; fall back to selecting it for Ctrl+C.
+        document.querySelector<HTMLInputElement>('#meeting-link')?.select();
+        toast.error('Press Ctrl+C to copy the selected link.');
+    }
+}
+
+function sendMeeting(): void {
+    const send = () => {
+        threadRef.value?.sendText(`Join our meeting: ${meeting.value.trim()}`);
+        toast.success('Meeting link sent in the chat.');
+    };
+
+    // Keep the saved link and the sent link the same.
+    if (meetingSaved.value) {
+        send();
+    } else {
+        saveMeeting(send);
+    }
+}
+
 const newTag = ref('');
 const assignee = ref(c.value.assigned_to ? String(c.value.assigned_to) : '');
 
@@ -206,6 +261,7 @@ const bubble: Record<string, string> = {
             "
         >
             <MessageThread
+                ref="threadRef"
                 :thread="thread"
                 :messages-url="urls.messages"
                 :send-url="urls.send"
@@ -292,6 +348,65 @@ const bubble: Record<string, string> = {
         </PanelCard>
 
         <div class="flex flex-col gap-4">
+            <PanelCard
+                v-if="isNative && thread && can.reply"
+                title="Meeting link"
+                description="Zoom or Google Meet. Send it into this chat so the student can join."
+            >
+                <div class="flex flex-col gap-2.5">
+                    <Input
+                        id="meeting-link"
+                        v-model="meeting"
+                        type="url"
+                        inputmode="url"
+                        maxlength="500"
+                        :placeholder="meetingExample"
+                        aria-label="Meeting link"
+                        :aria-invalid="meeting !== '' && !meetingValid"
+                        class="h-9"
+                    />
+                    <p
+                        v-if="meeting !== '' && !meetingValid"
+                        class="text-[12px] text-danger"
+                        role="alert"
+                    >
+                        Enter a Zoom or Google Meet link that starts with
+                        https://.
+                    </p>
+                    <div class="flex flex-wrap gap-2">
+                        <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            :disabled="!meetingValid"
+                            @click="copyMeeting"
+                        >
+                            <AppIcon name="content_copy" :size="15" /> Copy
+                        </Button>
+                        <Button
+                            type="button"
+                            size="sm"
+                            :disabled="!meetingValid || busy"
+                            @click="sendMeeting"
+                        >
+                            <AppIcon name="send" :size="15" /> Send to chat
+                        </Button>
+                        <Button
+                            v-if="can.update && !meetingSaved"
+                            type="button"
+                            size="sm"
+                            variant="ghost"
+                            :disabled="
+                                busy || (meeting !== '' && !meetingValid)
+                            "
+                            @click="saveMeeting()"
+                        >
+                            Save
+                        </Button>
+                    </div>
+                </div>
+            </PanelCard>
+
             <PanelCard title="Details">
                 <dl class="grid gap-3 text-[13px]">
                     <div>

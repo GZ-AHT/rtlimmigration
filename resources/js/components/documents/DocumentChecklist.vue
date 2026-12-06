@@ -2,6 +2,7 @@
 import { router, useForm } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import { toast } from 'vue-sonner';
+import DocumentPreviewDialog from '@/components/documents/DocumentPreviewDialog.vue';
 import UploadDocumentDialog from '@/components/documents/UploadDocumentDialog.vue';
 import AppIcon from '@/components/panel/AppIcon.vue';
 import ConfirmDialog from '@/components/panel/ConfirmDialog.vue';
@@ -31,6 +32,14 @@ const props = defineProps<{
     files: Option[];
     limits: UploadLimits;
 }>();
+
+const preview = ref<{ url: string; name: string } | null>(null);
+const previewOpen = ref(false);
+
+function openPreview(url: string, name: string): void {
+    preview.value = { url, name };
+    previewOpen.value = true;
+}
 
 const uploading = ref(false);
 const preset = ref<number | null>(null);
@@ -188,9 +197,13 @@ const statusIcon = {
                             >
                                 <a
                                     :href="item.document.view_url"
-                                    target="_blank"
-                                    rel="noopener"
                                     class="font-medium hover:text-primary hover:underline"
+                                    @click.prevent="
+                                        openPreview(
+                                            item.document.view_url,
+                                            item.document.original_name,
+                                        )
+                                    "
                                     >{{ item.document.original_name }}</a
                                 >
                                 · {{ size(item.document.size) }}
@@ -315,9 +328,10 @@ const statusIcon = {
                         <a
                             v-if="h.view_url"
                             :href="h.view_url"
-                            target="_blank"
-                            rel="noopener"
                             class="font-medium text-secondary-foreground hover:underline"
+                            @click.prevent="
+                                openPreview(h.view_url, h.original_name)
+                            "
                             >{{ h.original_name }}</a
                         >
                         <span v-else class="line-through">{{
@@ -329,6 +343,12 @@ const statusIcon = {
                 </ul>
             </li>
         </ul>
+
+        <DocumentPreviewDialog
+            v-model:open="previewOpen"
+            :url="preview?.url ?? null"
+            :name="preview?.name ?? ''"
+        />
 
         <UploadDocumentDialog
             v-if="uploadUrl"

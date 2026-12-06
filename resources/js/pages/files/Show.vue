@@ -2,6 +2,7 @@
 import { Head, Link, router, setLayoutProps, useForm } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import { toast } from 'vue-sonner';
+import DocumentPreviewDialog from '@/components/documents/DocumentPreviewDialog.vue';
 import AppIcon from '@/components/panel/AppIcon.vue';
 import EmptyState from '@/components/panel/EmptyState.vue';
 import FormField from '@/components/panel/FormField.vue';
@@ -85,6 +86,13 @@ function saveStatus(): void {
             onFinish: () => (busy.value = false),
         },
     );
+}
+const preview = ref<{ url: string; name: string } | null>(null);
+const previewOpen = ref(false);
+
+function openPreview(url: string, name: string): void {
+    preview.value = { url, name };
+    previewOpen.value = true;
 }
 </script>
 
@@ -211,9 +219,8 @@ function saveStatus(): void {
                     >
                         <a
                             :href="d.view_url"
-                            target="_blank"
-                            rel="noopener"
                             class="font-medium hover:text-primary"
+                            @click.prevent="openPreview(d.view_url, d.name)"
                             >{{ d.name }}</a
                         >
                         <StatusBadge
@@ -299,4 +306,9 @@ function saveStatus(): void {
             </PanelCard>
         </div>
     </div>
+    <DocumentPreviewDialog
+        v-model:open="previewOpen"
+        :url="preview?.url ?? null"
+        :name="preview?.name ?? ''"
+    />
 </template>
