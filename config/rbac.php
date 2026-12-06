@@ -28,6 +28,7 @@ return [
         ],
         'Leads' => [
             'leads.view' => 'View leads',
+            'leads.view-all' => 'View every counselor’s leads, not only your own (read only)',
             'leads.create' => 'Create leads',
             'leads.update' => 'Update leads, notes and follow-ups',
             'leads.assign' => 'Assign leads to counselors',
@@ -41,6 +42,7 @@ return [
         ],
         'Students' => [
             'students.view' => 'View students',
+            'students.view-all' => 'View every student’s record, files, documents and applications, not only your own (read only)',
             'students.manage' => 'Create and edit students',
             'students.assign-counselor' => 'Assign counselors to students',
         ],
@@ -59,6 +61,7 @@ return [
         ],
         'Payments' => [
             'payments.view' => 'View payments and payment requests',
+            'payments.view-all' => 'View every student’s payments, invoices and refunds, not only your own (read only)',
             'payments.request' => 'Generate payment requests',
             'payments.verify' => 'Verify submitted payments',
             'payments.confirm' => 'Confirm or reject payments',

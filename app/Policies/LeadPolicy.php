@@ -18,7 +18,7 @@ class LeadPolicy
 
     public function view(User $user, Lead $lead): bool
     {
-        return $user->can('leads.view') && $this->inScope($user, $lead);
+        return $user->can('leads.view') && ($user->can('leads.view-all') || $this->inScope($user, $lead));
     }
 
     public function create(User $user): bool

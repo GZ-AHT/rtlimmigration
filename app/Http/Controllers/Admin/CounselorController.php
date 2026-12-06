@@ -134,9 +134,13 @@ class CounselorController extends Controller
                 ['key' => 'converted', 'label' => 'Converted', 'value' => $converted, 'icon' => 'task_alt', 'hint' => $total ? round($converted / $total * 100).'% conversion rate' : null],
                 ['key' => 'students', 'label' => 'Assigned students', 'value' => Student::where('counselor_id', $userId)->count(), 'icon' => 'school'],
             ],
-            'leads' => Lead::where('counselor_id', $userId)->whereNotIn('status', $closed)->with(['country:id,name', 'service:id,name'])->latest()->limit(10)->get()
+            'leads' => ! $request->user()->mayList('leads.view') ? [] : Lead::where('counselor_id', $userId)
+                ->when($request->user()->primaryRole() === null, fn (Builder $q) => $q->visibleTo($request->user()))
+                ->whereNotIn('status', $closed)->with(['country:id,name', 'service:id,name'])->latest()->limit(10)->get()
                 ->map(fn (Lead $l) => [...LeadPresenter::row($l), 'url' => route('admin.leads.show', $l, false)]),
-            'students' => Student::where('counselor_id', $userId)->with('user')->latest()->limit(10)->get()
+            'students' => ! $request->user()->mayList('students.view') ? [] : Student::where('counselor_id', $userId)
+                ->when($request->user()->primaryRole() === null, fn (Builder $q) => $q->visibleTo($request->user()))
+                ->with('user')->latest()->limit(10)->get()
                 ->map(fn (Student $s) => [...StudentPresenter::row($s), 'url' => route('admin.students.show', $s, false)]),
             // REQ §3 "Counselor Email History": what they sent from the system and what was sent to them.
             'emails' => $request->user()->can('email.manage') ? EmailMessage::query()

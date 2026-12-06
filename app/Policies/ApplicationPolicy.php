@@ -20,7 +20,7 @@ class ApplicationPolicy
     public function view(User $user, Application $application): bool
     {
         return StudentPolicy::isOwner($user, $application->student)
-            || ($user->can('applications.view') && StudentPolicy::inScope($user, $application->student));
+            || ($user->can('applications.view') && StudentPolicy::canSee($user, $application->student));
     }
 
     public function create(User $user, Student $student): bool

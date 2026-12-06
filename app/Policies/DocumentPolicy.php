@@ -18,7 +18,7 @@ class DocumentPolicy
     public function view(User $user, Document $document): bool
     {
         return StudentPolicy::isOwner($user, $document->student)
-            || ($user->can('documents.view') && StudentPolicy::inScope($user, $document->student));
+            || ($user->can('documents.view') && StudentPolicy::canSee($user, $document->student));
     }
 
     public function upload(User $user, Student $student): bool

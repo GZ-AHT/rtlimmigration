@@ -101,7 +101,7 @@ class StudentController extends Controller
             ],
             'sources' => StudentSource::options(),
             'counselors' => $user->can('students.assign-counselor') ? app(CounselorDirectory::class)->options() : [],
-            'canSeeAll' => $user->can('students.assign-counselor'),
+            'canSeeAll' => $user->can('students.assign-counselor') || $user->can('students.view-all'),
             'urls' => [
                 'create' => $user->can('create', Student::class) && $this->areaHas($request, 'students.create') ? $this->areaRoute($request, 'students.create') : null,
             ],
@@ -164,15 +164,15 @@ class StudentController extends Controller
             'counselors' => $user->can('assignCounselor', $student) ? app(CounselorDirectory::class)->options() : [],
             'completeness' => StudentRecords::completeness($student),
             'profile' => StudentRecords::profileSummary($student),
-            'files' => $student->files->map(fn (StudentFile $f) => [...StudentRecords::fileRow($f), 'url' => $this->areaRoute($request, 'files.show', $f)])->values(),
-            'checklist' => StudentRecords::documentChecklist($student, $user, fn (Document $d) => [
+            'files' => ($user->mayList('files.view') ? $student->files : collect())->map(fn (StudentFile $f) => [...StudentRecords::fileRow($f), 'url' => $this->areaRoute($request, 'files.show', $f)])->values(),
+            'checklist' => ! $user->mayList('documents.view') ? ['items' => [], 'required' => 0, 'verified' => 0] : StudentRecords::documentChecklist($student, $user, fn (Document $d) => [
                 'view_url' => $this->areaRoute($request, 'documents.show', $d),
                 'download_url' => $this->areaRoute($request, 'documents.show', ['document' => $d, 'download' => 1]),
                 'review_url' => $this->areaRoute($request, 'documents.review', $d),
                 'delete_url' => $this->areaRoute($request, 'documents.destroy', $d),
             ]),
             // REQ §10 "Payment History", "Student Fees", "Outstanding Balance".
-            'payments' => $user->can('payments.view') ? [
+            'payments' => $user->can('payments.view') && (PaymentRequest::seesAll($user) || $student->counselor_id === $user->id) ? [
                 'totals' => PaymentPresenter::totals($student->paymentRequests),
                 'requests' => $student->paymentRequests->map(fn (PaymentRequest $r) => [...PaymentPresenter::request($r), 'url' => $this->areaRoute($request, 'payment-requests.show', $r)])->values(),
                 'create_url' => $user->can('create', [PaymentRequest::class, $student]) && $this->areaHas($request, 'payment-requests.create') ? $this->areaRoute($request, 'payment-requests.create', ['student' => $student->id]) : null,
@@ -200,6 +200,8 @@ class StudentController extends Controller
                 'limits' => PortalController::limits(),
             ],
             'can' => [
+                'view_files' => $user->mayList('files.view'),
+                'view_documents' => $user->mayList('documents.view'),
                 'update_profile' => $user->can('updateProfile', $student),
                 'open_file' => $user->can('open', [StudentFile::class, $student]),
                 'upload' => $user->can('upload', [Document::class, $student]),

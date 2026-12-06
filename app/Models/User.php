@@ -228,6 +228,16 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     }
 
     /**
+     * Whether related records may be listed on another module's screen.
+     * Built-in roles keep seeing what those screens always showed; custom
+     * roles also need the related module's own permission.
+     */
+    public function mayList(string $permission): bool
+    {
+        return $this->primaryRole() !== null || $this->can($permission);
+    }
+
+    /**
      * The dashboard area the user should land in after login.
      */
     public function homeArea(): ?Area

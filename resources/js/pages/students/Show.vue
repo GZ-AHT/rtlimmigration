@@ -113,6 +113,8 @@ const props = defineProps<{
         limits: UploadLimits;
     };
     can: {
+        view_files: boolean;
+        view_documents: boolean;
         update_profile: boolean;
         open_file: boolean;
         upload: boolean;
@@ -135,15 +137,21 @@ watch(tab, (value) => {
 const tabs = computed(() => [
     { key: 'overview', label: 'Overview' },
     { key: 'profile', label: 'Profile' },
-    { key: 'files', label: 'Files', count: props.files.length },
-    {
-        key: 'documents',
-        label: 'Documents',
-        count:
-            props.checklist.items.filter(
-                (i) => i.document?.status === 'pending',
-            ).length || undefined,
-    },
+    ...(props.can.view_files
+        ? [{ key: 'files', label: 'Files', count: props.files.length }]
+        : []),
+    ...(props.can.view_documents
+        ? [
+              {
+                  key: 'documents',
+                  label: 'Documents',
+                  count:
+                      props.checklist.items.filter(
+                          (i) => i.document?.status === 'pending',
+                      ).length || undefined,
+              },
+          ]
+        : []),
     ...(props.payments
         ? [
               {
@@ -500,7 +508,7 @@ const fileColumns: TableColumn<FileRow>[] = [
                         All profile details are filled in.
                     </p>
                 </PanelCard>
-                <PanelCard title="Documents">
+                <PanelCard v-if="can.view_documents" title="Documents">
                     <ProgressBar
                         :value="
                             checklist.required

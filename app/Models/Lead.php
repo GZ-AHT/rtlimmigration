@@ -153,7 +153,7 @@ class Lead extends Model
      */
     public function scopeVisibleTo(Builder $query, User $user): void
     {
-        if (! $user->can('leads.assign')) {
+        if (! $user->can('leads.assign') && ! $user->can('leads.view-all')) {
             $query->where('counselor_id', $user->id);
         }
     }

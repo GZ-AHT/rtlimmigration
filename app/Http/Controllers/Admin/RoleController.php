@@ -60,11 +60,13 @@ class RoleController extends Controller
     {
         Gate::authorize('create', Role::class);
 
-        $role = DB::transaction(function () use ($request) {
+        $permissions = $this->withAdminDashboard($request, $request->validated('permissions'));
+
+        $role = DB::transaction(function () use ($request, $permissions) {
             $role = new Role(['name' => $request->validated('slug'), 'guard_name' => 'web']);
             $role->save();
-            $role->syncPermissions($request->validated('permissions'));
-            $this->log($role, $request, 'role_created', [], $request->validated('permissions'));
+            $role->syncPermissions($permissions);
+            $this->log($role, $request, 'role_created', [], $permissions);
 
             return $role;
         });
@@ -137,6 +139,24 @@ class RoleController extends Controller
         $this->toast(['type' => 'success', 'message' => __('Role deleted.')]);
 
         return to_route('admin.roles.index');
+    }
+
+    /**
+     * A new role with no area chosen opens the admin dashboard. A chosen area
+     * is kept exactly as ticked, and only permissions the creator holds are added.
+     *
+     * @param  array<int, string>  $permissions
+     * @return list<string>
+     */
+    private function withAdminDashboard(Request $request, array $permissions): array
+    {
+        $areas = ['area.admin', 'area.counselor', 'area.accounts', 'area.portal'];
+
+        if (array_intersect($permissions, $areas) === []) {
+            $permissions = [...$permissions, ...array_filter(['area.admin', 'dashboard.view'], fn (string $p) => $request->user()->can($p))];
+        }
+
+        return array_values(array_unique($permissions));
     }
 
     /** @return list<string> */

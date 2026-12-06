@@ -120,7 +120,7 @@ class LeadController extends Controller
                 'closed' => (clone $base)->whereIn('status', $closed)->count(),
             ],
             'options' => $this->options($user, includeSource: $preset === []),
-            'canSeeAll' => $user->can('leads.assign'),
+            'canSeeAll' => $user->can('leads.assign') || $user->can('leads.view-all'),
             'urls' => [
                 'create' => $user->can('create', Lead::class) && $this->areaHas($request, 'leads.create') ? $this->areaRoute($request, 'leads.create') : null,
             ],
@@ -301,7 +301,7 @@ class LeadController extends Controller
         return Inertia::render('leads/FollowUps', [
             'followUps' => $items,
             'filter' => $filter,
-            'canSeeAll' => $user->can('leads.assign'),
+            'canSeeAll' => $user->can('leads.assign') || $user->can('leads.view-all'),
         ]);
     }
 }

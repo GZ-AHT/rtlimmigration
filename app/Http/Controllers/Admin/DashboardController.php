@@ -28,20 +28,31 @@ class DashboardController extends Controller
     {
         $user = $request->user();
 
+        // Super Admin and Lead Manager see the overview as before; custom roles
+        // only the figures of modules they were given.
+        $legacy = $user->hasAnyRole([Role::SuperAdmin->value, Role::LeadManager->value]);
+        $may = fn (string $permission): bool => $legacy || $user->can($permission);
+        // Totals cover every student, so they need sight of every payment.
+        $money = $user->can('payments.view') && ($legacy || PaymentRequest::seesAll($user));
+        $registrations = $may('students.view') && ($legacy || $user->can('students.view-all') || $user->can('students.assign-counselor'));
+
         return Inertia::render('admin/Dashboard', [
-            'stats' => [
+            'stats' => array_values(array_filter([
                 ['key' => 'students', 'label' => 'Total Students', 'value' => User::role(Role::Student->value)->count(), 'icon' => 'school'],
                 ['key' => 'counselors', 'label' => 'Total Counselors', 'value' => User::role(Role::Counselor->value)->count(), 'icon' => 'support_agent'],
                 ['key' => 'users', 'label' => 'Total Users', 'value' => User::count(), 'icon' => 'group'],
                 ['key' => 'applications', 'label' => 'Total Applications', 'value' => StudentFile::count(), 'icon' => 'folder_shared', 'hint' => 'Student files'],
                 // Financial figures only for those allowed to see them (REQ §26).
-                ...($user->can('payments.view') ? [
+                ...($money ? [
                     ['key' => 'payments', 'label' => 'Total Payments', 'value' => Money::format((int) Payment::where('status', PaymentStatus::Confirmed->value)->sum('amount')), 'icon' => 'payments'],
                     ['key' => 'pending_bills', 'label' => 'Total Pending Bills', 'value' => PaymentRequest::whereIn('status', array_map(fn ($s) => $s->value, array_filter(PaymentRequestStatus::cases(), fn ($s) => $s->isOpen())))->count(), 'icon' => 'receipt_long'],
                 ] : []),
-            ],
-            'monthlyRevenue' => $user->can('payments.view') ? DashboardMetrics::monthlyRevenue() : null,
-            'recentRegistrations' => User::role(Role::Student->value)
+            ], fn (array $stat) => $may([
+                'students' => 'students.view', 'counselors' => 'counselors.view', 'users' => 'users.view',
+                'applications' => 'files.view', 'payments' => 'payments.view', 'pending_bills' => 'payments.view',
+            ][$stat['key']]))),
+            'monthlyRevenue' => $money ? DashboardMetrics::monthlyRevenue() : null,
+            'recentRegistrations' => ! $registrations ? null : User::role(Role::Student->value)
                 ->latest()
                 ->limit(5)
                 ->get(['id', 'name', 'email', 'created_at'])

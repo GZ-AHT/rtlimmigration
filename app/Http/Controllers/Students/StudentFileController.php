@@ -102,7 +102,7 @@ class StudentFileController extends Controller
                     'email' => $file->student->user->email,
                     'url' => $this->areaRoute($request, 'students.show', $file->student),
                 ],
-                'documents' => $file->documents->map(fn ($d) => [
+                'documents' => ($user->mayList('documents.view') ? $file->documents : collect())->map(fn ($d) => [
                     'id' => $d->id,
                     'name' => $d->displayName(),
                     'status_label' => $d->status->label(),

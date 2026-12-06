@@ -129,6 +129,6 @@ class PaymentRequest extends Model
 
     public static function seesAll(User $user): bool
     {
-        return $user->can('payments.verify') || $user->can('payments.confirm') || $user->can('students.assign-counselor');
+        return $user->can('payments.view-all') || $user->can('payments.verify') || $user->can('payments.confirm') || $user->can('students.assign-counselor');
     }
 }

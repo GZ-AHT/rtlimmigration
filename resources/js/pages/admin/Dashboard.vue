@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, usePage } from '@inertiajs/vue3';
 import AppIcon from '@/components/panel/AppIcon.vue';
 import BarChart from '@/components/panel/BarChart.vue';
 import DataTable from '@/components/panel/DataTable.vue';
@@ -28,11 +28,13 @@ defineOptions({
 
 defineProps<{
     stats: Stat[];
-    recentRegistrations: Registration[];
+    recentRegistrations: Registration[] | null;
     recentActivity: ActivityEntry[] | null;
     quickActions: { label: string; icon: string; href: string }[];
     monthlyRevenue: { label: string; value: number; display: string }[] | null;
 }>();
+
+const page = usePage();
 
 const columns: TableColumn<Registration>[] = [
     { key: 'name', label: 'Student' },
@@ -50,7 +52,7 @@ const columns: TableColumn<Registration>[] = [
     <Head title="Dashboard" />
 
     <PageHeader
-        eyebrow="Super admin"
+        :eyebrow="page.props.area?.label"
         title="Dashboard overview"
         description="A live summary of students, counselors and platform activity."
     />
@@ -80,6 +82,7 @@ const columns: TableColumn<Registration>[] = [
             </PanelCard>
 
             <PanelCard
+                v-if="recentRegistrations"
                 flush
                 title="Recent student registrations"
                 description="The latest clients who created an account."

@@ -31,7 +31,17 @@ const editing = computed(() => props.role !== null);
 
 const form = useForm({
     name: props.role?.name ?? '',
-    permissions: props.role?.permissions ?? ([] as string[]),
+    // A new role starts with the admin dashboard.
+    permissions:
+        props.role?.permissions ??
+        props.groups
+            .flatMap((g) => g.permissions)
+            .filter(
+                (p) =>
+                    p.grantable &&
+                    ['area.admin', 'dashboard.view'].includes(p.name),
+            )
+            .map((p) => p.name),
 });
 
 function has(name: string): boolean {
@@ -96,7 +106,7 @@ const permissionErrors = computed(() =>
         :description="
             editing && role?.users_count
                 ? `Changes apply immediately to ${role.users_count} user(s) with this role.`
-                : 'Choose what users with this role can see and do.'
+                : 'Choose what users with this role can see and do. For the admin dashboard, keep the admin panel and dashboard permissions ticked.'
         "
     />
 
