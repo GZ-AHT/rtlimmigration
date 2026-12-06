@@ -118,3 +118,16 @@ it('hides related records the role has no permission for', function () {
     $this->actingAs($user)->get(route('admin.students.show', $student))->assertOk()->assertInertia(fn (Assert $page) => $page
         ->where('files', [])->where('checklist.items', [])->where('can.view_documents', false)->where('payments', null)->where('emails', null));
 });
+
+it('gives older custom roles with no area the admin dashboard', function () {
+    $old = Spatie\Permission\Models\Role::create(['name' => 'crm-role', 'guard_name' => 'web']);
+    $old->givePermissionTo('leads.view');
+    $portal = Spatie\Permission\Models\Role::create(['name' => 'portal-only', 'guard_name' => 'web']);
+    $portal->givePermissionTo('area.portal');
+
+    (require database_path('migrations/2026_12_09_000000_give_arealess_custom_roles_the_admin_dashboard.php'))->up();
+
+    expect($old->fresh()->hasPermissionTo('area.admin'))->toBeTrue()
+        ->and($old->fresh()->hasPermissionTo('dashboard.view'))->toBeTrue()
+        ->and($portal->fresh()->hasPermissionTo('area.admin'))->toBeFalse();
+});

@@ -9,7 +9,11 @@ import {
     DropdownMenuContent,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { clear, index as notificationsIndex, readAll } from '@/routes/notifications';
+import {
+    clear,
+    index as notificationsIndex,
+    readAll,
+} from '@/routes/notifications';
 
 /** Bell with unread indicator and the latest notifications (REQ §1, §20). */
 const page = usePage();
