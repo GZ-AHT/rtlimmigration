@@ -159,7 +159,9 @@ class GatewayPayments
             ]);
 
             if ($verification->status->isSettled()) {
-                $hold = $verification->status === GatewayTransactionStatus::Review;
+                // An online payment is never confirmed by the system: Accounts verifies and approves it like any other payment.
+                $hold = true;
+                $risky = $verification->status === GatewayTransactionStatus::Review;
                 $method = PaymentMethod::where('slug', $this->gateways->methodSlug($gateway->key()))->firstOrFail();
                 $overpaid = $transaction->amount > $request->outstanding();
 
@@ -169,9 +171,9 @@ class GatewayPayments
                     $method,
                     $hold,
                     $verification->bankTransactionId ?? $transaction->tran_id,
-                    trim(($hold
+                    trim(($risky
                         ? __('Paid online through :gateway, held for review: :reason', ['gateway' => $gateway->label(), 'reason' => $verification->reason])
-                        : __('Paid online and validated with :gateway (:tran).', ['gateway' => $gateway->label(), 'tran' => $transaction->tran_id]))
+                        : __('Paid online and validated with :gateway (:tran). Awaiting Accounts verification.', ['gateway' => $gateway->label(), 'tran' => $transaction->tran_id]))
                         .($overpaid ? ' '.__('More than the outstanding balance: refund the excess.') : '')),
                 );
 

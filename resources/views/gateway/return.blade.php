@@ -1,6 +1,6 @@
 @php
     $copy = [
-        'paid' => ['Payment received', 'Thank you. '.$amount.' has been received for invoice '.$invoice.'. Your receipt is in your payment history.', '#15803d'],
+        'paid' => ['Payment received, awaiting confirmation', 'Thank you. '.$amount.' has been received for invoice '.$invoice.'. Our Accounts team will verify and confirm it shortly; your receipt follows once it is confirmed.', '#15803d'],
         'review' => ['Payment being checked', 'We have received your payment of '.$amount.' for invoice '.$invoice.'. Our Accounts team is checking it and will confirm shortly.', '#b45309'],
         'checking' => ['Confirming your payment', 'Your bank has not confirmed the payment to us yet. This usually takes a minute. You do not need to pay again; check your payment history shortly.', '#b45309'],
         'cancelled' => ['Payment cancelled', 'You cancelled the payment, so nothing was charged. You can try again from your payments page.', '#475569'],

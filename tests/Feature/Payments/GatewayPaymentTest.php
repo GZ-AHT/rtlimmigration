@@ -177,7 +177,7 @@ describe('starting an online payment', function () {
 });
 
 describe('gateway callbacks', function () {
-    it('confirms the payment only after validating it with the gateway', function () {
+    it('records the payment as awaiting Accounts only after validating it with the gateway', function () {
         Notification::fake();
         $transaction = startOnline($this);
         fakeValidation($transaction);
@@ -186,20 +186,27 @@ describe('gateway callbacks', function () {
             ->assertOk();
 
         $payment = Payment::sole();
-        expect($payment->status)->toBe(PaymentStatus::Confirmed)
+        // Online payments are not confirmed by the system: Accounts verifies them.
+        expect($payment->status)->toBe(PaymentStatus::Pending)
             ->and($payment->amount)->toBe(2000000)
-            ->and($payment->receipt_number)->toStartWith('RCP-')
-            ->and($payment->confirmed_by)->toBeNull()
+            ->and($payment->receipt_number)->toBeNull()
+            ->and($payment->confirmed_at)->toBeNull()
             ->and($payment->transaction_reference)->toBe('BANK987')
             ->and($payment->method->slug)->toBe('online-payment-sslcommerz')
-            ->and($this->invoice->fresh()->status)->toBe(PaymentRequestStatus::Paid)
-            ->and($this->invoice->fresh()->amount_paid)->toBe(2000000)
+            ->and($this->invoice->fresh()->status)->toBe(PaymentRequestStatus::Pending)
+            ->and($this->invoice->fresh()->amount_paid)->toBe(0)
             ->and($transaction->fresh()->status)->toBe(GatewayTransactionStatus::Paid)
             ->and($transaction->fresh()->payment_id)->toBe($payment->id);
 
         Http::assertSent(fn (HttpRequest $r) => str_contains($r->url(), 'validationserverAPI.php') && $r['val_id'] === 'VAL123' && $r['store_passwd'] === 'secret-pass');
-        Notification::assertSentTo($this->student->user, PaymentDecided::class);
-        Notification::assertSentTo($this->counselor, PaymentDecided::class);
+        Notification::assertSentTo($this->accounts, PaymentSubmitted::class);
+        Notification::assertNotSentTo($this->student->user, PaymentDecided::class);
+
+        // Accounts then verifies and confirms it like any other payment.
+        $this->actingAs($this->accounts)->patch(route('accounts.payments.verify', $payment))->assertRedirect();
+        $this->actingAs($this->accounts)->patch(route('accounts.payments.confirm', $payment))->assertRedirect();
+        expect($payment->fresh()->status)->toBe(PaymentStatus::Confirmed)
+            ->and($this->invoice->fresh()->status)->toBe(PaymentRequestStatus::Paid);
     });
 
     it('settles a real-shaped signed success callback that has empty fields', function () {
@@ -285,7 +292,7 @@ describe('gateway callbacks', function () {
         $this->post(route('gateway.return', ['gateway' => 'sslcommerz', 'outcome' => 'success']), $payload)->assertOk()->assertDontSee('Payment not completed');
 
         expect(Payment::count())->toBe(1)
-            ->and($this->invoice->fresh()->amount_paid)->toBe(2000000)
+            ->and($this->invoice->fresh()->amount_paid)->toBe(0)
             ->and(WebhookEvent::sole()->deliveries)->toBe(3);
     });
 
@@ -326,7 +333,7 @@ describe('gateway callbacks', function () {
         fakeValidation($transaction);
         $this->post(route('gateway.ipn', 'sslcommerz'), ['tran_id' => $transaction->tran_id, 'val_id' => 'VAL123', 'status' => 'VALID']);
 
-        expect($this->invoice->fresh()->status)->toBe(PaymentRequestStatus::Paid);
+        expect($this->invoice->fresh()->status)->toBe(PaymentRequestStatus::Pending);
     });
 
     it('notes a cancelled attempt without touching the invoice', function () {
@@ -350,7 +357,7 @@ describe('gateway callbacks', function () {
 
         expect($transaction->fresh()->status)->toBe(GatewayTransactionStatus::Paid)
             ->and(Payment::sole()->transaction_reference)->toBe('BANK888')
-            ->and($this->invoice->fresh()->status)->toBe(PaymentRequestStatus::Paid);
+            ->and($this->invoice->fresh()->status)->toBe(PaymentRequestStatus::Pending);
     });
 
     it('still records a cancellation when the lookup cannot reach SSLCommerz', function () {
@@ -386,7 +393,7 @@ describe('gateway callbacks', function () {
 
         expect(Payment::sole()->transaction_reference)->toBe('BANK777')
             ->and($transaction->fresh()->validation_id)->toBe('VAL777')
-            ->and($this->invoice->fresh()->status)->toBe(PaymentRequestStatus::Paid);
+            ->and($this->invoice->fresh()->status)->toBe(PaymentRequestStatus::Pending);
     });
 
     it('does not take a bare success return on trust when the gateway has nothing validated', function () {
