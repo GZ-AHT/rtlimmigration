@@ -120,9 +120,9 @@ it('hides related records the role has no permission for', function () {
 });
 
 it('gives older custom roles with no area the admin dashboard', function () {
-    $old = Spatie\Permission\Models\Role::create(['name' => 'crm-role', 'guard_name' => 'web']);
+    $old = RoleModel::create(['name' => 'crm-role', 'guard_name' => 'web']);
     $old->givePermissionTo('leads.view');
-    $portal = Spatie\Permission\Models\Role::create(['name' => 'portal-only', 'guard_name' => 'web']);
+    $portal = RoleModel::create(['name' => 'portal-only', 'guard_name' => 'web']);
     $portal->givePermissionTo('area.portal');
 
     (require database_path('migrations/2026_12_09_000000_give_arealess_custom_roles_the_admin_dashboard.php'))->up();
