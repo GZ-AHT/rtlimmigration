@@ -10,6 +10,7 @@ use App\Models\ChatConversation;
 use App\Models\ChatMessage;
 use App\Models\ChatMessageAttachment;
 use App\Support\Chat\ChatSettings;
+use App\Support\Chat\FloatingChat;
 use App\Support\Chat\Security\ChatActor;
 use App\Support\Presenters\ChatPresenter;
 use Closure;
@@ -72,6 +73,44 @@ class PortalChatController extends Controller
                     'message_count' => $c->message_count,
                     'started_at' => $c->started_at?->toIso8601String(),
                 ]),
+        ]);
+    }
+
+    /**
+     * The floating chat panel: the student's own thread as JSON, marked read
+     * like the full page. With ?summary=1 only the unread count (the badge).
+     */
+    public function widget(Request $request, FloatingChat $widget): JsonResponse
+    {
+        abort_unless($widget->enabled(), 404);
+        $user = $request->user();
+
+        if ($request->boolean('summary')) {
+            return response()->json(['unread' => $widget->unread($user, student: true)]);
+        }
+
+        $thread = $this->ownThread($request, create: false);
+
+        if ($thread !== null) {
+            Gate::authorize('view', $thread);
+        }
+
+        $messages = $thread ? $this->messaging->messages($thread) : collect();
+
+        if ($thread) {
+            $this->messaging->markRead($thread, $user);
+        }
+
+        return response()->json([
+            'thread' => [
+                'messages' => $messages->map(fn (ChatMessage $m) => ChatPresenter::message($m, self::attachmentUrl(), self::viewer()))->values()->all(),
+                'cursor' => (int) ($thread->last_seq ?? 0),
+                'has_more' => $messages->count() === PortalMessaging::PAGE,
+            ],
+            'composer' => ChatPresenter::composer(),
+            'can_reply' => true,
+            'name' => $user->student?->counselor->name ?? __('Support team'),
+            'counselor' => $user->student?->counselor?->name,
         ]);
     }
 

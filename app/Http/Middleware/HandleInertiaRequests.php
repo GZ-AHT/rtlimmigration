@@ -7,6 +7,7 @@ use App\Http\Controllers\NotificationController;
 use App\Models\User;
 use App\Support\Chat\ChatSecuritySettings;
 use App\Support\Chat\ChatSettings;
+use App\Support\Chat\FloatingChat;
 use App\Support\Cms\ScrollAnimation;
 use App\Support\Cms\SiteSettings;
 use App\Support\Navigation;
@@ -73,6 +74,8 @@ class HandleInertiaRequests extends Middleware
                 'unread' => $user->unreadNotifications()->count(),
                 'recent' => $user->notifications()->whereNull('cleared_at')->limit(5)->get()->map(NotificationController::present(...)),
             ] : null,
+            // The floating chat button and panel (Live Chat → Chat widget); null when off or not for this user.
+            'floatingChat' => fn () => $user && $area ? app(FloatingChat::class)->for($user, $area) : null,
             // REQ §18: the Tawk.to widget for visitors and students; null for staff, or while Tawk.to is switched off.
             'chat' => fn () => app(ChatSettings::class)->widgetFor($user),
             // REQ §11 F: show the website chat button to visitors and students (staff answer from the panel).

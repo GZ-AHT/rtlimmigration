@@ -2,6 +2,7 @@
 
 namespace App\Actions\Chat;
 
+use App\Enums\Area;
 use App\Enums\ChatKind;
 use App\Enums\ChatStatus;
 use App\Enums\ModerationStatus;
@@ -342,6 +343,26 @@ class PortalMessaging
             ->where('user_id', $user->id)
             ->where('last_read_message_id', '<', $upTo)
             ->update(['last_read_message_id' => $upTo, 'updated_at' => now()]);
+
+        $this->clearBellNotifications($conversation, $user);
+    }
+
+    /**
+     * Reading a conversation, in the Live Chat pages or the floating panel,
+     * also clears its "New message" notifications from the bell.
+     */
+    private function clearBellNotifications(ChatConversation $conversation, User $user): void
+    {
+        $url = match ($user->homeArea()) {
+            Area::Portal => route('portal.chat', absolute: false),
+            Area::Counselor => route('counselor.chat.show', $conversation->id, absolute: false),
+            default => route('admin.chat.show', $conversation->id, absolute: false),
+        };
+
+        $user->unreadNotifications()
+            ->where('type', ChatMessageReceived::class)
+            ->where('data->url', $url)
+            ->update(['read_at' => now()]);
     }
 
     /**
