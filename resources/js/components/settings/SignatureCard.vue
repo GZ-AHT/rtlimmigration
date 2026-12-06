@@ -1,0 +1,138 @@
+<script setup lang="ts">
+import { router } from '@inertiajs/vue3';
+import { ref } from 'vue';
+import { toast } from 'vue-sonner';
+import PanelCard from '@/components/panel/PanelCard.vue';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { destroy, store, update } from '@/routes/signature';
+
+/**
+ * Upload, switch on/off and remove the signature printed on money receipts.
+ * The same picture prints on every copy (applicant, file, office).
+ */
+defineProps<{
+    signature: {
+        allowed: boolean;
+        has: boolean;
+        enabled: boolean;
+        url: string | null;
+    };
+    /** Which signature line it fills, for the helper text. */
+    line: 'applicant' | 'accounts';
+}>();
+
+const input = ref<HTMLInputElement | null>(null);
+const busy = ref(false);
+
+function upload(e: Event): void {
+    const file = (e.target as HTMLInputElement).files?.[0];
+
+    if (!file) {
+        return;
+    }
+
+    busy.value = true;
+    router.post(
+        store().url,
+        { signature: file },
+        {
+            forceFormData: true,
+            preserveScroll: true,
+            onError: (errors) =>
+                toast.error(
+                    Object.values(errors)[0] ??
+                        'Could not upload the signature.',
+                ),
+            onFinish: () => {
+                busy.value = false;
+
+                if (input.value) {
+                    input.value.value = '';
+                }
+            },
+        },
+    );
+}
+
+function toggle(enabled: boolean): void {
+    router.patch(update().url, { enabled }, { preserveScroll: true });
+}
+
+function remove(): void {
+    router.delete(destroy().url, { preserveScroll: true });
+}
+</script>
+
+<template>
+    <PanelCard
+        v-if="signature.allowed"
+        title="Signature"
+        :description="
+            line === 'applicant'
+                ? 'Printed above “Applicant / Guardian’s Signature” on your money receipts.'
+                : 'Printed above “Asst. Manager / Manager (Accounts)” on the receipts you confirm.'
+        "
+    >
+        <div class="flex flex-col gap-4">
+            <div
+                class="grid h-28 max-w-sm place-items-center rounded-lg border border-dashed bg-white p-2"
+            >
+                <img
+                    v-if="signature.url"
+                    :src="signature.url"
+                    alt="Your signature"
+                    class="max-h-full max-w-full object-contain"
+                />
+                <span v-else class="text-xs text-muted-foreground"
+                    >No signature uploaded yet</span
+                >
+            </div>
+
+            <label
+                v-if="signature.has"
+                class="flex items-center gap-2 text-[13px]"
+            >
+                <Checkbox
+                    :model-value="signature.enabled"
+                    @update:model-value="(v) => toggle(v === true)"
+                />
+                Print this signature on receipts
+            </label>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <input
+                    ref="input"
+                    type="file"
+                    accept="image/png,image/jpeg"
+                    class="sr-only"
+                    aria-label="Upload signature"
+                    @change="upload"
+                />
+                <Button
+                    type="button"
+                    variant="outline"
+                    :disabled="busy"
+                    @click="input?.click()"
+                >
+                    {{
+                        signature.has ? 'Replace signature' : 'Upload signature'
+                    }}
+                </Button>
+                <Button
+                    v-if="signature.has"
+                    type="button"
+                    variant="ghost"
+                    class="text-danger"
+                    @click="remove"
+                >
+                    Remove
+                </Button>
+                <span class="text-[11px] text-muted-foreground"
+                    >PNG or JPG, up to 1 MB. A dark signature on a white or
+                    transparent background looks best.</span
+                >
+            </div>
+        </div>
+    </PanelCard>
+</template>

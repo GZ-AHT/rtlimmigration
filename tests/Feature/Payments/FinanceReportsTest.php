@@ -17,6 +17,7 @@ use Database\Seeders\ReferenceDataSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\View;
 use Spatie\Activitylog\Models\Activity;
 
 uses(RefreshDatabase::class);
@@ -386,5 +387,71 @@ describe('yearly comparison', function () {
 
         $this->actingAs($this->counselor)->get('/accounts/reports/financial')->assertForbidden();
         $this->actingAs($this->counselor)->get('/accounts/reports/exports/yearly/csv')->assertForbidden();
+    });
+});
+
+describe('receipt signatures', function () {
+    function pngUpload(): UploadedFile
+    {
+        return UploadedFile::fake()->image('sign.png', 300, 100);
+    }
+
+    it('lets a student and Accounts upload, switch off and remove a signature', function () {
+        Storage::fake('local');
+
+        foreach ([$this->student->user, $this->accounts] as $user) {
+            $this->actingAs($user)->post(route('signature.store'), ['signature' => pngUpload()])->assertRedirect();
+            $user->refresh();
+            expect($user->signature_enabled)->toBeTrue()->and($user->signature_path)->not->toBeNull();
+            Storage::disk('local')->assertExists($user->signature_path);
+            $this->actingAs($user)->get(route('signature.show'))->assertOk()->assertHeader('Content-Type', 'image/png');
+
+            $this->actingAs($user)->patch(route('signature.update'), ['enabled' => false])->assertRedirect();
+            expect($user->fresh()->signature_enabled)->toBeFalse();
+
+            $path = $user->signature_path;
+            $this->actingAs($user)->delete(route('signature.destroy'))->assertRedirect();
+            expect($user->fresh()->signature_path)->toBeNull();
+            Storage::disk('local')->assertMissing($path);
+        }
+    });
+
+    it('rejects non-images and keeps counselors out', function () {
+        Storage::fake('local');
+
+        $this->actingAs($this->student->user)->post(route('signature.store'), ['signature' => UploadedFile::fake()->create('x.pdf', 10, 'application/pdf')])->assertSessionHasErrors('signature');
+        $this->actingAs($this->counselor)->post(route('signature.store'), ['signature' => pngUpload()])->assertForbidden();
+    });
+
+    it('prints the same two signatures on every copy of the receipt, and none once switched off', function () {
+        Storage::fake('local');
+        $payment = seedBooks($this);
+        $this->actingAs($this->student->user)->post(route('signature.store'), ['signature' => pngUpload()]);
+        $this->actingAs($this->accounts)->post(route('signature.store'), ['signature' => pngUpload()]);
+
+        $captured = [];
+        View::creator('pdf.receipt', function ($view) use (&$captured) {
+            $captured[] = $view->getData()['signatures'] + ['copy' => $view->getData()['copy']];
+        });
+
+        foreach ([$this->student->user, $this->counselor, $this->accounts, $this->admin] as $viewer) {
+            $route = match (true) {
+                $viewer->is($this->student->user) => 'portal.payments.receipt',
+                $viewer->is($this->counselor) => 'counselor.payments.receipt',
+                $viewer->is($this->accounts) => 'accounts.payments.receipt',
+                default => 'admin.payments.receipt',
+            };
+            $this->actingAs($viewer)->get(route($route, $payment))->assertOk();
+        }
+
+        expect($captured)->toHaveCount(4)->and(collect($captured)->pluck('copy')->unique())->toHaveCount(3);
+        foreach ($captured as $c) {
+            expect($c['applicant'])->toStartWith('data:image/png;base64,')->and($c['accounts'])->toStartWith('data:image/png;base64,');
+        }
+
+        $this->actingAs($this->student->user)->patch(route('signature.update'), ['enabled' => false]);
+        $captured = [];
+        $this->actingAs($this->student->user)->get(route('portal.payments.receipt', $payment))->assertOk();
+        expect($captured[0]['applicant'])->toBeNull()->and($captured[0]['accounts'])->not->toBeNull();
     });
 });

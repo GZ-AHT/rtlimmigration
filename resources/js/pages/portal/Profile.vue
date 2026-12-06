@@ -1,14 +1,21 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
+import SignatureCard from '@/components/settings/SignatureCard.vue';
 import StudentProfileForm from '@/components/students/StudentProfileForm.vue';
 import PageHeader from '@/components/panel/PageHeader.vue';
 import PanelCard from '@/components/panel/PanelCard.vue';
 import ProgressBar from '@/components/panel/ProgressBar.vue';
 import { edit, update } from '@/routes/portal/profile';
-import type { Completeness, Option, ProfileForm } from '@/types';
+import type {
+    Completeness,
+    Option,
+    ProfileForm,
+    SignatureState,
+} from '@/types';
 
 defineProps<{
     profile: ProfileForm;
+    signature: SignatureState;
     completeness: Completeness;
     options: {
         genders: Option[];
@@ -47,4 +54,6 @@ defineOptions({
         :submit-url="update().url"
         submit-label="Save my profile"
     />
+
+    <SignatureCard class="mt-4" :signature="signature" line="applicant" />
 </template>

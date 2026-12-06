@@ -10,6 +10,7 @@ use App\Models\PaymentRequest;
 use App\Models\Student;
 use App\Policies\StudentPolicy;
 use App\Support\Settings\SettingsRepository;
+use App\Support\Signature;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Gate;
 use Symfony\Component\HttpFoundation\Response;
@@ -40,7 +41,11 @@ class PaymentDocumentController extends Controller
 
         $payment->load(['request.type', 'request.file.country', 'student.user', 'student.profile', 'method', 'confirmer']);
 
-        return Pdf::loadView('pdf.receipt', ['payment' => $payment, 'company' => self::company($settings), 'copy' => self::copyLabel($payment->student)])
+        return Pdf::loadView('pdf.receipt', ['payment' => $payment, 'company' => self::company($settings), 'copy' => self::copyLabel($payment->student), 'signatures' => [
+            // The same two signatures print on every copy: the student's and the Accounts manager who confirmed it.
+            'applicant' => Signature::dataUri($payment->student->user),
+            'accounts' => Signature::dataUri($payment->confirmer),
+        ]])
             ->setPaper('a4')
             ->download($payment->receipt_number.'.pdf');
     }
