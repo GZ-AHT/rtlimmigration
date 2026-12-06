@@ -29,6 +29,19 @@ declare module '@inertiajs/core' {
             navigation: PanelNavGroup[];
             notifications: { unread: number; recent: AppNotification[] } | null;
             chat: ChatWidgetConfig | null;
+            /** Floating chat button and panel in the dashboards; null when off or not for this user. */
+            floatingChat: {
+                mode: 'staff' | 'student';
+                unread: number;
+                position: { side: 'left' | 'right'; x: number; y: number };
+                urls: {
+                    summary: string;
+                    thread: string;
+                    messages: string;
+                    send: string;
+                    open: string;
+                };
+            } | null;
             /** Website chat popup: on for visitors and students while website chat is enabled. */
             guestChat: boolean;
             site: Record<string, Record<string, unknown>>;

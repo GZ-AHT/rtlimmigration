@@ -95,6 +95,9 @@ class AreaRoutes
             Route::get('chat/offline-messages', [Chat\ConversationController::class, 'index'])->defaults('kind', 'offline')->name('chat.offline');
             Route::get('chat/student-messages', [Chat\ConversationController::class, 'index'])->defaults('kind', 'portal')->name('chat.portal');
             Route::get('chat/website-chats', [Chat\ConversationController::class, 'index'])->defaults('kind', 'guest')->name('chat.guest');
+            // The floating chat panel (same conversations; see FloatingChat).
+            Route::get('chat/widget', [Chat\ChatWidgetController::class, 'summary'])->middleware('throttle:120,1')->name('chat.widget');
+            Route::get('chat/widget/{conversation}', [Chat\ChatWidgetController::class, 'thread'])->whereNumber('conversation')->middleware('throttle:120,1')->name('chat.widget.thread');
             Route::get('chat/{conversation}', [Chat\ConversationController::class, 'show'])->whereNumber('conversation')->name('chat.show');
             Route::patch('chat/{conversation}', [Chat\ConversationController::class, 'update'])->whereNumber('conversation')->name('chat.update');
             Route::post('chat/{conversation}/lead', [Chat\ConversationController::class, 'lead'])->whereNumber('conversation')->name('chat.lead');

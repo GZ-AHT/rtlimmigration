@@ -2,6 +2,7 @@
 import { usePage } from '@inertiajs/vue3';
 import { useMediaQuery } from '@vueuse/core';
 import { ref, watch } from 'vue';
+import FloatingChat from '@/components/chat/FloatingChat.vue';
 import PanelSidebar from '@/components/panel/PanelSidebar.vue';
 import PanelTopbar from '@/components/panel/PanelTopbar.vue';
 import { Toaster } from '@/components/ui/sonner';
@@ -72,6 +73,7 @@ function toggleSidebar(): void {
                 <slot />
             </main>
         </div>
+        <FloatingChat />
         <Toaster />
     </div>
 </template>

@@ -95,6 +95,9 @@ Route::middleware(['auth', 'verified', 'can:'.Area::Admin->accessPermission()])
         Route::get('chat/settings', [Admin\ChatSettingsController::class, 'edit'])->name('chat.settings');
         Route::put('chat/settings', [Admin\ChatSettingsController::class, 'update'])->name('chat.settings.update');
 
+        Route::get('chat/widget-settings', [Admin\ChatWidgetSettingsController::class, 'edit'])->name('chat.widget-settings');
+        Route::put('chat/widget-settings', [Admin\ChatWidgetSettingsController::class, 'update'])->name('chat.widget-settings.update');
+
         Route::get('chat/auto-replies', [Admin\ChatAutoReplyController::class, 'edit'])->name('chat.auto-replies');
         Route::put('chat/auto-replies', [Admin\ChatAutoReplyController::class, 'update'])->name('chat.auto-replies.update');
 
@@ -397,6 +400,7 @@ Route::middleware(['auth', 'verified', 'can:'.Area::Portal->accessPermission()])
 
         // REQ §10.1 Live Chat
         Route::get('chat', Portal\PortalChatController::class)->name('chat');
+        Route::get('chat/widget', [Portal\PortalChatController::class, 'widget'])->middleware('throttle:120,1')->name('chat.widget');
         Route::get('chat/messages', [Portal\PortalChatController::class, 'messages'])->middleware('throttle:120,1')->name('chat.messages.index');
         Route::post('chat/messages', [Portal\PortalChatController::class, 'store'])->middleware('throttle:30,1')->name('chat.messages.store');
         Route::get('chat/attachments/{attachment}', [Portal\PortalChatController::class, 'attachment'])->whereNumber('attachment')->name('chat.attachments.show');
