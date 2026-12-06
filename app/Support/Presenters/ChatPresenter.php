@@ -157,6 +157,7 @@ class ChatPresenter
             'first_message' => $c->first_message,
             'messages' => $c->messages ?? [],
             'assigned_to' => $c->assigned_to,
+            'meeting_link' => $c->meeting_link,
             'lead' => $c->lead ? ['id' => $c->lead->id, 'number' => $c->lead->lead_number] : null,
         ];
     }

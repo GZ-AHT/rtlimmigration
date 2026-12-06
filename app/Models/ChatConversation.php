@@ -50,6 +50,7 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property CarbonInterface|null $ended_at
  * @property CarbonInterface|null $created_at
  * @property CarbonInterface|null $updated_at
+ * @property string|null $meeting_link
  * @property-read Student|null $student
  * @property-read Lead|null $lead
  * @property-read User|null $assignee
@@ -58,7 +59,7 @@ use Spatie\Activitylog\Support\LogOptions;
  */
 #[Fillable([
     'kind', 'external_id', 'reference', 'status', 'property_id', 'property_name', 'visitor_name', 'visitor_email', 'visitor_phone', 'handed_over_at',
-    'visitor_city', 'visitor_country', 'subject', 'first_message', 'messages', 'message_count', 'tags',
+    'visitor_city', 'visitor_country', 'subject', 'first_message', 'messages', 'message_count', 'tags', 'meeting_link',
     'student_id', 'lead_id', 'assigned_to', 'started_at', 'ended_at', 'last_message_id', 'last_message_at', 'last_seq',
 ])]
 class ChatConversation extends Model

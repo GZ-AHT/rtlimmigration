@@ -1,5 +1,12 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from 'vue';
+import {
+    computed,
+    nextTick,
+    onBeforeUnmount,
+    onMounted,
+    ref,
+    watch,
+} from 'vue';
 import { toast } from 'vue-sonner';
 import ChatAvatar from '@/components/chat/ChatAvatar.vue';
 import AppIcon from '@/components/panel/AppIcon.vue';
@@ -7,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { useMessageThread } from '@/composables/useMessageThread';
 import type { ThreadMessage } from '@/composables/useMessageThread';
 import { formatDateTime } from '@/lib/format';
+import { splitMeetingLinks } from '@/lib/meetingLink';
 import type { ChatComposerLimits, PortalThread } from '@/types';
 
 /**
@@ -86,7 +94,24 @@ watch(
     },
 );
 
-onMounted(scrollToBottom);
+// The area's height can still change after the first paint (fonts, a filled-height
+// layout): keep an open thread on the newest message until the reader scrolls up.
+let resizer: ResizeObserver | undefined;
+
+onMounted(() => {
+    scrollToBottom();
+
+    if (scroller.value && typeof ResizeObserver !== 'undefined') {
+        resizer = new ResizeObserver(() => {
+            if (nearBottom.value) {
+                scrollToBottom();
+            }
+        });
+        resizer.observe(scroller.value);
+    }
+});
+
+onBeforeUnmount(() => resizer?.disconnect());
 
 async function loadEarlier(): Promise<void> {
     const el = scroller.value;
@@ -148,6 +173,17 @@ function pickFiles(event: Event): void {
 
     input.value = '';
 }
+
+/** Lets the page around the thread send a message (for example a meeting link). */
+function sendText(text: string): void {
+    if (props.canReply && text.trim() !== '') {
+        thread.send(text, []);
+        nearBottom.value = true;
+        scrollToBottom(true);
+    }
+}
+
+defineExpose({ sendText });
 
 function removeFile(i: number): void {
     files.value.splice(i, 1);
@@ -323,9 +359,24 @@ function size(bytes: number): string {
                                     : '',
                             ]"
                         >
-                            <span v-if="m.body" class="whitespace-pre-line">{{
-                                m.body
-                            }}</span>
+                            <span v-if="m.body" class="whitespace-pre-line"
+                                ><template
+                                    v-for="(part, i) in splitMeetingLinks(
+                                        m.body,
+                                    )"
+                                    :key="i"
+                                    ><a
+                                        v-if="part.link"
+                                        :href="part.link"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        class="font-semibold break-all underline underline-offset-2"
+                                        >{{ part.text }}</a
+                                    ><template v-else>{{
+                                        part.text
+                                    }}</template></template
+                                ></span
+                            >
                             <template v-for="a in m.attachments" :key="a.id">
                                 <a
                                     v-if="a.url"

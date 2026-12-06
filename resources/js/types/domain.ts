@@ -425,6 +425,7 @@ export type ChatDetail = ChatRow & {
     first_message: string | null;
     messages: ChatMessage[];
     assigned_to: number | null;
+    meeting_link: string | null;
     lead: { id: number; number: string } | null;
 };
 

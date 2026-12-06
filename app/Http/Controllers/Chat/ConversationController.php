@@ -18,7 +18,9 @@ use App\Models\ChatMessageAttachment;
 use App\Models\User;
 use App\Notifications\ChatActivity;
 use App\Support\Chat\ChatSettings;
+use App\Support\Chat\MeetingLink;
 use App\Support\Presenters\ChatPresenter;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -172,7 +174,16 @@ class ConversationController extends Controller
             'tags' => ['sometimes', 'array', 'max:'.ChatSettings::MAX_TAGS],
             'tags.*' => ['string', 'max:40', 'distinct:ignore_case'],
             'assigned_to' => ['sometimes', 'nullable', 'integer'],
+            'meeting_link' => ['sometimes', 'nullable', 'string', 'max:'.MeetingLink::MAX_LENGTH, function (string $attribute, mixed $value, Closure $fail) {
+                if (filled($value) && MeetingLink::normalize((string) $value) === null) {
+                    $fail(__('Enter a Zoom or Google Meet link that starts with https://.'));
+                }
+            }],
         ]);
+
+        if (array_key_exists('meeting_link', $data)) {
+            $conversation->meeting_link = MeetingLink::normalize($data['meeting_link']);
+        }
 
         if (array_key_exists('tags', $data)) {
             $conversation->tags = array_values(array_filter(array_map(fn (string $t) => trim($t), $data['tags']), fn (string $t) => $t !== ''));
