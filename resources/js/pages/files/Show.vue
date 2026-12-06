@@ -45,7 +45,13 @@ const props = defineProps<{
     file: FileDetail;
     activity: ActivityEntry[];
     options: { statuses: Option[]; services: Option[]; countries: Option[] };
-    urls: { index: string; update: string; status: string; documents: string };
+    urls: {
+        index: string;
+        update: string;
+        status: string;
+        documents: string;
+        paymentRequest: string | null;
+    };
 }>();
 
 setLayoutProps({
@@ -114,6 +120,12 @@ function openPreview(url: string, name: string): void {
                 :tone="file.status_tone"
                 class="self-center"
             />
+            <Button v-if="urls.paymentRequest" as-child
+                ><Link :href="urls.paymentRequest"
+                    ><AppIcon name="request_quote" :size="18" /> Request
+                    payment</Link
+                ></Button
+            >
             <Button variant="outline" as-child
                 ><Link :href="file.student.url"
                     ><AppIcon name="school" :size="18" /> Student</Link

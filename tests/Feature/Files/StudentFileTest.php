@@ -82,3 +82,13 @@ it('shows students their own files in the portal', function () {
     $this->actingAs($student->user)->get(route('portal.file'))
         ->assertInertia(fn ($p) => $p->component('portal/File')->has('files', 1)->where('files.0.file_number', 'FILE-Z'));
 });
+
+it('links the file page straight to a payment request for that student and file', function () {
+    $c = fileCounselor();
+    $student = Student::factory()->create(['counselor_id' => $c->id]);
+    $this->actingAs($c)->post(route('counselor.students.files.store', $student), ['intake' => 'September 2027']);
+    $file = StudentFile::sole();
+
+    $this->actingAs($c)->get(route('counselor.files.show', $file))
+        ->assertInertia(fn ($page) => $page->where('urls.paymentRequest', route('counselor.payment-requests.create', ['student' => $student->id, 'file' => $file->id], false)));
+});

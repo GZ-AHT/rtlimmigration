@@ -7,6 +7,7 @@ use App\Enums\FileStatus;
 use App\Http\Controllers\Concerns\ResolvesAreaRoutes;
 use App\Http\Controllers\Controller;
 use App\Models\Country;
+use App\Models\PaymentRequest;
 use App\Models\Service;
 use App\Models\Student;
 use App\Models\StudentFile;
@@ -119,6 +120,10 @@ class StudentFileController extends Controller
                 'update' => $this->areaRoute($request, 'files.update', $file),
                 'status' => $this->areaRoute($request, 'files.status', $file),
                 'documents' => $this->areaRoute($request, 'students.show', ['student' => $file->student_id, 'tab' => 'documents']),
+                // Straight to a new payment request for this student and file (null when the user may not raise one).
+                'paymentRequest' => $user->can('payments.request') && $user->can('create', [PaymentRequest::class, $file->student]) && $this->areaHas($request, 'payment-requests.create')
+                    ? $this->areaRoute($request, 'payment-requests.create', ['student' => $file->student_id, 'file' => $file->id])
+                    : null,
             ],
         ]);
     }
