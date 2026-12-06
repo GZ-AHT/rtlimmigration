@@ -76,13 +76,13 @@ function remove(): void {
     >
         <div class="flex flex-col gap-4">
             <div
-                class="grid h-28 max-w-sm place-items-center rounded-lg border border-dashed bg-white p-2"
+                class="flex h-28 w-full max-w-sm shrink-0 items-center justify-center overflow-hidden rounded-lg border border-dashed bg-white p-2"
             >
                 <img
                     v-if="signature.url"
                     :src="signature.url"
                     alt="Your signature"
-                    class="max-h-full max-w-full object-contain"
+                    class="max-h-24 max-w-full object-contain"
                 />
                 <span v-else class="text-xs text-muted-foreground"
                     >No signature uploaded yet</span
