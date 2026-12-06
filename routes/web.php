@@ -112,6 +112,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::put('notifications/preferences', [NotificationPreferenceController::class, 'update'])->name('notifications.preferences');
     Route::post('notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
+    Route::post('notifications/clear', [NotificationController::class, 'clear'])->name('notifications.clear');
     Route::post('notifications/{id}/read', [NotificationController::class, 'read'])->name('notifications.read');
 });
 

@@ -71,7 +71,7 @@ class HandleInertiaRequests extends Middleware
             'navigation' => fn () => $user && $area ? app(Navigation::class)->for($area, $user) : [],
             'notifications' => fn () => $user ? [
                 'unread' => $user->unreadNotifications()->count(),
-                'recent' => $user->notifications()->limit(5)->get()->map(NotificationController::present(...)),
+                'recent' => $user->notifications()->whereNull('cleared_at')->limit(5)->get()->map(NotificationController::present(...)),
             ] : null,
             // REQ §18: the Tawk.to widget for visitors and students; null for staff, or while Tawk.to is switched off.
             'chat' => fn () => app(ChatSettings::class)->widgetFor($user),

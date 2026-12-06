@@ -9,7 +9,7 @@ import {
     DropdownMenuContent,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { index as notificationsIndex, readAll } from '@/routes/notifications';
+import { clear, index as notificationsIndex, readAll } from '@/routes/notifications';
 
 /** Bell with unread indicator and the latest notifications (REQ §1, §20). */
 const page = usePage();
@@ -42,6 +42,10 @@ onBeforeUnmount(() => {
 function markAllRead(): void {
     router.post(readAll().url, {}, { preserveScroll: true });
 }
+
+function clearAll(): void {
+    router.post(clear().url, {}, { preserveScroll: true });
+}
 </script>
 
 <template>
@@ -65,14 +69,24 @@ function markAllRead(): void {
         >
             <div class="flex items-center justify-between px-3 pt-1.5 pb-2">
                 <p class="font-display text-sm font-bold">Notifications</p>
-                <button
-                    v-if="unread"
-                    type="button"
-                    class="text-xs font-semibold text-primary hover:underline"
-                    @click="markAllRead"
-                >
-                    Mark all read
-                </button>
+                <div class="flex items-center gap-3">
+                    <button
+                        v-if="unread"
+                        type="button"
+                        class="text-xs font-semibold text-primary hover:underline"
+                        @click="markAllRead"
+                    >
+                        Mark all read
+                    </button>
+                    <button
+                        v-if="recent.length"
+                        type="button"
+                        class="text-xs font-semibold text-muted-foreground hover:text-foreground hover:underline"
+                        @click="clearAll"
+                    >
+                        Clear
+                    </button>
+                </div>
             </div>
             <EmptyState
                 v-if="!recent.length"

@@ -87,3 +87,17 @@ it('marks everything read and shares unread counts with every page', function ()
 
     expect($me->unreadNotifications()->count())->toBe(0);
 });
+
+it('clears the dropdown without deleting notifications', function () {
+    $me = $this->userWithRole(Role::Student);
+    $other = $this->userWithRole(Role::Student);
+    notifyWithUrl($me, null);
+    notifyWithUrl($other, null);
+
+    $this->actingAs($me)->post(route('notifications.clear'))->assertRedirect();
+
+    expect($me->notifications()->count())->toBe(1)
+        ->and($me->unreadNotifications()->count())->toBe(0)
+        ->and($me->notifications()->whereNull('cleared_at')->count())->toBe(0)
+        ->and($other->unreadNotifications()->count())->toBe(1);
+});

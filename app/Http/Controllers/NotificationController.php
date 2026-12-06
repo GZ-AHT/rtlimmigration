@@ -7,6 +7,7 @@ use App\Support\Notifications\NotificationPreferences;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Notifications\DatabaseNotification;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -74,6 +75,20 @@ class NotificationController extends Controller
         $request->user()->unreadNotifications()->update(['read_at' => now()]);
 
         $this->toast(['type' => 'success', 'message' => __('All notifications marked as read.')]);
+
+        return back();
+    }
+
+    /**
+     * Clear the bell dropdown. Nothing is deleted: cleared notifications are
+     * marked read and stay on the full notifications page.
+     */
+    public function clear(Request $request): RedirectResponse
+    {
+        $request->user()->notifications()->whereNull('cleared_at')->update([
+            'cleared_at' => now(),
+            'read_at' => DB::raw('coalesce(read_at, now())'),
+        ]);
 
         return back();
     }
