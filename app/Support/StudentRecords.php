@@ -77,6 +77,8 @@ class StudentRecords
             'marital_status' => $p?->marital_status?->value,
             'nationality' => $p?->nationality,
             'place_of_birth' => $p?->place_of_birth,
+            'father_name' => $p?->father_name,
+            'mother_name' => $p?->mother_name,
             'alternate_phone' => $p?->alternate_phone,
             'address_line' => $p?->address_line,
             'city' => $p?->city,
@@ -121,6 +123,8 @@ class StudentRecords
                 ['label' => 'Marital status', 'value' => $p?->marital_status?->label()],
                 ['label' => 'Nationality', 'value' => $p?->nationality],
                 ['label' => 'Place of birth', 'value' => $p?->place_of_birth],
+                ['label' => 'Father’s / spouse name', 'value' => $p?->father_name],
+                ['label' => 'Mother’s name', 'value' => $p?->mother_name],
             ],
             'contact' => [
                 ['label' => 'Phone', 'value' => $student->phone],

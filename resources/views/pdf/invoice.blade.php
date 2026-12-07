@@ -69,8 +69,8 @@
 
         <table class="field" style="margin-top:8pt;">
             <tr><td style="width:118pt;">Applicant’s Name</td><td style="width:8pt;">:</td><td class="v">{{ $invoice->student->user->name }}</td></tr>
-            <tr><td>Father’s / Spouse Name</td><td>:</td><td class="v">&nbsp;</td></tr>
-            <tr><td>Mother’s Name</td><td>:</td><td class="v">&nbsp;</td></tr>
+            <tr><td>Father’s / Spouse Name</td><td>:</td><td class="v">{{ $profile?->father_name }}&nbsp;</td></tr>
+            <tr><td>Mother’s Name</td><td>:</td><td class="v">{{ $profile?->mother_name }}&nbsp;</td></tr>
             <tr><td>Contact Address</td><td>:</td><td class="v">{{ $address ?: '' }}&nbsp;</td></tr>
         </table>
         <table class="field">

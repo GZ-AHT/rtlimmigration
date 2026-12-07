@@ -22,6 +22,8 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property MaritalStatus|null $marital_status
  * @property string|null $nationality
  * @property string|null $place_of_birth
+ * @property string|null $father_name
+ * @property string|null $mother_name
  * @property string|null $alternate_phone
  * @property string|null $address_line
  * @property string|null $city
@@ -38,7 +40,7 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property string|null $passport_issuing_country
  */
 #[Fillable([
-    'student_id', 'date_of_birth', 'gender', 'marital_status', 'nationality', 'place_of_birth',
+    'student_id', 'date_of_birth', 'gender', 'marital_status', 'nationality', 'place_of_birth', 'father_name', 'mother_name',
     'alternate_phone', 'address_line', 'city', 'state', 'postal_code', 'country',
     'emergency_contact_name', 'emergency_contact_relation', 'emergency_contact_phone',
     'passport_number', 'passport_issue_date', 'passport_expiry_date', 'passport_issue_place', 'passport_issuing_country',
