@@ -52,8 +52,8 @@
         <table style="margin-top:12pt;">
             <tr>
                 <td class="blue lbl" style="width:78pt;">Session/Year</td>
-                <td class="box" style="width:90pt;">{{ $date->format('Y') }}</td>
-                <td class="c" style="width:200pt;padding:0 10pt;"><div class="pill" style="font-size:14pt;padding:7pt 0;">MONEY RECEIPT</div></td>
+                <td class="box" style="width:50pt;">{{ $date->format('Y') }}</td>
+                <td class="c" style="width:190pt;padding:0 10pt;"><div class="pill" style="font-size:14pt;padding:7pt 0;">MONEY RECEIPT</div></td>
                 <td class="blue lbl" style="width:52pt;">Country</td>
                 <td class="box">{{ $request->file?->country?->name }}</td>
             </tr>
