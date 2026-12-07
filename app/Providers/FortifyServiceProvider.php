@@ -6,6 +6,8 @@ use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
 use App\Http\Controllers\Auth\PasswordOtpController;
 use App\Http\Controllers\Auth\VerificationResendController;
+use App\Http\Responses\LoginResponse;
+use App\Http\Responses\TwoFactorLoginResponse;
 use App\Models\User;
 use App\Support\Auth\Otp;
 use App\Support\System\SystemSettings;
@@ -19,6 +21,8 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
+use Laravel\Fortify\Contracts\LoginResponse as LoginResponseContract;
+use Laravel\Fortify\Contracts\TwoFactorLoginResponse as TwoFactorLoginResponseContract;
 use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
 use Laravel\Fortify\Http\Controllers\EmailVerificationNotificationController;
@@ -35,6 +39,10 @@ class FortifyServiceProvider extends ServiceProvider
         // Fortify routes (and their names) stay; these controllers answer them.
         $this->app->bind(PasswordResetLinkController::class, PasswordOtpController::class);
         $this->app->bind(EmailVerificationNotificationController::class, VerificationResendController::class);
+
+        // After login, ignore a remembered page in an area the user cannot enter.
+        $this->app->singleton(LoginResponseContract::class, LoginResponse::class);
+        $this->app->singleton(TwoFactorLoginResponseContract::class, TwoFactorLoginResponse::class);
     }
 
     /**
