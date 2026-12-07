@@ -118,13 +118,13 @@
         <table style="margin-top:58pt;">
             <tr>
                 <td class="c" style="width:240pt;vertical-align:top;">
-                    @if (! empty($signatures['applicant']))<div style="position:relative;height:0;"><img src="{{ $signatures['applicant'] }}" style="max-width:130pt;max-height:46pt;position:absolute;bottom:2pt;left:55pt;" alt="Applicant signature"></div>@endif
+                    @if (! empty($signatures['applicant']))<div style="position:relative;height:0;"><div style="position:absolute;bottom:2pt;left:0;width:100%;text-align:center;"><img src="{{ $signatures['applicant'] }}" style="max-width:130pt;max-height:46pt;" alt="Applicant signature"></div></div>@endif
                     <div style="border-top:1pt solid #333;padding-top:3pt;font-weight:bold;">Applicant / Guardian's Signature</div><div style="color:#e31e24;font-weight:bold;font-size:9pt;">(NID / Passport)</div></td>
                 <td style="width:60pt;"></td>
                 <td class="c" style="vertical-align:top;">
-                    {{-- The stamp has a white background, so it sits fully above the line. --}}
-                    <div style="position:relative;height:0;"><img src="{{ $img('stamp.png') }}" style="width:58pt;position:absolute;top:-54pt;left:82pt;" alt="RTL stamp"></div>
-                    @if (! empty($signatures['accounts']))<div style="position:relative;height:0;"><img src="{{ $signatures['accounts'] }}" style="max-width:76pt;max-height:46pt;position:absolute;bottom:2pt;left:0;" alt="Accounts signature"></div>@endif
+                    {{-- The signature is centred on the line and the transparent stamp is printed over it, so the stamp sits on top and the signature shows through. --}}
+                    @if (! empty($signatures['accounts']))<div style="position:relative;height:0;"><div style="position:absolute;bottom:2pt;left:0;width:100%;text-align:center;"><img src="{{ $signatures['accounts'] }}" style="max-width:100pt;max-height:46pt;" alt="Accounts signature"></div></div>@endif
+                    <div style="position:relative;height:0;"><div style="position:absolute;top:-54pt;left:0;width:100%;text-align:center;"><img src="{{ $img('stamp.png') }}" style="width:58pt;" alt="RTL stamp"></div></div>
                     <div style="border-top:1pt solid #333;padding-top:3pt;font-weight:bold;">Asst. Manager / Manager (Accounts)</div>@if ($payment->confirmer)<div style="font-size:8.5pt;color:#444;">{{ $payment->confirmer->name }}</div>@endif</td>
             </tr>
         </table>
