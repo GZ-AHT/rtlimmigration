@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Enums\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\RateLimiter;
@@ -30,6 +31,26 @@ class AuthenticationTest extends TestCase
 
         $this->assertAuthenticated();
         $response->assertRedirect(route('dashboard', absolute: false));
+    }
+
+    public function test_login_ignores_a_remembered_page_in_an_area_the_user_cannot_enter()
+    {
+        $student = $this->userWithRole(Role::Student);
+
+        $this->get('/admin/users')->assertRedirect(route('login'));
+
+        $this->post(route('login.store'), ['email' => $student->email, 'password' => 'password'])
+            ->assertRedirect(route('dashboard', absolute: false));
+    }
+
+    public function test_login_still_returns_to_a_remembered_page_the_user_may_open()
+    {
+        $admin = $this->userWithRole(Role::SuperAdmin);
+
+        $this->get('/admin/users')->assertRedirect(route('login'));
+
+        $this->post(route('login.store'), ['email' => $admin->email, 'password' => 'password'])
+            ->assertRedirect(url('/admin/users'));
     }
 
     public function test_users_with_two_factor_enabled_are_redirected_to_two_factor_challenge()

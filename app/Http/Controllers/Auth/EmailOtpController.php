@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Support\Auth\IntendedUrl;
 use App\Support\Auth\Otp;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Http\RedirectResponse;
@@ -16,6 +17,7 @@ class EmailOtpController extends Controller
         $request->validate(['code' => ['required', 'digits:6']]);
 
         $user = $request->user();
+        IntendedUrl::dropIfForbidden($request, $user);
 
         if ($user->hasVerifiedEmail()) {
             return redirect()->intended(route('dashboard', absolute: false).'?verified=1');
