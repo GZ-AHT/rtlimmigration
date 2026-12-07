@@ -396,6 +396,39 @@ describe('receipt signatures', function () {
         return UploadedFile::fake()->image('sign.png', 300, 100);
     }
 
+    function inkOnPaperUpload(): UploadedFile
+    {
+        $im = imagecreatetruecolor(300, 100);
+        imagefill($im, 0, 0, (int) imagecolorallocate($im, 235, 232, 225));
+        imagesetthickness($im, 4);
+        imageline($im, 20, 70, 280, 30, (int) imagecolorallocate($im, 20, 30, 120));
+        $path = tempnam(sys_get_temp_dir(), 'sig').'.png';
+        imagepng($im, $path);
+
+        return new UploadedFile($path, 'sign.png', 'image/png', null, true);
+    }
+
+    it('removes the paper background from a signature only when asked', function () {
+        Storage::fake('local');
+        $user = $this->accounts;
+
+        $this->actingAs($user)->post(route('signature.store'), ['signature' => inkOnPaperUpload(), 'remove_background' => true])->assertRedirect();
+        $png = imagecreatefromstring(Storage::disk('local')->get($user->fresh()->signature_path));
+        expect((imagecolorat($png, 3, 3) >> 24) & 0x7F)->toBe(127);
+        expect((imagecolorat($png, 150, 50) >> 24) & 0x7F)->toBeLessThan(40);
+
+        $this->actingAs($user)->post(route('signature.store'), ['signature' => inkOnPaperUpload()])->assertRedirect();
+        $png = imagecreatefromstring(Storage::disk('local')->get($user->fresh()->signature_path));
+        expect((imagecolorat($png, 3, 3) >> 24) & 0x7F)->toBe(0);
+    });
+
+    it('keeps a blank picture when background removal would leave nothing', function () {
+        Storage::fake('local');
+
+        $this->actingAs($this->accounts)->post(route('signature.store'), ['signature' => pngUpload(), 'remove_background' => true])->assertRedirect();
+        expect($this->accounts->fresh()->signature_path)->not->toBeNull();
+    });
+
     it('lets a student and Accounts upload, switch off and remove a signature', function () {
         Storage::fake('local');
 

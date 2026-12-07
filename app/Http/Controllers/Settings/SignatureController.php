@@ -30,9 +30,10 @@ class SignatureController extends Controller
 
         $request->validate([
             'signature' => ['required', 'file', 'mimes:png,jpg,jpeg', 'mimetypes:image/png,image/jpeg', 'max:1024', 'dimensions:max_width=4000,max_height=4000'],
+            'remove_background' => ['sometimes', 'boolean'],
         ]);
 
-        Signature::store($request->user(), $request->file('signature'));
+        Signature::store($request->user(), $request->file('signature'), $request->boolean('remove_background'));
         $this->flash(__('Signature saved. It now prints on your money receipts.'));
 
         return back();

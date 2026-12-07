@@ -23,7 +23,7 @@ class IntendedUrl
             return;
         }
 
-        $first = explode('/', trim((string) parse_url($intended, PHP_URL_PATH), '/'))[0] ?? '';
+        $first = explode('/', trim((string) parse_url($intended, PHP_URL_PATH), '/'))[0];
         $area = Area::tryFrom($first);
 
         if ($area && ! $user->can($area->accessPermission())) {
