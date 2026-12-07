@@ -61,11 +61,11 @@
         <table style="margin-top:8pt;">
             <tr>
                 <td class="blue lbl" style="width:52pt;">SL No.</td>
-                <td class="box" style="width:90pt;">{{ $payment->receipt_number }}</td>
-                <td class="blue lbl" style="width:98pt;">APPLICANT’S ID</td>
-                <td class="box">{{ $payment->student->student_number }}</td>
+                <td class="box" style="width:84pt;">{{ $payment->receipt_number }}</td>
+                <td class="blue lbl" style="width:94pt;">APPLICANT’S ID</td>
+                <td class="box" style="white-space:nowrap;">{{ $payment->student->student_number }}</td>
                 <td class="blue lbl" style="width:34pt;">Date</td>
-                <td class="box" style="width:96pt;">{{ $date->format('d / m / Y') }}</td>
+                <td class="box" style="width:84pt;">{{ $date->format('d / m / Y') }}</td>
             </tr>
         </table>
 
