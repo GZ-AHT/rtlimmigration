@@ -24,6 +24,7 @@ defineProps<{
 
 const input = ref<HTMLInputElement | null>(null);
 const busy = ref(false);
+const removeBackground = ref(true);
 
 function upload(e: Event): void {
     const file = (e.target as HTMLInputElement).files?.[0];
@@ -35,7 +36,7 @@ function upload(e: Event): void {
     busy.value = true;
     router.post(
         store().url,
-        { signature: file },
+        { signature: file, remove_background: removeBackground.value },
         {
             forceFormData: true,
             preserveScroll: true,
@@ -98,6 +99,14 @@ function remove(): void {
                     @update:model-value="(v) => toggle(v === true)"
                 />
                 Print this signature on receipts
+            </label>
+
+            <label class="flex items-center gap-2 text-[13px]">
+                <Checkbox
+                    :model-value="removeBackground"
+                    @update:model-value="(v) => (removeBackground = v === true)"
+                />
+                Remove the background when I upload (keeps only the ink)
             </label>
 
             <div class="flex flex-wrap items-center gap-2">
