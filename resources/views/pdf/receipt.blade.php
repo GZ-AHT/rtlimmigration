@@ -103,10 +103,12 @@
         <table class="field">
             <tr>
                 <td style="width:92pt;">Payment Method :</td>
-                <td style="width:90pt;">Cash {{ $kind === PaymentMethodKind::Cash ? '[ X ]' : '[  ]' }}</td>
-                <td style="width:90pt;">Bank {{ in_array($kind, [PaymentMethodKind::BankTransfer, PaymentMethodKind::Card], true) ? '[ X ]' : '[  ]' }}</td>
+                <td style="width:62pt;">Cash {{ $kind === PaymentMethodKind::Cash ? '[ X ]' : '[  ]' }}</td>
+                <td style="width:62pt;">Bank {{ in_array($kind, [PaymentMethodKind::BankTransfer, PaymentMethodKind::Card], true) ? '[ X ]' : '[  ]' }}</td>
                 <td style="width:100pt;">Cheque / Ref. No.</td>
-                <td class="v">{{ $payment->transaction_reference }}&nbsp;</td>
+                {{-- Long gateway references shrink to stay on the line instead of running past the border. --}}
+                @php($refLength = mb_strlen((string) $payment->transaction_reference))
+                <td class="v" @if ($refLength > 30) style="font-size:{{ max(5.5, round(10.5 * 30 / $refLength, 1)) }}pt;" @endif>{{ $payment->transaction_reference }}&nbsp;</td>
             </tr>
         </table>
         <table class="field">
