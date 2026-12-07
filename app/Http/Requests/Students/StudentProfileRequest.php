@@ -29,6 +29,8 @@ class StudentProfileRequest extends FormRequest
             'marital_status' => ['nullable', Rule::enum(MaritalStatus::class)],
             'nationality' => $text(80),
             'place_of_birth' => $text(120),
+            'father_name' => $text(120),
+            'mother_name' => $text(120),
             'alternate_phone' => $phone,
             'address_line' => $text(255),
             'city' => $text(80),

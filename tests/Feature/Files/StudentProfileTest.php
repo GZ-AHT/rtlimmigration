@@ -26,6 +26,8 @@ function profilePayload(array $overrides = []): array
         'date_of_birth' => '2003-05-10',
         'gender' => 'female',
         'nationality' => 'Bangladeshi',
+        'father_name' => 'Abdul Karim',
+        'mother_name' => 'Rahela Begum',
         'address_line' => 'House 1, Road 2',
         'city' => 'Dhaka',
         'country' => 'Bangladesh',
@@ -52,6 +54,8 @@ it('lets the assigned counselor save the full profile', function () {
 
     expect($student->phone)->toBe('+880 1711-000000')
         ->and($student->profile->passport_number)->toBe('A1234567')
+        ->and($student->profile->father_name)->toBe('Abdul Karim')
+        ->and($student->profile->mother_name)->toBe('Rahela Begum')
         ->and($student->educations)->toHaveCount(1)
         ->and(StudentRecords::completeness($student)['percent'])->toBe(100);
 });

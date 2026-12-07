@@ -69,6 +69,8 @@ const sections: {
             },
             { key: 'nationality', label: 'Nationality' },
             { key: 'place_of_birth', label: 'Place of birth' },
+            { key: 'father_name', label: 'Father’s / spouse name' },
+            { key: 'mother_name', label: 'Mother’s name' },
         ],
     },
     {
