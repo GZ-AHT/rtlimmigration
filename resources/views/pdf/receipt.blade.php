@@ -134,7 +134,7 @@
 <div class="page">
     <img src="{{ $img('terms.png') }}" style="width:595pt;height:838pt;" alt="General Terms &amp; Condition">
     {{-- The applicant's signature sits on the line printed under the agreement. --}}
-    @if (! empty($signatures['applicant']))<img src="{{ $signatures['applicant'] }}" style="position:absolute;left:372pt;bottom:45pt;max-width:180pt;max-height:52pt;" alt="Applicant signature">@endif
+    @if (! empty($signatures['applicant']))<div style="position:absolute;left:372pt;bottom:45pt;width:180pt;text-align:center;"><img src="{{ $signatures['applicant'] }}" style="max-width:180pt;max-height:52pt;" alt="Applicant signature"></div>@endif
 </div>
 </body>
 </html>
