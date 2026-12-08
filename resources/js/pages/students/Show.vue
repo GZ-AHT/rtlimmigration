@@ -104,6 +104,7 @@ const props = defineProps<{
     payments: {
         totals: MoneyTotals;
         requests: PaymentRequestRow[];
+        statement_url: string | null;
         create_url: string | null;
     } | null;
     fileOptions: { services: Option[]; countries: Option[] };
@@ -751,8 +752,18 @@ const fileColumns: TableColumn<FileRow>[] = [
             title="Invoices"
             description="Payment requests raised for this student."
         >
-            <template v-if="payments.create_url" #actions>
-                <Button size="sm" as-child>
+            <template #actions>
+                <Button
+                    v-if="payments.statement_url"
+                    size="sm"
+                    variant="outline"
+                    as-child
+                >
+                    <a :href="payments.statement_url">
+                        <AppIcon name="download" :size="16" /> Statement PDF
+                    </a>
+                </Button>
+                <Button v-if="payments.create_url" size="sm" as-child>
                     <Link :href="payments.create_url">
                         <AppIcon name="add" :size="16" /> New payment request
                     </Link>

@@ -156,6 +156,7 @@ class AreaRoutes
         Route::post('payment-requests/{paymentRequest}/payments', [Payments\PaymentController::class, 'store'])->middleware('throttle:20,1')->name('payment-requests.payments.store');
 
         Route::get('payment-requests/{paymentRequest}/invoice', [Payments\PaymentDocumentController::class, 'invoice'])->name('payment-requests.invoice');
+        Route::get('students/{student}/statement', [Payments\PaymentDocumentController::class, 'statement'])->name('students.statement');
         // REQ §8.1 "Due Payment List", §9.1 "Due Payments"
         Route::get('invoices/due', [Payments\PaymentRequestController::class, 'index'])->defaults('status', 'open')->name('payment-requests.due');
 

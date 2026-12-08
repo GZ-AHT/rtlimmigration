@@ -44,6 +44,7 @@ type RequestItem = PaymentRequestRow & {
 };
 
 const props = defineProps<{
+    statementUrl: string;
     dueOnly: boolean;
     gateway: {
         label: string;
@@ -260,6 +261,11 @@ async function payOnline(request: RequestItem): Promise<void> {
                 <Link :href="index()">
                     <AppIcon name="payments" :size="18" /> All invoices
                 </Link>
+            </Button>
+            <Button variant="outline" as-child>
+                <a :href="statementUrl">
+                    <AppIcon name="download" :size="18" /> Statement PDF
+                </a>
             </Button>
             <Button variant="outline" as-child>
                 <Link :href="history()">

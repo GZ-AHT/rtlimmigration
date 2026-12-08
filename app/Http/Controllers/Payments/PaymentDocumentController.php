@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Payments;
 
+use App\Enums\PaymentRequestStatus;
 use App\Enums\PaymentStatus;
 use App\Enums\Role;
 use App\Http\Controllers\Controller;
@@ -48,6 +49,38 @@ class PaymentDocumentController extends Controller
         ]])
             ->setPaper('a4')
             ->download($payment->receipt_number.'.pdf');
+    }
+
+    /** Everything one student has been billed, has paid and still owes. */
+    public function statement(Student $student, SettingsRepository $settings): Response
+    {
+        $user = auth()->user();
+        abort_unless(StudentPolicy::isOwner($user, $student)
+            || ($user->can('payments.view') && (PaymentRequest::seesAll($user) || $student->counselor_id === $user->id)), 403);
+
+        $student->load(['user', 'profile', 'counselor']);
+        $requests = $student->paymentRequests()->with(['type', 'file'])->get()->reverse();
+        $payments = $student->payments()->with(['request', 'method'])->get()->reverse();
+        $counted = $requests->reject(fn (PaymentRequest $r) => $r->status === PaymentRequestStatus::Cancelled);
+        $billed = (int) $counted->sum('amount');
+        $paid = (int) $counted->sum('amount_paid');
+
+        return Pdf::loadView('pdf.statement', [
+            'student' => $student,
+            'requests' => $requests,
+            'payments' => $payments,
+            'currency' => config('payments.currency', 'BDT'),
+            'totals' => [
+                'billed' => $billed,
+                'paid' => $paid,
+                'refunded' => (int) $counted->sum('amount_refunded'),
+                'due' => max(0, $billed - $paid),
+                'awaiting' => (int) $payments->filter(fn (Payment $p) => $p->status->isAwaitingDecision())->sum('amount'),
+            ],
+            'company' => self::company($settings),
+        ])
+            ->setPaper('a4')
+            ->download('statement-'.$student->student_number.'.pdf');
     }
 
     /** The student gets the applicant's copy, the Super Admin and Accounts the office copy, other staff (counselor) the file copy. */

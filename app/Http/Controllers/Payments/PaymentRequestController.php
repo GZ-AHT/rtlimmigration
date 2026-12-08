@@ -191,6 +191,7 @@ class PaymentRequestController extends Controller
                 'record' => $this->areaHas($request, 'payment-requests.received') ? $this->areaRoute($request, 'payment-requests.received', $paymentRequest) : null,
                 'cancel' => $this->areaRoute($request, 'payment-requests.cancel', $paymentRequest),
                 'invoice' => $this->areaRoute($request, 'payment-requests.invoice', $paymentRequest),
+                'statement' => $this->areaRoute($request, 'students.statement', $paymentRequest->student_id),
             ],
         ]);
     }
