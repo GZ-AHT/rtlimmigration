@@ -18,6 +18,7 @@ use App\Notifications\NewLeadReceived;
 use App\Notifications\PartnerApplicationReceived;
 use App\Notifications\PaymentDecided;
 use App\Notifications\PaymentRequested;
+use App\Notifications\PaymentRequestRaised;
 use App\Notifications\PaymentSubmitted;
 use App\Notifications\RefundUpdated;
 use App\Notifications\SecurityAlert;
@@ -63,6 +64,7 @@ class NotificationCatalog
         LeadAssigned::class => ['label' => 'Lead assigned', 'category' => 'counselor', 'mandatory' => false],
         FollowUpDue::class => ['label' => 'Lead follow-up due', 'category' => 'counselor', 'mandatory' => false],
         PaymentRequested::class => ['label' => 'Payment requested', 'category' => 'payment', 'mandatory' => false],
+        PaymentRequestRaised::class => ['label' => 'Payment request raised', 'category' => 'payment', 'mandatory' => false],
         PaymentSubmitted::class => ['label' => 'Payment submitted', 'category' => 'payment', 'mandatory' => false],
         PaymentDecided::class => ['label' => 'Payment confirmed or rejected', 'category' => 'payment', 'mandatory' => false],
         RefundUpdated::class => ['label' => 'Refund update', 'category' => 'payment', 'mandatory' => false],

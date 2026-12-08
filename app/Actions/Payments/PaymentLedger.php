@@ -19,6 +19,7 @@ use App\Models\StudentFile;
 use App\Models\User;
 use App\Notifications\PaymentDecided;
 use App\Notifications\PaymentRequested;
+use App\Notifications\PaymentRequestRaised;
 use App\Notifications\PaymentSubmitted;
 use App\Support\Numbering\NumberGenerator;
 use Carbon\CarbonInterface;
@@ -77,6 +78,7 @@ class PaymentLedger
         });
 
         $student->user->notify(new PaymentRequested($request->load('type')));
+        Notification::send(self::financeStaff()->reject(fn (User $user) => $user->is($actor)), new PaymentRequestRaised($request->load('student.user')));
 
         return $request;
     }

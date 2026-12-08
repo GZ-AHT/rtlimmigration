@@ -16,6 +16,7 @@ use App\Models\User;
 use App\Notifications\FileOpeningFeeNeeded;
 use App\Notifications\PaymentDecided;
 use App\Notifications\PaymentRequested;
+use App\Notifications\PaymentRequestRaised;
 use App\Notifications\PaymentSubmitted;
 use App\Support\Money;
 use Database\Seeders\ReferenceDataSeeder;
@@ -83,6 +84,8 @@ describe('raising a payment request', function () {
             ->and($first->statusHistory()->count())->toBe(1);
 
         Notification::assertSentTo($this->student->user, PaymentRequested::class);
+        Notification::assertSentTo($this->accounts, PaymentRequestRaised::class);
+        Notification::assertNotSentTo($this->counselor, PaymentRequestRaised::class);
     });
 
     it("stops counselors billing other counselors' students", function () {
