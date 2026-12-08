@@ -463,3 +463,16 @@ describe('document copy label', function () {
         expect(view('pdf.invoice', ['invoice' => $invoice, 'company' => $company, 'copy' => 'FILE COPY'])->render())->toContain('FILE COPY');
     });
 });
+
+it('gives the student and Accounts a statement of account, but no one else', function () {
+    pay($this, raise($this), '5000', 'STATEMENT-1');
+
+    $this->actingAs($this->student->user)->get(route('portal.payments.statement', $this->student))
+        ->assertOk()->assertDownload('statement-'.$this->student->student_number.'.pdf');
+    $this->actingAs($this->accounts)->get(route('accounts.students.statement', $this->student))->assertOk();
+    $this->actingAs($this->counselor)->get(route('counselor.students.statement', $this->student))->assertOk();
+
+    $other = Student::factory()->create();
+    $this->actingAs($other->user)->get(route('portal.payments.statement', $this->student))->assertForbidden();
+    $this->actingAs($this->counselor)->get(route('counselor.students.statement', $other))->assertForbidden();
+});

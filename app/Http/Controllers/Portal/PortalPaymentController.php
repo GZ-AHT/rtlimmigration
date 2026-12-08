@@ -46,6 +46,7 @@ class PortalPaymentController extends Controller
                 'csrf' => $gateway->checkout()['mode'] === 'easy' ? csrf_token() : null,
             ] : null,
             'totals' => PaymentPresenter::totals($requests),
+            'statementUrl' => route('portal.payments.statement', $student, false),
             'requests' => $requests
                 ->when($dueOnly, fn ($all) => $all->filter(fn (PaymentRequest $r) => $r->status->isOpen())->sortBy(fn (PaymentRequest $r) => $r->due_date !== null ? $r->due_date->timestamp : PHP_INT_MAX))
                 ->map(fn (PaymentRequest $r) => [

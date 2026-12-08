@@ -175,6 +175,7 @@ class StudentController extends Controller
             'payments' => $user->can('payments.view') && (PaymentRequest::seesAll($user) || $student->counselor_id === $user->id) ? [
                 'totals' => PaymentPresenter::totals($student->paymentRequests),
                 'requests' => $student->paymentRequests->map(fn (PaymentRequest $r) => [...PaymentPresenter::request($r), 'url' => $this->areaRoute($request, 'payment-requests.show', $r)])->values(),
+                'statement_url' => $this->areaHas($request, 'students.statement') ? $this->areaRoute($request, 'students.statement', $student) : null,
                 'create_url' => $user->can('create', [PaymentRequest::class, $student]) && $this->areaHas($request, 'payment-requests.create') ? $this->areaRoute($request, 'payment-requests.create', ['student' => $student->id]) : null,
             ] : null,
             // REQ §3 "Student Email History": mail sent to them from the system (not from webmail).

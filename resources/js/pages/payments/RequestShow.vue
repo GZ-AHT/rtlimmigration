@@ -39,6 +39,7 @@ const props = defineProps<{
         record: string | null;
         cancel: string;
         invoice: string;
+        statement: string;
     };
 }>();
 
@@ -81,6 +82,11 @@ function cancel(): void {
             <Button variant="outline" as-child
                 ><a :href="urls.invoice"
                     ><AppIcon name="download" :size="18" /> Invoice PDF</a
+                ></Button
+            >
+            <Button v-if="urls.statement" variant="outline" as-child
+                ><a :href="urls.statement"
+                    ><AppIcon name="download" :size="18" /> Student statement</a
                 ></Button
             >
             <Button v-if="request.student_url" variant="outline" as-child

@@ -387,6 +387,7 @@ Route::middleware(['auth', 'verified', 'can:'.Area::Portal->accessPermission()])
         Route::get('payments/due', [Portal\PortalPaymentController::class, 'index'])->name('payments.due');
         Route::post('payments/{paymentRequest}/online', [GatewayController::class, 'start'])->middleware('throttle:10,1')->name('payments.online');
         Route::get('payments/{paymentRequest}/invoice', [PaymentDocumentController::class, 'invoice'])->name('payments.invoice');
+        Route::get('statement/{student}', [PaymentDocumentController::class, 'statement'])->name('payments.statement');
         Route::get('payment-history', [Portal\PortalPaymentController::class, 'history'])->name('payments.history');
         Route::get('payment-history/{payment}/evidence', [PaymentController::class, 'evidence'])->name('payments.evidence');
         Route::get('payment-history/{payment}/receipt', [PaymentDocumentController::class, 'receipt'])->name('payments.receipt');
