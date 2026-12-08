@@ -1,27 +1,11 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted } from 'vue';
-
-const props = defineProps<{
+defineProps<{
     show: boolean;
 }>();
 
 const emit = defineEmits<{
     (e: 'close'): void;
 }>();
-
-function handleKeydown(event: KeyboardEvent): void {
-    if (event.key === 'Escape' && props.show) {
-        emit('close');
-    }
-}
-
-onMounted(() => {
-    window.addEventListener('keydown', handleKeydown);
-});
-
-onUnmounted(() => {
-    window.removeEventListener('keydown', handleKeydown);
-});
 </script>
 
 <template>
@@ -38,7 +22,6 @@ onUnmounted(() => {
             class="fixed inset-0 z-[99999] flex items-center justify-center overflow-hidden bg-slate-950/60 p-4 backdrop-blur-sm"
             aria-live="polite"
             aria-busy="true"
-            @click.self="emit('close')"
         >
             <div
                 class="relative flex h-[510px] max-h-[90vh] w-[380px] max-w-[94vw] flex-col items-center justify-between overflow-hidden rounded-2xl border border-slate-100 bg-white p-6 shadow-2xl"

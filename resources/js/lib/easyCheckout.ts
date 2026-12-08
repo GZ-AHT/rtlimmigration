@@ -309,7 +309,6 @@ function observeModal(
 
     const cleanup = () => {
         document.removeEventListener('click', handleGlobalClick, true);
-        window.removeEventListener('keydown', handleGlobalKeydown, true);
 
         if (activeObserver) {
             activeObserver.disconnect();
@@ -322,6 +321,7 @@ function observeModal(
         }
     };
 
+    // Only the close icon closes the popup: not Escape, not a click outside.
     const handleGlobalClick = (event: MouseEvent) => {
         const target = event.target as HTMLElement | null;
         if (!target) {
@@ -350,33 +350,9 @@ function observeModal(
             cleanup();
             return;
         }
-
-        // Backdrop click outside modal dialog / card
-        const isBackdropClick =
-            target.classList.contains('tingle-modal') ||
-            target.classList.contains('shaz_back_overlay') ||
-            target.classList.contains('modal-backdrop') ||
-            (Boolean(target.closest('.tingle-modal')) &&
-                !target.closest('.tingle-modal-box')) ||
-            (target.classList.contains('modal') &&
-                !target.closest('.modal-dialog, .modal-content'));
-
-        if (isBackdropClick) {
-            event.preventDefault();
-            event.stopPropagation();
-            cleanup();
-            return;
-        }
-    };
-
-    const handleGlobalKeydown = (event: KeyboardEvent) => {
-        if (event.key === 'Escape') {
-            cleanup();
-        }
     };
 
     document.addEventListener('click', handleGlobalClick, true);
-    window.addEventListener('keydown', handleGlobalKeydown, true);
 
     activeObserver = new MutationObserver((mutations) => {
         // If this session has been cancelled, abort immediately and purge any nodes
