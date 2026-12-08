@@ -84,7 +84,14 @@ const roleLabel = computed(() => {
                     class="flex items-center gap-2.5 rounded-lg py-1 pr-1 text-left text-[13px] md:rounded-l-none md:border-l md:pl-[18px]"
                     aria-label="Account menu"
                 >
+                    <img
+                        v-if="user.avatar"
+                        :src="user.avatar"
+                        alt=""
+                        class="size-9 shrink-0 rounded-full object-cover"
+                    />
                     <span
+                        v-else
                         class="grid size-9 shrink-0 place-items-center rounded-full bg-accent font-bold text-accent-foreground"
                     >
                         {{ getInitials(user.name) }}
