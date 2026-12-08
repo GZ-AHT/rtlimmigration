@@ -10,6 +10,7 @@ use Carbon\CarbonInterface;
 use Database\Factories\UserFactory;
 use Illuminate\Auth\Notifications\ResetPassword as ResetPasswordNotification;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\Attributes\Appends;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -48,12 +49,15 @@ use Throwable;
  * @property string|null $last_login_ip
  * @property string|null $signature_path
  * @property bool $signature_enabled
+ * @property string|null $avatar_path
+ * @property-read string|null $avatar
  * @property CarbonInterface|null $deleted_at
  * @property CarbonInterface|null $created_at
  * @property CarbonInterface|null $updated_at
  */
 #[Fillable(['name', 'email', 'password', 'status'])]
-#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token', 'signature_path'])]
+#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token', 'signature_path', 'avatar_path'])]
+#[Appends(['avatar'])]
 class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
@@ -106,6 +110,18 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     protected function contactEmail(): Attribute
     {
         return Attribute::get(fn () => $this->original_email ?? $this->email);
+    }
+
+    /**
+     * Address of the profile photo, or null. The version changes with the file, so browsers drop the old one.
+     *
+     * @return Attribute<string|null, never>
+     */
+    protected function avatar(): Attribute
+    {
+        return Attribute::get(fn () => ($this->attributes['avatar_path'] ?? null) !== null
+            ? route('avatar.show', ['user' => $this->getKey(), 'v' => substr(md5($this->attributes['avatar_path']), 0, 8)], false)
+            : null);
     }
 
     /**

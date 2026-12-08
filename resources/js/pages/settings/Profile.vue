@@ -3,6 +3,7 @@ import { Form, Head, usePage } from '@inertiajs/vue3';
 import { Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
+import AvatarCard from '@/components/settings/AvatarCard.vue';
 import SignatureCard from '@/components/settings/SignatureCard.vue';
 import DeleteUser from '@/components/DeleteUser.vue';
 import Heading from '@/components/Heading.vue';
@@ -35,6 +36,8 @@ const user = computed(() => page.props.auth.user);
     <Head title="Profile settings" />
 
     <h1 class="sr-only">Profile settings</h1>
+
+    <AvatarCard class="mb-8" />
 
     <div class="flex flex-col space-y-6">
         <Heading
