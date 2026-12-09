@@ -3,6 +3,7 @@ import { router } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import { toast } from 'vue-sonner';
 import PanelCard from '@/components/panel/PanelCard.vue';
+import SignatureCropper from '@/components/settings/SignatureCropper.vue';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { destroy, store, update } from '@/routes/signature';
@@ -25,14 +26,19 @@ defineProps<{
 const input = ref<HTMLInputElement | null>(null);
 const busy = ref(false);
 const removeBackground = ref(true);
+const cropping = ref<File | null>(null);
 
-function upload(e: Event): void {
-    const file = (e.target as HTMLInputElement).files?.[0];
+function pick(e: Event): void {
+    cropping.value = (e.target as HTMLInputElement).files?.[0] ?? null;
 
-    if (!file) {
-        return;
+    // Allow choosing the same file again after cancelling.
+    if (input.value) {
+        input.value.value = '';
     }
+}
 
+function upload(file: File): void {
+    cropping.value = null;
     busy.value = true;
     router.post(
         store().url,
@@ -45,13 +51,7 @@ function upload(e: Event): void {
                     Object.values(errors)[0] ??
                         'Could not upload the signature.',
                 ),
-            onFinish: () => {
-                busy.value = false;
-
-                if (input.value) {
-                    input.value.value = '';
-                }
-            },
+            onFinish: () => (busy.value = false),
         },
     );
 }
@@ -75,7 +75,14 @@ function remove(): void {
                 : 'Printed above “Asst. Manager / Manager (Accounts)” on the receipts you confirm.'
         "
     >
-        <div class="flex flex-col gap-4">
+        <SignatureCropper
+            v-if="cropping"
+            :file="cropping"
+            :busy="busy"
+            @crop="upload"
+            @cancel="cropping = null"
+        />
+        <div v-else class="flex flex-col gap-4">
             <div
                 class="flex h-28 w-full max-w-sm shrink-0 items-center justify-center overflow-hidden rounded-lg border border-dashed bg-white p-2"
             >
@@ -116,7 +123,7 @@ function remove(): void {
                     accept="image/png,image/jpeg"
                     class="sr-only"
                     aria-label="Upload signature"
-                    @change="upload"
+                    @change="pick"
                 />
                 <Button
                     type="button"
