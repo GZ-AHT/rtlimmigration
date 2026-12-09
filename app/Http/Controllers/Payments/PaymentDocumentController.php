@@ -29,7 +29,10 @@ class PaymentDocumentController extends Controller
 
         $paymentRequest->load(['student.user', 'student.profile', 'type', 'file.country', 'requester', 'payments' => fn ($q) => $q->where('status', PaymentStatus::Confirmed->value)->with('method')]);
 
-        return Pdf::loadView('pdf.invoice', ['invoice' => $paymentRequest, 'company' => self::company($settings), 'copy' => self::copyLabel($paymentRequest->student)])
+        return Pdf::loadView('pdf.invoice', ['invoice' => $paymentRequest, 'company' => self::company($settings), 'copy' => self::copyLabel($paymentRequest->student), 'signatures' => [
+            // The applicant's signature prints on every copy of the invoice, as on the receipt.
+            'applicant' => Signature::dataUri($paymentRequest->student->user),
+        ]])
             ->setPaper('a4')
             ->download($paymentRequest->invoice_number.'.pdf');
     }
