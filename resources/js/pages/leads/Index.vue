@@ -49,7 +49,10 @@ const props = defineProps<{
         counselors: CounselorOption[];
     };
     canSeeAll: boolean;
-    urls: { create: string | null };
+    urls: {
+        create: string | null;
+        export: { xlsx: string; csv: string } | null;
+    };
 }>();
 
 const page = usePage();
@@ -112,6 +115,25 @@ const columns = computed<TableColumn<LeadRow>[]>(() => [
         format: (r) => formatDate(r.created_at),
     },
 ]);
+
+// Exports carry the current filters (and, on Contact inquiries, that source).
+function exportUrl(format: 'xlsx' | 'csv'): string {
+    const params = new URLSearchParams();
+
+    for (const [key, value] of Object.entries(filters)) {
+        if (value && key !== 'sort' && key !== 'direction') {
+            params.set(key, String(value));
+        }
+    }
+
+    if (isInquiries.value) {
+        params.set('source', 'website');
+    }
+
+    const query = params.toString();
+
+    return `${props.urls.export?.[format] ?? ''}${query ? `?${query}` : ''}`;
+}
 
 function onSort(key: string, direction: SortDirection): void {
     filters.sort = key;
@@ -190,8 +212,25 @@ function onSort(key: string, direction: SortDirection): void {
                     <AppIcon name="tune" :size="16" /> More
                 </Button>
             </template>
-            <template v-if="hasFilters" #actions>
+            <template v-if="hasFilters || urls.export" #actions>
                 <Button
+                    v-if="urls.export"
+                    as="a"
+                    variant="outline"
+                    size="sm"
+                    :href="exportUrl('xlsx')"
+                    ><AppIcon name="download" :size="16" /> Excel</Button
+                >
+                <Button
+                    v-if="urls.export"
+                    as="a"
+                    variant="outline"
+                    size="sm"
+                    :href="exportUrl('csv')"
+                    ><AppIcon name="download" :size="16" /> CSV</Button
+                >
+                <Button
+                    v-if="hasFilters"
                     variant="ghost"
                     size="sm"
                     @click="

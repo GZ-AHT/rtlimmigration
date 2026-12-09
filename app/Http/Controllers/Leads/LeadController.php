@@ -17,6 +17,7 @@ use App\Models\Service;
 use App\Models\User;
 use App\Support\CounselorDirectory;
 use App\Support\Presenters\LeadPresenter;
+use App\Support\Reports\ReportExporter;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,6 +25,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 /**
  * Lead management (REQ §7, §11.1). Mounted under /admin (Lead Manager,
@@ -53,42 +55,14 @@ class LeadController extends Controller
         Gate::authorize('viewAny', Lead::class);
 
         $user = $request->user();
-        $filters = $request->validate([
-            'search' => ['nullable', 'string', 'max:100'],
-            'tab' => ['nullable', Rule::in(['all', 'new', 'pending', 'closed'])],
-            'status' => ['nullable', Rule::enum(LeadStatus::class)],
-            'country' => ['nullable', 'integer'],
-            'service' => ['nullable', 'integer'],
-            'counselor' => ['nullable', 'string', 'max:20'],
-            'source' => ['nullable', Rule::enum(LeadSource::class)],
-            'follow_up' => ['nullable', Rule::in(['due', 'overdue'])],
-            'duplicates' => ['nullable', Rule::in(['1'])],
-            'sort' => ['nullable', Rule::in(self::SORTABLE)],
-            'direction' => ['nullable', Rule::in(['asc', 'desc'])],
-        ]) + $preset;
+        $filters = $this->filters($request) + $preset;
 
         $base = Lead::query()->visibleTo($user)->when($preset['source'] ?? null, fn (Builder $q, string $s) => $q->where('source', $s));
         $tab = $filters['tab'] ?? 'all';
 
         $leads = (clone $base)
             ->with(['country:id,name', 'service:id,name', 'counselor:id,name'])
-            ->when($filters['search'] ?? null, function (Builder $q, string $s) {
-                $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $s).'%';
-                $digits = preg_replace('/\D+/', '', $s) ?? '';
-                $q->where(fn (Builder $q) => $q->where('name', 'like', $like)
-                    ->orWhere('email', 'like', $like)
-                    ->orWhere('lead_number', 'like', $like)
-                    ->when(strlen($digits) >= 4, fn (Builder $q) => $q->orWhere('phone_normalized', 'like', "%{$digits}%")));
-            })
-            ->when($tab !== 'all', fn (Builder $q) => $this->applyTab($q, $tab))
-            ->when($filters['status'] ?? null, fn (Builder $q, string $s) => $q->where('status', $s))
-            ->when($filters['country'] ?? null, fn (Builder $q, int|string $c) => $q->where('country_id', $c))
-            ->when($filters['service'] ?? null, fn (Builder $q, int|string $s) => $q->where('service_id', $s))
-            ->when($filters['source'] ?? null, fn (Builder $q, string $s) => $q->where('source', $s))
-            ->when($filters['counselor'] ?? null, fn (Builder $q, string $c) => $c === 'unassigned' ? $q->whereNull('counselor_id') : $q->where('counselor_id', (int) $c))
-            ->when(($filters['follow_up'] ?? null) === 'overdue', fn (Builder $q) => $q->where('next_follow_up_at', '<', now()))
-            ->when(($filters['follow_up'] ?? null) === 'due', fn (Builder $q) => $q->where('next_follow_up_at', '<=', now()->endOfDay()))
-            ->when($filters['duplicates'] ?? null, fn (Builder $q) => $q->whereNotNull('duplicate_of_id'))
+            ->tap(fn (Builder $q) => $this->applyFilters($q, $filters, $tab))
             ->orderBy($filters['sort'] ?? 'created_at', $filters['direction'] ?? 'desc')
             ->orderByDesc('id')
             ->paginate(20)
@@ -122,9 +96,86 @@ class LeadController extends Controller
             'options' => $this->options($user, includeSource: $preset === []),
             'canSeeAll' => $user->can('leads.assign') || $user->can('leads.view-all'),
             'urls' => [
+                'export' => ($user->can('leads.assign') || $user->can('leads.view-all')) && $this->areaHas($request, 'leads.export') ? ['xlsx' => $this->areaRoute($request, 'leads.export', 'xlsx'), 'csv' => $this->areaRoute($request, 'leads.export', 'csv')] : null,
                 'create' => $user->can('create', Lead::class) && $this->areaHas($request, 'leads.create') ? $this->areaRoute($request, 'leads.create') : null,
             ],
         ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function filters(Request $request): array
+    {
+        return $request->validate([
+            'search' => ['nullable', 'string', 'max:100'],
+            'tab' => ['nullable', Rule::in(['all', 'new', 'pending', 'closed'])],
+            'status' => ['nullable', Rule::enum(LeadStatus::class)],
+            'country' => ['nullable', 'integer'],
+            'service' => ['nullable', 'integer'],
+            'counselor' => ['nullable', 'string', 'max:20'],
+            'source' => ['nullable', Rule::enum(LeadSource::class)],
+            'follow_up' => ['nullable', Rule::in(['due', 'overdue'])],
+            'duplicates' => ['nullable', Rule::in(['1'])],
+            'sort' => ['nullable', Rule::in(self::SORTABLE)],
+            'direction' => ['nullable', Rule::in(['asc', 'desc'])],
+        ]);
+    }
+
+    /**
+     * @param  Builder<Lead>  $query
+     * @param  array<string, mixed>  $filters
+     */
+    private function applyFilters(Builder $query, array $filters, string $tab): void
+    {
+        $query
+            ->when($filters['search'] ?? null, function (Builder $q, string $s) {
+                $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $s).'%';
+                $digits = preg_replace('/\D+/', '', $s) ?? '';
+                $q->where(fn (Builder $q) => $q->where('name', 'like', $like)
+                    ->orWhere('email', 'like', $like)
+                    ->orWhere('lead_number', 'like', $like)
+                    ->when(strlen($digits) >= 4, fn (Builder $q) => $q->orWhere('phone_normalized', 'like', "%{$digits}%")));
+            })
+            ->when($tab !== 'all', fn (Builder $q) => $this->applyTab($q, $tab))
+            ->when($filters['status'] ?? null, fn (Builder $q, string $s) => $q->where('status', $s))
+            ->when($filters['country'] ?? null, fn (Builder $q, int|string $c) => $q->where('country_id', $c))
+            ->when($filters['service'] ?? null, fn (Builder $q, int|string $s) => $q->where('service_id', $s))
+            ->when($filters['source'] ?? null, fn (Builder $q, string $s) => $q->where('source', $s))
+            ->when($filters['counselor'] ?? null, fn (Builder $q, string $c) => $c === 'unassigned' ? $q->whereNull('counselor_id') : $q->where('counselor_id', (int) $c))
+            ->when(($filters['follow_up'] ?? null) === 'overdue', fn (Builder $q) => $q->where('next_follow_up_at', '<', now()))
+            ->when(($filters['follow_up'] ?? null) === 'due', fn (Builder $q) => $q->where('next_follow_up_at', '<=', now()->endOfDay()))
+            ->when($filters['duplicates'] ?? null, fn (Builder $q) => $q->whereNotNull('duplicate_of_id'));
+    }
+
+    /** Leads as Excel or CSV: the same filters as the list, every matching row, never more than the user may see. */
+    public function export(Request $request, string $format, ReportExporter $exporter): SymfonyResponse
+    {
+        abort_unless(in_array($format, ['xlsx', 'csv'], true), 404);
+        Gate::authorize('viewAny', Lead::class);
+
+        $user = $request->user();
+        abort_unless($user->can('leads.assign') || $user->can('leads.view-all'), 403);
+
+        $filters = $this->filters($request);
+        $query = Lead::query()->visibleTo($user)->with(['country:id,name', 'service:id,name', 'counselor:id,name'])
+            ->tap(fn (Builder $q) => $this->applyFilters($q, $filters, $filters['tab'] ?? 'all'))
+            ->orderByDesc('created_at')->orderByDesc('id');
+
+        activity('leads')->causedBy($user)->withProperties(['format' => $format, 'filters' => array_filter($filters)])->log('Exported leads');
+
+        $rows = (function () use ($query) {
+            foreach ($query->lazyById() as $l) {
+                yield [
+                    $l->lead_number, $l->name, $l->email, $l->phone, $l->country?->name, $l->service?->name,
+                    $l->source->label(), $l->status->label(), $l->counselor?->name,
+                    $l->next_follow_up_at?->format('Y-m-d H:i'), $l->created_at?->format('Y-m-d H:i'),
+                ];
+            }
+        })();
+
+        return $exporter->download($format, 'Leads', now()->format('d M Y'),
+            ['Lead no.', 'Name', 'Email', 'Phone', 'Destination', 'Interest', 'Source', 'Status', 'Counselor', 'Next follow-up', 'Received'], $rows);
     }
 
     /** @param  Builder<Lead>  $query */

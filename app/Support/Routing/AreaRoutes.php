@@ -24,6 +24,7 @@ class AreaRoutes
     public static function leads(bool $withAdminActions): void
     {
         if ($withAdminActions) {
+            Route::get('leads/export/{format}', [Leads\LeadController::class, 'export'])->name('leads.export');
             Route::get('leads/create', [Leads\LeadController::class, 'create'])->name('leads.create');
             Route::post('leads', [Leads\LeadController::class, 'store'])->name('leads.store');
             Route::delete('leads/{lead}', [Leads\LeadController::class, 'destroy'])->name('leads.destroy');
