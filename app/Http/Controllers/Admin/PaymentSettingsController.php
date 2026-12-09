@@ -38,9 +38,11 @@ class PaymentSettingsController extends Controller
                 'default_amount' => $t->default_amount !== null ? Money::toDecimal($t->default_amount) : null,
                 'default_amount_label' => $t->default_amount !== null ? Money::format($t->default_amount) : null,
                 'generate_on_file_open' => $t->generate_on_file_open,
+                'receipt_line' => $t->receipt_line ?? '',
                 'is_active' => $t->is_active,
                 'in_use' => PaymentRequest::where('payment_type_id', $t->id)->exists(),
             ]),
+            'receiptRows' => collect(PaymentType::RECEIPT_ROWS)->map(fn ($label, $key) => ['value' => (string) $key, 'label' => $label])->values(),
         ]);
     }
 
@@ -144,6 +146,7 @@ class PaymentSettingsController extends Controller
             'description' => ['nullable', 'string', 'max:255'],
             'default_amount' => ['nullable', 'string', 'regex:/^\d{1,11}(\.\d{1,2})?$/'],
             'generate_on_file_open' => ['required', 'boolean'],
+            'receipt_line' => ['nullable', Rule::in(array_map('strval', array_keys(PaymentType::RECEIPT_ROWS)))],
             'is_active' => ['required', 'boolean'],
         ], ['slug.unique' => __('A payment type with this name already exists.'), 'default_amount.regex' => __('Enter an amount like 5000 or 5000.50.')]);
 
@@ -153,6 +156,7 @@ class PaymentSettingsController extends Controller
             'description' => $data['description'] ?? null,
             'default_amount' => filled($data['default_amount'] ?? null) ? Money::toMinor((string) $data['default_amount']) : null,
             'generate_on_file_open' => (bool) $data['generate_on_file_open'],
+            'receipt_line' => filled($data['receipt_line'] ?? null) ? $data['receipt_line'] : null,
             'is_active' => (bool) $data['is_active'],
         ];
     }

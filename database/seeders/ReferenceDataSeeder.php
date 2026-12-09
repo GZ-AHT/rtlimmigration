@@ -65,12 +65,20 @@ class ReferenceDataSeeder extends Seeder
 
         // REQ §12.2 payment types. No amounts are seeded: REQ says the
         // example fees are illustrative, so Admin sets real amounts.
-        $types = ['File Opening Fee', 'Registration Fee', 'Application Processing Fee', 'Document Verification Fee',
-            'University Application Fee', 'Admission Processing Fee', 'Visa Processing Fee', 'Medical Fee', 'Embassy Fee', 'Service Charge'];
+        // Fees that fill a printed money receipt row come first, in receipt order.
+        $receiptTypes = [
+            ['University Application Fee', '1'], ['Admission Processing Fee', '2'], ['Documentation Fee', '2'],
+            ['Custodian Fee', '3'], ['Visa Processing Fee', '4'], ['Service Charge', '5'],
+            ['Tuition / Course / Program Fee', '6'], ['Residentship / Petition-based', '7'],
+            ['Assessment Fee', 'assessment'], ['Case Fee', 'case_fee'], ['Settlement Fee', 'settlement_fee'],
+        ];
+        $otherTypes = [['File Opening Fee', null], ['Registration Fee', null], ['Application Processing Fee', null],
+            ['Document Verification Fee', null], ['Medical Fee', null], ['Embassy Fee', null]];
 
-        foreach ($types as $i => $name) {
+        foreach ([...$receiptTypes, ...$otherTypes] as $i => [$name, $line]) {
             PaymentType::firstOrCreate(['slug' => Str::slug($name)], [
                 'name' => $name,
+                'receipt_line' => $line,
                 'generate_on_file_open' => $name === 'File Opening Fee',
                 'sort_order' => ($i + 1) * 10,
             ]);
