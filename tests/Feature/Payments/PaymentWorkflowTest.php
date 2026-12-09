@@ -380,6 +380,11 @@ describe('settings', function () {
         raise($this);
         $this->actingAs($admin)->delete(route('admin.payment-types.destroy', $this->visaFee))->assertSessionHasErrors('type');
         $this->actingAs($this->counselor)->get(route('admin.payment-types.index'))->assertForbidden();
+
+        $reversed = PaymentType::query()->orderByDesc('id')->pluck('id')->all();
+        $this->actingAs($this->counselor)->put(route('admin.payment-types.reorder'), ['order' => $reversed])->assertForbidden();
+        $this->actingAs($admin)->put(route('admin.payment-types.reorder'), ['order' => $reversed])->assertSessionHasNoErrors();
+        $this->assertSame($reversed, PaymentType::query()->orderBy('sort_order')->pluck('id')->all());
     });
 
     it('lets Accounts maintain payment methods and their instructions', function () {

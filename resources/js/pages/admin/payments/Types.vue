@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { Head, router, useForm } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { toast } from 'vue-sonner';
+import SortableList from '@/components/cms/SortableList.vue';
 import ConfirmDialog from '@/components/panel/ConfirmDialog.vue';
-import DataTable from '@/components/panel/DataTable.vue';
+import EmptyState from '@/components/panel/EmptyState.vue';
 import FormField from '@/components/panel/FormField.vue';
 import PageHeader from '@/components/panel/PageHeader.vue';
 import PanelCard from '@/components/panel/PanelCard.vue';
@@ -11,8 +12,13 @@ import StatusBadge from '@/components/panel/StatusBadge.vue';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
-import { destroy, index, store, update } from '@/routes/admin/payment-types';
-import type { TableColumn } from '@/types';
+import {
+    destroy,
+    index,
+    reorder,
+    store,
+    update,
+} from '@/routes/admin/payment-types';
 
 type PaymentType = {
     id: number;
@@ -25,7 +31,14 @@ type PaymentType = {
     in_use: boolean;
 };
 
-defineProps<{ types: PaymentType[] }>();
+const props = defineProps<{ types: PaymentType[] }>();
+
+// Local copy so a dragged row moves at once, before the server answers.
+const list = ref([...props.types]);
+watch(
+    () => props.types,
+    (types) => (list.value = [...types]),
+);
 
 defineOptions({
     layout: { breadcrumbs: [{ title: 'Payment types', href: index() }] },
@@ -47,12 +60,6 @@ const nameError = computed(
         form.errors.name ??
         (form.errors as Record<string, string | undefined>).slug,
 );
-
-const columns: TableColumn<PaymentType>[] = [
-    { key: 'name', label: 'Fee type' },
-    { key: 'default_amount_label', label: 'Default amount', align: 'right' },
-    { key: 'is_active', label: 'Status', hideBelow: 'sm' },
-];
 
 function edit(type: PaymentType): void {
     editing.value = type;
@@ -81,6 +88,22 @@ function submit(): void {
     });
 }
 
+function saveOrder(items: PaymentType[]): void {
+    list.value = items;
+    router.put(
+        reorder().url,
+        { order: items.map((t) => t.id) },
+        {
+            preserveScroll: true,
+            preserveState: true,
+            onError: () => {
+                list.value = [...props.types];
+                toast.error('Could not save the new order.');
+            },
+        },
+    );
+}
+
 function remove(): void {
     if (!deleting.value) {
         return;
@@ -100,69 +123,77 @@ function remove(): void {
     <PageHeader
         eyebrow="Payment & accounts"
         title="Payment types"
-        description="The fees that can be raised against a student. Set a default amount to pre-fill new payment requests."
+        description="The fees that can be raised against a student. Set a default amount to pre-fill new payment requests. Drag to change the order they are listed in."
     />
 
     <div class="grid gap-4 lg:grid-cols-[minmax(0,1.8fr)_minmax(300px,1fr)]">
-        <PanelCard flush>
-            <DataTable
-                :columns="columns"
-                :rows="types"
-                caption="Payment types"
-                empty-title="No payment types yet"
+        <PanelCard class="self-start">
+            <EmptyState
+                v-if="list.length === 0"
+                title="No payment types yet"
+                icon="inbox"
+            />
+            <SortableList
+                v-else
+                :items="list"
+                label="Payment types"
+                @reorder="saveOrder"
             >
-                <template #cell-name="{ row }">
-                    <span class="block font-semibold text-foreground">{{
-                        row.name
-                    }}</span>
-                    <span
-                        v-if="row.description"
-                        class="block text-[11px] text-muted-foreground"
-                        >{{ row.description }}</span
-                    >
-                    <StatusBadge
-                        v-if="row.generate_on_file_open"
-                        class="mt-1"
-                        :label="
-                            row.default_amount
-                                ? 'Raised when a file opens'
-                                : 'On file open: needs an amount'
-                        "
-                        :tone="row.default_amount ? 'info' : 'warning'"
-                    />
+                <template #default="{ item }">
+                    <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+                        <div class="min-w-0 flex-1 basis-40">
+                            <span
+                                class="block text-[13px] font-semibold text-foreground"
+                                >{{ item.name }}</span
+                            >
+                            <span
+                                v-if="item.description"
+                                class="block text-[11px] text-muted-foreground"
+                                >{{ item.description }}</span
+                            >
+                            <StatusBadge
+                                v-if="item.generate_on_file_open"
+                                class="mt-1"
+                                :label="
+                                    item.default_amount
+                                        ? 'Raised when a file opens'
+                                        : 'On file open: needs an amount'
+                                "
+                                :tone="item.default_amount ? 'info' : 'warning'"
+                            />
+                        </div>
+                        <b
+                            v-if="item.default_amount_label"
+                            class="text-[13px] text-foreground"
+                            >{{ item.default_amount_label }}</b
+                        >
+                        <span v-else class="text-[13px] text-muted-foreground"
+                            >Not set</span
+                        >
+                        <StatusBadge
+                            :label="item.is_active ? 'Active' : 'Inactive'"
+                            :tone="item.is_active ? 'success' : 'neutral'"
+                        />
+                        <div class="inline-flex gap-1.5">
+                            <button
+                                type="button"
+                                class="tiny-action"
+                                @click="edit(item)"
+                            >
+                                Edit
+                            </button>
+                            <button
+                                v-if="!item.in_use"
+                                type="button"
+                                class="tiny-action"
+                                @click="deleting = item"
+                            >
+                                Delete
+                            </button>
+                        </div>
+                    </div>
                 </template>
-                <template #cell-default_amount_label="{ row }">
-                    <b
-                        v-if="row.default_amount_label"
-                        class="text-foreground"
-                        >{{ row.default_amount_label }}</b
-                    >
-                    <span v-else class="text-muted-foreground">Not set</span>
-                </template>
-                <template #cell-is_active="{ row }">
-                    <StatusBadge
-                        :label="row.is_active ? 'Active' : 'Inactive'"
-                        :tone="row.is_active ? 'success' : 'neutral'"
-                    />
-                </template>
-                <template #actions="{ row }">
-                    <button
-                        type="button"
-                        class="tiny-action"
-                        @click="edit(row)"
-                    >
-                        Edit
-                    </button>
-                    <button
-                        v-if="!row.in_use"
-                        type="button"
-                        class="tiny-action"
-                        @click="deleting = row"
-                    >
-                        Delete
-                    </button>
-                </template>
-            </DataTable>
+            </SortableList>
         </PanelCard>
 
         <PanelCard

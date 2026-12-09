@@ -72,6 +72,7 @@ Route::middleware(['auth', 'verified', 'can:'.Area::Admin->accessPermission()])
         AreaRoutes::payments(finance: true);
         Route::get('payment-types', [Admin\PaymentSettingsController::class, 'types'])->name('payment-types.index');
         Route::post('payment-types', [Admin\PaymentSettingsController::class, 'storeType'])->name('payment-types.store');
+        Route::put('payment-types/order', [Admin\PaymentSettingsController::class, 'reorderTypes'])->name('payment-types.reorder');
         Route::put('payment-types/{type}', [Admin\PaymentSettingsController::class, 'updateType'])->name('payment-types.update');
         Route::delete('payment-types/{type}', [Admin\PaymentSettingsController::class, 'destroyType'])->name('payment-types.destroy');
         Route::get('payment-methods', [Admin\PaymentSettingsController::class, 'methods'])->name('payment-methods.index');
