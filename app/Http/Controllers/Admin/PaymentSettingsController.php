@@ -11,6 +11,7 @@ use App\Models\PaymentType;
 use App\Support\Money;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -59,6 +60,20 @@ class PaymentSettingsController extends Controller
 
         $type->update($this->typeData($request, $type));
         $this->toast(['type' => 'success', 'message' => __('Payment type updated.')]);
+
+        return back();
+    }
+
+    public function reorderTypes(Request $request): RedirectResponse
+    {
+        Gate::authorize('payment-types.manage');
+
+        $order = $request->validate(['order' => ['required', 'array'], 'order.*' => ['integer']])['order'];
+        DB::transaction(function () use ($order) {
+            foreach (array_values($order) as $i => $id) {
+                PaymentType::whereKey($id)->update(['sort_order' => ($i + 1) * 10]);
+            }
+        });
 
         return back();
     }
