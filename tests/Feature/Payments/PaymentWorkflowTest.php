@@ -468,6 +468,15 @@ describe('document copy label', function () {
         expect(view('pdf.invoice', ['invoice' => $invoice, 'company' => $company, 'copy' => 'FILE COPY'])->render())->toContain('FILE COPY');
     });
 
+    it('prints the applicant signature on the invoice only while it is switched on', function () {
+        $invoice = raise($this)->load(['student.user', 'student.profile', 'type', 'file.country', 'payments']);
+        $company = ['name' => 'RTL', 'tagline' => null, 'address' => null, 'phone' => null, 'email' => null];
+        $html = fn (?string $sig) => view('pdf.invoice', ['invoice' => $invoice, 'company' => $company, 'copy' => 'APPLICANT’S COPY', 'signatures' => ['applicant' => $sig]])->render();
+
+        expect($html(null))->not->toContain('Applicant signature')
+            ->and($html('data:image/png;base64,AAAA'))->toContain('alt="Applicant signature"');
+    });
+
     it('fills the receipt row its payment type is linked to, or Others', function () {
         $company = ['name' => 'RTL', 'tagline' => null, 'address' => null, 'phone' => null, 'email' => null];
         $render = fn () => view('pdf.invoice', [
