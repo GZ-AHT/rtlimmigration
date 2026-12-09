@@ -7,6 +7,7 @@ import ConfirmDialog from '@/components/panel/ConfirmDialog.vue';
 import EmptyState from '@/components/panel/EmptyState.vue';
 import FormField from '@/components/panel/FormField.vue';
 import PageHeader from '@/components/panel/PageHeader.vue';
+import SelectInput from '@/components/panel/SelectInput.vue';
 import PanelCard from '@/components/panel/PanelCard.vue';
 import StatusBadge from '@/components/panel/StatusBadge.vue';
 import { Button } from '@/components/ui/button';
@@ -19,6 +20,7 @@ import {
     store,
     update,
 } from '@/routes/admin/payment-types';
+import type { Option } from '@/types';
 
 type PaymentType = {
     id: number;
@@ -27,11 +29,15 @@ type PaymentType = {
     default_amount: string | null;
     default_amount_label: string | null;
     generate_on_file_open: boolean;
+    receipt_line: string;
     is_active: boolean;
     in_use: boolean;
 };
 
-const props = defineProps<{ types: PaymentType[] }>();
+const props = defineProps<{
+    types: PaymentType[];
+    receiptRows: Option[];
+}>();
 
 // Local copy so a dragged row moves at once, before the server answers.
 const list = ref([...props.types]);
@@ -51,6 +57,7 @@ const form = useForm({
     description: '',
     default_amount: '',
     generate_on_file_open: false,
+    receipt_line: '',
     is_active: true,
 });
 
@@ -68,6 +75,7 @@ function edit(type: PaymentType): void {
     form.description = type.description ?? '';
     form.default_amount = type.default_amount ?? '';
     form.generate_on_file_open = type.generate_on_file_open;
+    form.receipt_line = type.receipt_line;
     form.is_active = type.is_active;
 }
 
@@ -82,6 +90,7 @@ function submit(): void {
         ...d,
         description: d.description || null,
         default_amount: d.default_amount || null,
+        receipt_line: d.receipt_line || null,
     })).submit(editing.value ? update(editing.value.id) : store(), {
         preserveScroll: true,
         onSuccess: cancelEdit,
@@ -150,6 +159,15 @@ function remove(): void {
                                 v-if="item.description"
                                 class="block text-[11px] text-muted-foreground"
                                 >{{ item.description }}</span
+                            >
+                            <span
+                                class="block text-[11px] text-muted-foreground"
+                                >Receipt row:
+                                {{
+                                    receiptRows.find(
+                                        (r) => r.value === item.receipt_line,
+                                    )?.label ?? 'Others'
+                                }}</span
                             >
                             <StatusBadge
                                 v-if="item.generate_on_file_open"
@@ -241,6 +259,21 @@ function remove(): void {
                         placeholder="e.g. 5000"
                         :aria-invalid="invalid"
                         :aria-describedby="describedBy"
+                    />
+                </FormField>
+                <FormField
+                    v-slot="{ id, invalid, describedBy }"
+                    label="Money receipt row"
+                    hint="The row filled on the receipt when this fee is paid."
+                    :error="form.errors.receipt_line"
+                >
+                    <SelectInput
+                        :id="id"
+                        v-model="form.receipt_line"
+                        :options="receiptRows"
+                        placeholder="Others"
+                        :invalid="invalid"
+                        :described-by="describedBy"
                     />
                 </FormField>
                 <label class="flex items-start gap-2.5 text-[13px]">

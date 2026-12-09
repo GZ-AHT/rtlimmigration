@@ -467,6 +467,24 @@ describe('document copy label', function () {
 
         expect(view('pdf.invoice', ['invoice' => $invoice, 'company' => $company, 'copy' => 'FILE COPY'])->render())->toContain('FILE COPY');
     });
+
+    it('fills the receipt row its payment type is linked to, or Others', function () {
+        $company = ['name' => 'RTL', 'tagline' => null, 'address' => null, 'phone' => null, 'email' => null];
+        $render = fn () => view('pdf.invoice', [
+            'invoice' => raise($this)->load(['student.user', 'student.profile', 'type', 'file.country', 'payments']),
+            'company' => $company, 'copy' => 'FILE COPY',
+        ])->render();
+
+        // Visa Processing Fee is linked to row 04; the amount lands beside it, not in Others.
+        expect($render())->toMatch('/Visa Processing Expenses<\/td>\s*<td class="r">BDT/')
+            ->and($render())->toMatch('/Others<\/td>\s*<td class="r"><\/td>/');
+
+        $this->visaFee->update(['receipt_line' => 'case_fee']);
+        expect($render())->toMatch('/Case Fee :<\/td>\s*<td class="r">BDT/');
+
+        $this->visaFee->update(['receipt_line' => null]);
+        expect($render())->toMatch('/Others — Visa Processing Fee<\/td>\s*<td class="r">BDT/');
+    });
 });
 
 it('gives the student and Accounts a statement of account, but no one else', function () {

@@ -1,5 +1,6 @@
 @php
     use App\Enums\PaymentMethodKind;
+    use App\Models\PaymentType;
     use App\Support\Money;
 
     $request = $payment->request;
@@ -7,19 +8,9 @@
     $kind = $payment->method->kind;
     $date = $payment->confirmed_at ?? $payment->paid_on;
 
-    // Which printed line this payment belongs to (1-8).
-    $line = match ($request->type->slug) {
-        'university-application-fee' => 1,
-        'admission-processing-fee' => 2,
-        'visa-processing-fee' => 4,
-        'service-charge' => 5,
-        default => 8,
-    };
-    $particulars = [
-        1 => 'University / College / School Application', 2 => 'Documentation Fee', 3 => 'Custodian Fee',
-        4 => 'Visa Processing Expenses', 5 => 'Service Charges', 6 => 'Tuition / Course / Program Fee',
-        7 => 'Residentship / Petition-based',
-    ];
+    // Which printed row this fee fills: 1-7, assessment, case_fee, settlement_fee, or 'others'.
+    $line = $request->type->receipt_line ?? 'others';
+    $particulars = PaymentType::RECEIPT_ROWS;
     $amount = Money::plain($payment->amount, $payment->currency);
     $img = fn (string $f) => public_path('images/receipt/'.$f);
     $address = collect([$profile?->address_line, $profile?->city, $profile?->country])->filter()->implode(', ');
@@ -81,19 +72,24 @@
 
         <table class="lines" style="margin-top:8pt;">
             <tr><th style="width:36pt;">S/L</th><th style="width:34pt;"></th><th>PARTICULARS</th><th style="width:100pt;">AMOUNT</th><th style="width:78pt;">REMARKS</th></tr>
-            @foreach ($particulars as $n => $label)
+            @foreach (array_slice($particulars, 0, 7, true) as $n => $label)
                 <tr>
                     <td class="c">{{ str_pad($n, 2, '0', STR_PAD_LEFT) }}</td>
                     @if ($n === 1)<td rowspan="5" class="c" style="color:#e31e24;font-weight:bold;font-size:9pt;">Non-<br>Refundable</td>@elseif ($n > 5)<td></td>@endif
                     <td>{{ $label }}</td>
-                    <td class="r">{{ $line === $n ? $amount : '' }}</td>
-                    <td style="font-size:8pt;">{{ $line === $n ? $request->invoice_number : "" }}</td>
+                    <td class="r">{{ $line === (string) $n ? $amount : '' }}</td>
+                    <td style="font-size:8pt;">{{ $line === (string) $n ? $request->invoice_number : "" }}</td>
                 </tr>
             @endforeach
-            <tr><td rowspan="3"></td><td rowspan="3"></td><td class="r">Assessment :</td><td></td><td></td></tr>
-            <tr><td class="r">Case Fee :</td><td></td><td></td></tr>
-            <tr><td class="r">Settlement Fee :</td><td></td><td></td></tr>
-            <tr><td class="c">08</td><td></td><td>Others{{ $line === 8 ? ' — '.$request->type->name : '' }}</td><td class="r">{{ $line === 8 ? $amount : '' }}</td><td>{{ $line === 8 ? $request->invoice_number : '' }}</td></tr>
+            @foreach (['assessment' => 'Assessment', 'case_fee' => 'Case Fee', 'settlement_fee' => 'Settlement Fee'] as $key => $label)
+                <tr>
+                    @if ($loop->first)<td rowspan="3"></td><td rowspan="3"></td>@endif
+                    <td class="r">{{ $label }} :</td>
+                    <td class="r">{{ $line === $key ? $amount : '' }}</td>
+                    <td style="font-size:8pt;">{{ $line === $key ? $request->invoice_number : '' }}</td>
+                </tr>
+            @endforeach
+            <tr><td class="c">08</td><td></td><td>Others{{ $line === 'others' ? ' — '.$request->type->name : '' }}</td><td class="r">{{ $line === 'others' ? $amount : '' }}</td><td>{{ $line === 'others' ? $request->invoice_number : '' }}</td></tr>
             <tr class="sub"><td></td><td></td><td class="r">Sub Total</td><td class="r">{{ $amount }}</td><td></td></tr>
         </table>
 
