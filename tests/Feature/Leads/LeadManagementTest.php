@@ -280,3 +280,26 @@ it('lets only lead.delete holders delete, softly', function () {
 
     expect(Lead::withTrashed()->find($lead->id)->trashed())->toBeTrue();
 });
+
+describe('export', function () {
+    it('lets a lead manager download the filtered leads as CSV or Excel', function () {
+        makeLead(['name' => 'Exported One']);
+        makeLead(['name' => '=HYPERLINK("x")']);
+        $manager = $this->userWithRole(Role::LeadManager);
+
+        $csv = $this->actingAs($manager)->get(route('admin.leads.export', ['format' => 'csv']));
+        $csv->assertOk()->assertDownload();
+        $body = $csv->streamedContent();
+        expect($body)->toContain('Lead no.')->toContain('Exported One')->toContain("'=HYPERLINK");
+
+        $filtered = $this->actingAs($manager)->get(route('admin.leads.export', ['format' => 'csv', 'search' => 'Exported']))->streamedContent();
+        expect($filtered)->toContain('Exported One')->not->toContain('HYPERLINK');
+
+        $this->actingAs($manager)->get(route('admin.leads.export', ['format' => 'xlsx']))->assertOk()->assertDownload();
+        $this->actingAs($manager)->get(route('admin.leads.export', ['format' => 'pdf']))->assertNotFound();
+    });
+
+    it('does not let counselors export', function () {
+        $this->actingAs(counselor())->get('/counselor/leads/export/csv')->assertNotFound();
+    });
+});
