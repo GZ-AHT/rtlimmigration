@@ -12,8 +12,8 @@ import SiteArrow from '@/components/website/SiteArrow.vue';
 
 /**
  * Figma "Header" (node 12:5): dark contact strip, wordmark, main
- * navigation with a red underline on the current page, and the
- * "Apply now" button. Links come from Website CMS → Menus; the strip, the
+ * navigation and the "Apply now" button. On desktop the navigation is a
+ * dark pill bar with fly-out submenus. Links come from Website CMS → Menus; the strip, the
  * login link, the button and stickiness from Site settings → Header.
  */
 const page = usePage();
@@ -37,6 +37,54 @@ function toggleMobileSubmenu(label: string): void {
 const active = (item: MenuLink): boolean =>
     isCurrent(item.href, page.url) ||
     item.children.some((child) => isCurrent(child.href, page.url));
+
+/** Desktop menu item: a soft highlight on hover, a solid pill when current. */
+const navItem = (current: boolean): string =>
+    [
+        'flex h-10 cursor-pointer items-center gap-1 px-3 text-[14px] leading-[16.8px] whitespace-nowrap',
+        'transition-[background-color,color,border-radius,transform] duration-300 ease-out active:scale-95',
+        'outline-none focus-visible:ring-2 focus-visible:ring-white/70 motion-reduce:transition-none',
+        current
+            ? 'rounded-full bg-[#222328] font-semibold text-white'
+            : 'rounded-2xl font-medium text-[#c4c6cb] hover:bg-[#2f3035] hover:text-white',
+    ].join(' ');
+
+// Submenus open on mouse-over; the short delay forgives a pointer that slips off.
+let closeTimer = 0;
+
+function hoverOpen(label: string, event: PointerEvent): void {
+    if (event.pointerType !== 'mouse') {
+        return;
+    }
+
+    window.clearTimeout(closeTimer);
+    openDropdown.value = label;
+}
+
+function hoverClose(event: PointerEvent): void {
+    if (event.pointerType !== 'mouse') {
+        return;
+    }
+
+    window.clearTimeout(closeTimer);
+    closeTimer = window.setTimeout(() => (openDropdown.value = null), 180);
+}
+
+/** Touch and keyboard toggle; a mouse click never shuts what hovering opened. */
+function toggleDropdown(label: string, event: MouseEvent): void {
+    const mouse =
+        event.detail > 0 && window.matchMedia('(hover: hover)').matches;
+
+    openDropdown.value = !mouse && openDropdown.value === label ? null : label;
+}
+
+function leaveDropdown(event: FocusEvent): void {
+    const item = event.currentTarget as HTMLElement;
+
+    if (!item.contains(event.relatedTarget as Node | null)) {
+        openDropdown.value = null;
+    }
+}
 
 function closeAll(): void {
     open.value = false;
@@ -156,6 +204,7 @@ watch(open, (value) => {
 onBeforeUnmount(() => {
     window.removeEventListener('scroll', onScroll);
     window.cancelAnimationFrame(frame);
+    window.clearTimeout(closeTimer);
     document.body.style.overflow = '';
     document.removeEventListener('keydown', onKey);
 });
@@ -295,75 +344,105 @@ onBeforeUnmount(() => {
                     class="ml-auto hidden h-full xl:ml-11.75 xl:flex"
                     aria-label="Main"
                 >
-                    <ul class="flex h-full items-center gap-5.25">
+                    <ul
+                        class="flex items-center gap-0.5 self-center rounded-full bg-[#3d3e43] p-1"
+                    >
                         <li
                             v-for="item in items"
                             :key="item.label"
-                            class="relative flex h-full items-center"
+                            class="relative"
                         >
-                            <template v-if="item.children.length">
+                            <div
+                                v-if="item.children.length"
+                                @pointerenter="hoverOpen(item.label, $event)"
+                                @pointerleave="hoverClose"
+                                @focusout="leaveDropdown"
+                            >
                                 <button
                                     type="button"
-                                    class="flex h-full items-center gap-1 px-0.75 text-[14px] leading-[16.8px]"
-                                    :class="
-                                        active(item)
-                                            ? 'font-semibold text-site-red'
-                                            : 'font-medium text-site-ink hover:text-site-red'
-                                    "
+                                    :class="[
+                                        navItem(active(item)),
+                                        !active(item) &&
+                                            openDropdown === item.label &&
+                                            'bg-[#2f3035] text-white',
+                                    ]"
                                     :aria-expanded="openDropdown === item.label"
-                                    @click="
-                                        openDropdown =
-                                            openDropdown === item.label
-                                                ? null
-                                                : item.label
-                                    "
+                                    @click="toggleDropdown(item.label, $event)"
                                 >
                                     {{ item.label }}
-                                    <AppIcon name="expand_more" :size="18" />
+                                    <AppIcon
+                                        name="expand_more"
+                                        :size="18"
+                                        class="transition-transform duration-300 motion-reduce:transition-none"
+                                        :class="
+                                            openDropdown === item.label &&
+                                            'rotate-180'
+                                        "
+                                    />
                                 </button>
-                                <ul
-                                    v-show="openDropdown === item.label"
-                                    class="absolute top-[calc(100%-14px)] left-0 z-50 min-w-57.5 rounded-2xl border border-site-warm-line bg-white p-2 shadow-[0_12px_30px_rgba(0,0,0,0.12)]"
+                                <Transition
+                                    enter-active-class="transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+                                    enter-from-class="-translate-y-2 scale-95 opacity-0"
+                                    leave-active-class="transition-[opacity,transform] duration-200 ease-in motion-reduce:transition-none"
+                                    leave-to-class="-translate-y-1 scale-95 opacity-0"
                                 >
-                                    <li
-                                        v-for="child in item.children"
-                                        :key="child.label"
+                                    <!-- The top padding bridges the gap, so the pointer can reach the panel. -->
+                                    <div
+                                        v-show="openDropdown === item.label"
+                                        class="absolute top-full left-0 z-50 origin-top-left pt-3"
                                     >
-                                        <SiteLink
-                                            :href="child.href"
-                                            :new-tab="child.new_tab"
-                                            class="block rounded-[10px] px-3 py-2.5 text-[14px] font-medium hover:bg-site-sand"
-                                            :class="
-                                                isCurrent(child.href, page.url)
-                                                    ? 'text-site-red'
-                                                    : 'text-site-ink'
-                                            "
-                                            @click="openDropdown = null"
-                                            >{{ child.label }}</SiteLink
+                                        <ul
+                                            class="flex min-w-57.5 flex-col gap-0.5 rounded-3xl bg-[#3d3e43] p-1.5 shadow-[0_18px_40px_rgba(15,23,42,0.28)]"
                                         >
-                                    </li>
-                                </ul>
-                            </template>
+                                            <li
+                                                v-for="(
+                                                    child, index
+                                                ) in item.children"
+                                                :key="child.label"
+                                                class="transition-[opacity,transform] duration-300 ease-out motion-reduce:transition-none"
+                                                :class="
+                                                    openDropdown !==
+                                                        item.label &&
+                                                    '-translate-x-2 opacity-0'
+                                                "
+                                                :style="{
+                                                    transitionDelay:
+                                                        openDropdown ===
+                                                        item.label
+                                                            ? `${index * 35}ms`
+                                                            : '0ms',
+                                                }"
+                                            >
+                                                <SiteLink
+                                                    :href="child.href"
+                                                    :new-tab="child.new_tab"
+                                                    class="w-full text-left"
+                                                    :class="
+                                                        navItem(
+                                                            isCurrent(
+                                                                child.href,
+                                                                page.url,
+                                                            ),
+                                                        )
+                                                    "
+                                                    @click="openDropdown = null"
+                                                    >{{ child.label }}</SiteLink
+                                                >
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </Transition>
+                            </div>
                             <SiteLink
                                 v-else
                                 :href="item.href"
                                 :new-tab="item.new_tab"
-                                class="flex h-full items-center px-0.75 text-[14px] leading-[16.8px]"
-                                :class="
-                                    active(item)
-                                        ? 'font-semibold text-site-red'
-                                        : 'font-medium text-site-ink hover:text-site-red'
-                                "
+                                :class="navItem(active(item))"
                                 :aria-current="
                                     active(item) ? 'page' : undefined
                                 "
                                 >{{ item.label }}</SiteLink
                             >
-                            <span
-                                v-if="active(item)"
-                                class="absolute bottom-3.25 left-0 h-0.75 w-9 rounded-[1.5px] bg-site-red"
-                                aria-hidden="true"
-                            />
                         </li>
                     </ul>
                 </nav>
