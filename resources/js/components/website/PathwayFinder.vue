@@ -81,7 +81,7 @@ const fieldLabel =
     'block text-[11px] leading-[13px] font-semibold text-site-muted uppercase';
 const selectBox = computed(() =>
     [
-        'mt-[10px] flex h-[30px] items-center max-lg:mt-0.5 max-lg:h-7 max-lg:text-[15px]',
+        'mt-[10px] flex h-[30px] items-center max-lg:mt-1.5 max-lg:h-7 max-lg:text-[15px]',
         bar.value
             ? 'text-[17px] leading-[22px]'
             : 'text-[16px] leading-[20.8px]',
@@ -101,18 +101,22 @@ const selectBox = computed(() =>
         aria-label="Find your pathway"
         @submit.prevent="find"
     >
-        <CollapsibleFilter :count="filterCount" :summary="activeTab.label">
+        <CollapsibleFilter
+            expanded
+            :count="filterCount"
+            :summary="activeTab.label"
+        >
             <div
                 class="flex items-center gap-2"
                 :class="
                     bar
-                        ? 'h-[50px] max-lg:h-auto max-lg:px-3 max-lg:pt-1 max-lg:pb-2.5'
-                        : 'border-b border-site-tab-line pb-[10px] max-lg:border-0 max-lg:px-3 max-lg:pt-1 max-lg:pb-2.5'
+                        ? 'h-[50px] max-lg:h-auto max-lg:px-4 max-lg:pt-1 max-lg:pb-4'
+                        : 'border-b border-site-tab-line pb-[10px] max-lg:border-0 max-lg:px-4 max-lg:pt-1 max-lg:pb-4'
                 "
             >
                 <div
                     ref="tabList"
-                    class="flex flex-1 overflow-x-auto max-lg:no-scrollbar max-lg:snap-x max-lg:gap-1.5 max-lg:scroll-smooth"
+                    class="flex flex-1 overflow-x-auto max-lg:no-scrollbar max-lg:snap-x max-lg:gap-2 max-lg:scroll-smooth"
                     :class="
                         bar
                             ? 'h-full max-lg:h-auto'
@@ -127,7 +131,7 @@ const selectBox = computed(() =>
                         type="button"
                         role="tab"
                         :aria-selected="i === tab"
-                        class="shrink-0 text-left text-[15px] leading-[19.5px] whitespace-nowrap transition-colors max-lg:h-8 max-lg:snap-center max-lg:rounded-full max-lg:px-3.5 max-lg:text-center max-lg:text-[13px] max-lg:leading-none"
+                        class="shrink-0 text-left text-[15px] leading-[19.5px] whitespace-nowrap transition-colors max-lg:h-9 max-lg:snap-center max-lg:rounded-full max-lg:px-4 max-lg:text-center max-lg:text-[13px] max-lg:leading-none"
                         :class="[
                             bar
                                 ? ['h-full px-[26px]', BAR_WIDTHS[i]]
@@ -168,12 +172,12 @@ const selectBox = computed(() =>
                 class="grid gap-5 lg:gap-0"
                 :class="
                     bar
-                        ? 'px-6 pt-5 max-lg:gap-2.5 max-lg:px-3 max-lg:pt-0 max-lg:pb-3 md:max-lg:grid-cols-2 lg:grid-cols-[401px_1fr_237px] lg:items-start lg:pt-[22px]'
-                        : 'px-3 pt-5 max-lg:gap-2.5 max-lg:pt-0 max-lg:pb-3 md:max-lg:grid-cols-2 lg:grid-cols-[400px_1fr_237px] lg:items-center lg:pt-[10px]'
+                        ? 'px-6 pt-5 max-lg:gap-3.5 max-lg:px-4 max-lg:pt-0 max-lg:pb-5 md:max-lg:grid-cols-2 lg:grid-cols-[401px_1fr_237px] lg:items-start lg:pt-[22px]'
+                        : 'px-3 pt-5 max-lg:gap-3.5 max-lg:px-4 max-lg:pt-0 max-lg:pb-5 md:max-lg:grid-cols-2 lg:grid-cols-[400px_1fr_237px] lg:items-center lg:pt-[10px]'
                 "
             >
                 <div
-                    class="relative max-lg:rounded-lg max-lg:bg-site-sand/60 max-lg:px-3 max-lg:py-2 lg:border-r lg:border-site-tab-line"
+                    class="relative max-lg:rounded-lg max-lg:bg-site-sand/60 max-lg:px-4 max-lg:py-3 lg:border-r lg:border-site-tab-line"
                     :class="
                         bar ? 'lg:pt-px lg:pb-[3px]' : 'lg:pt-[10px] lg:pr-6'
                     "
@@ -192,7 +196,7 @@ const selectBox = computed(() =>
                 </div>
                 <div
                     v-if="!activeTab.url"
-                    class="relative max-lg:rounded-lg max-lg:bg-site-sand/60 max-lg:px-3 max-lg:py-2"
+                    class="relative max-lg:rounded-lg max-lg:bg-site-sand/60 max-lg:px-4 max-lg:py-3"
                     :class="
                         bar
                             ? 'lg:pt-px lg:pl-[29px]'
@@ -215,7 +219,7 @@ const selectBox = computed(() =>
                 <button
                     type="submit"
                     data-fx="btn"
-                    class="flex h-[50px] items-center justify-center gap-2.5 bg-site-red px-5 text-[15px] font-semibold text-white transition-colors hover:bg-site-red-dark focus-visible:ring-4 focus-visible:ring-site-red/30 focus-visible:outline-none max-lg:h-11 max-lg:rounded-lg max-lg:text-[14px] md:max-lg:col-span-2 lg:justify-start"
+                    class="flex h-[50px] items-center justify-center gap-2.5 bg-site-red px-5 text-[15px] font-semibold text-white transition-colors hover:bg-site-red-dark focus-visible:ring-4 focus-visible:ring-site-red/30 focus-visible:outline-none max-lg:h-12 max-lg:rounded-lg max-lg:text-[14px] md:max-lg:col-span-2 lg:justify-start"
                     :class="
                         bar
                             ? 'rounded-site-btn'

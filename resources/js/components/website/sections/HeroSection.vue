@@ -194,7 +194,7 @@ onBeforeUnmount(() => window.clearInterval(timer));
             :tabs="data.finder_tabs"
             :help="data.finder_help"
             :records="records"
-            class="mt-10 max-sm:mt-6 lg:mt-[58px]"
+            class="mt-10 max-sm:mt-8 max-sm:mb-4 lg:mt-[58px]"
         />
     </div>
 </template>
