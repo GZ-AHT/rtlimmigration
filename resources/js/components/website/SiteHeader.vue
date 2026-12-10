@@ -7,6 +7,7 @@ import SiteButton from '@/components/website/SiteButton.vue';
 import SiteLink from '@/components/website/SiteLink.vue';
 import SocialIcons from '@/components/website/SocialIcons.vue';
 import SiteLogo from '@/components/website/SiteLogo.vue';
+import SlideToCall from '@/components/website/SlideToCall.vue';
 import { isCurrent, useSite } from '@/composables/useSite';
 import type { MenuLink } from '@/types/website';
 
@@ -796,7 +797,7 @@ onBeforeUnmount(() => {
                             </ul>
                         </nav>
 
-                        <!-- Drawer footer: sign in, then one bar for getting in touch. Phones have
+                        <!-- Drawer footer: sign in, then slide to call. Phones have
                              "Apply" in the header; tablets don't, so they keep it here. -->
                         <div
                             class="border-t border-site-line/80 bg-white p-4 shadow-[0_-10px_30px_rgba(15,23,42,0.06)]"
@@ -830,36 +831,11 @@ onBeforeUnmount(() => {
                                 </Link>
                             </div>
 
-                            <div
-                                v-if="
-                                    text('general', 'phone') ||
-                                    text('general', 'contact_email')
-                                "
-                                class="mt-3 flex items-center justify-between gap-2 rounded-full bg-site-surface py-1.5 pr-1.5 pl-5"
-                            >
-                                <span
-                                    class="truncate text-[13px] font-semibold text-site-ink"
-                                    >Talk to us</span
-                                >
-                                <div class="flex gap-1.5">
-                                    <a
-                                        v-if="text('general', 'phone')"
-                                        aria-label="Call us"
-                                        :href="`tel:${text('general', 'phone').replace(/\s/g, '')}`"
-                                        class="grid size-10 place-items-center rounded-full bg-site-red text-white transition-transform duration-200 active:scale-90 motion-reduce:transition-none"
-                                    >
-                                        <AppIcon name="call" :size="19" />
-                                    </a>
-                                    <a
-                                        v-if="text('general', 'contact_email')"
-                                        aria-label="Email us"
-                                        :href="`mailto:${text('general', 'contact_email')}`"
-                                        class="grid size-10 place-items-center rounded-full bg-site-ink text-white transition-transform duration-200 active:scale-90 motion-reduce:transition-none"
-                                    >
-                                        <AppIcon name="mail" :size="19" />
-                                    </a>
-                                </div>
-                            </div>
+                            <SlideToCall
+                                v-if="text('general', 'phone')"
+                                class="mt-3"
+                                :phone="text('general', 'phone')"
+                            />
                         </div>
                     </div>
                 </Transition>
