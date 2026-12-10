@@ -64,7 +64,7 @@ const columns = computed(() => [
             <div
                 class="grid gap-10 pt-12 pb-10 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.3fr] lg:gap-0 lg:pt-9.25 lg:pb-10.5 xl:grid-cols-[412px_246px_264px_1fr]"
             >
-                <div class="lg:pr-14">
+                <div class="lg:pr-6 xl:pr-14">
                     <SiteLogo dark />
                     <p
                         v-if="text('footer', 'description')"
@@ -179,8 +179,9 @@ const columns = computed(() => [
                 <NewsletterForm dark source="footer" />
             </div>
 
+            <!-- The extra space below keeps the floating buttons off these links. -->
             <div
-                class="flex flex-col gap-4 border-t border-[#3c3e43] py-6 text-[14px] leading-[1.5] text-site-soft-gray sm:text-[16px] lg:flex-row lg:items-center lg:justify-between lg:pt-6.75 lg:pb-9.25"
+                class="flex flex-col gap-4 border-t border-[#3c3e43] py-6 text-[14px] leading-[1.5] text-site-soft-gray sm:pb-24 sm:text-[16px] lg:flex-row lg:items-center lg:justify-between lg:pt-6.75"
             >
                 <p class="text-[14px] sm:text-[16px]">{{ copyright }}</p>
                 <div
