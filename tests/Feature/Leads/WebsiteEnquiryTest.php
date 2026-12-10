@@ -84,3 +84,31 @@ it('rate-limits the public form', function () {
 
     $this->post(route('enquiry.store'), enquiry(['email' => 'p6@example.com']))->assertTooManyRequests();
 });
+
+it('turns an Apply now popup submission into a lead with the academic details', function () {
+    Notification::fake();
+    $manager = $this->userWithRole(Role::LeadManager);
+
+    $this->post(route('apply.store'), [
+        'name' => 'Rafi Ahmed',
+        'phone' => '01806428212',
+        'last_academic' => 'HSC',
+        'proficiency' => ['IELTS', 'PTE'],
+        'description' => 'Interested in Australia.',
+    ])->assertRedirect()->assertSessionHasNoErrors();
+
+    $lead = Lead::sole();
+
+    expect($lead->source)->toBe(LeadSource::Website)
+        ->and($lead->email)->toBeNull()
+        ->and($lead->message)->toContain('Last academic: HSC', 'English proficiency: IELTS, PTE', 'Interested in Australia.');
+
+    Notification::assertSentTo($manager, NewLeadReceived::class);
+});
+
+it('validates the Apply now popup', function () {
+    $this->post(route('apply.store'), ['last_academic' => 'PhD', 'proficiency' => ['GRE']])
+        ->assertSessionHasErrors(['name', 'phone', 'last_academic', 'proficiency.0']);
+
+    expect(Lead::count())->toBe(0);
+});
