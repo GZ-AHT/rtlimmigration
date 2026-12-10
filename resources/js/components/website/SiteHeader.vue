@@ -163,16 +163,22 @@ function onKey(event: KeyboardEvent): void {
 }
 
 /**
- * Phones only (under 640px): a fixed glass header that folds into a floating
- * button while scrolling down and returns when scrolling up or at the top.
+ * Phones only (under 640px): a fixed glass header. Admins pick one of two
+ * designs: fold into a floating button while scrolling down (and return when
+ * scrolling up), or stay at the top all the time.
  * 'top' = original layout, 'shown' = nav bar only (strip tucked away),
- * 'hidden' = collapsed to the floating button. Only transforms and opacity
- * change, and a spacer keeps the page from jumping.
+ * 'hidden' = scrolling down. Only transforms and opacity change, and a spacer
+ * keeps the page from jumping.
  */
 const smart = computed(() => flag('header', 'sticky', true));
 const hasStrip = computed(() => flag('header', 'top_bar', true));
 const scrollMode = ref<'top' | 'shown' | 'hidden'>('top');
-const collapsed = computed(() => smart.value && scrollMode.value === 'hidden');
+const floating = computed(
+    () => smart.value && text('header', 'mobile_scroll') !== 'sticky',
+);
+const collapsed = computed(
+    () => floating.value && scrollMode.value === 'hidden',
+);
 // Tablet and desktop: the main bar is roomy at the top of the page and
 // tightens once you scroll (with a gap, so the page never jumps).
 const shrunk = ref(false);
@@ -265,7 +271,8 @@ onBeforeUnmount(() => {
             smart &&
                 'max-sm:fixed max-sm:inset-x-0 max-sm:top-0 max-sm:bg-white/80 max-sm:shadow-[0_8px_24px_rgba(15,23,42,0.1)] max-sm:ring-1 max-sm:ring-white/60 max-sm:backdrop-blur-[20px] max-sm:backdrop-saturate-150 max-sm:transition-[transform,opacity] max-sm:duration-300 max-sm:ease-[cubic-bezier(0.16,1,0.3,1)] max-sm:ring-inset motion-reduce:max-sm:transition-none',
             smart &&
-                scrollMode === 'shown' &&
+                scrollMode !== 'top' &&
+                !collapsed &&
                 hasStrip &&
                 'max-sm:-translate-y-8',
             collapsed &&
@@ -612,7 +619,7 @@ onBeforeUnmount(() => {
                         role="dialog"
                         aria-modal="true"
                         aria-label="Navigation Menu"
-                        class="fixed inset-y-0 left-0 flex w-full max-w-[340px] flex-col rounded-r-3xl bg-white shadow-2xl max-sm:w-[86%] sm:max-w-sm"
+                        class="fixed inset-y-0 left-0 flex w-full max-w-[340px] flex-col bg-white shadow-2xl max-sm:w-[86%] sm:max-w-sm"
                     >
                         <!-- Top drawer header -->
                         <div
@@ -883,7 +890,7 @@ onBeforeUnmount(() => {
 
     <!-- Collapsed state (phones): a small glass button that opens the same menu. -->
     <button
-        v-if="smart"
+        v-if="floating"
         type="button"
         class="fixed top-[max(0.75rem,env(safe-area-inset-top))] left-3 z-40 size-12 rounded-full bg-white/80 p-1 shadow-[0_8px_24px_rgba(15,23,42,0.18)] ring-1 ring-white/60 backdrop-blur-[20px] backdrop-saturate-150 transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ring-inset active:scale-90 motion-reduce:transition-none sm:hidden"
         :class="

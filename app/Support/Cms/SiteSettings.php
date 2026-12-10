@@ -47,6 +47,7 @@ class SiteSettings
                 'fields' => [
                     'top_bar' => ['type' => 'toggle', 'label' => 'Show the top bar (email, phone, address, login)'],
                     'sticky' => ['type' => 'toggle', 'label' => 'Keep the header visible while scrolling'],
+                    'mobile_scroll' => ['type' => 'select', 'label' => 'Phone header while scrolling', 'options' => ['button' => 'Fold into a menu button on the left', 'sticky' => 'Keep the header at the top'], 'hint' => 'Only changes phones, and needs the sticky header to be on.'],
                     'show_login' => ['type' => 'toggle', 'label' => 'Show the login link'],
                     'map_url' => ['type' => 'url', 'label' => 'Google Maps link for the top bar address', 'hint' => 'Paste the “Share” link from Google Maps. Blank shows the address as plain text.'],
                     'cta' => ['type' => 'link', 'label' => 'Header button'],
@@ -155,7 +156,7 @@ class SiteSettings
     public static function defaults(): array
     {
         return [
-            'header.top_bar' => true, 'header.sticky' => true, 'header.show_login' => true, 'header.apply_popup' => true,
+            'header.top_bar' => true, 'header.sticky' => true, 'header.show_login' => true, 'header.apply_popup' => true, 'header.mobile_scroll' => 'button',
             'header.cta' => ['label' => 'Apply now', 'url' => '/contact'],
             'footer.cta_title' => 'Your next chapter starts with a conversation.',
             'footer.cta_text' => 'Let’s find the right way forward, together.',
