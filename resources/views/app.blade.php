@@ -40,9 +40,15 @@
             }
         </style>
 
-        <link rel="icon" href="/favicon.ico" sizes="any">
-        <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+        {{-- An uploaded favicon (Site settings → Logo & branding) replaces the defaults. --}}
+        @php($icons = \App\Http\Middleware\ShareWebsiteData::icons())
+        @if ($icons['favicon'])
+            <link rel="icon" href="{{ $icons['favicon'] }}">
+        @else
+            <link rel="icon" href="/favicon.ico" sizes="any">
+            <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+        @endif
+        <link rel="apple-touch-icon" href="{{ $icons['apple'] ?? '/apple-touch-icon.png' }}">
 
         @fonts
 

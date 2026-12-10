@@ -311,9 +311,17 @@ onBeforeUnmount(() => {
                     />
                     <span>{{ text('general', 'phone') }}</span>
                 </a>
-                <span
+                <component
+                    :is="text('header', 'map_url') ? 'a' : 'span'"
                     v-if="text('general', 'address')"
-                    class="ml-auto hidden items-center gap-1.5 truncate text-white lg:inline-flex lg:w-55"
+                    :href="text('header', 'map_url') || undefined"
+                    :target="text('header', 'map_url') ? '_blank' : undefined"
+                    :rel="
+                        text('header', 'map_url')
+                            ? 'noopener noreferrer'
+                            : undefined
+                    "
+                    class="ml-auto hidden items-center gap-1.5 truncate text-white transition-colors duration-300 lg:inline-flex lg:w-55 [a&]:hover:text-white/75"
                 >
                     <AppIcon
                         name="location_on"
@@ -327,7 +335,7 @@ onBeforeUnmount(() => {
                             .join(',')
                             .trim()
                     }}</span>
-                </span>
+                </component>
                 <SocialIcons header class="hidden max-lg:ml-auto md:flex" />
                 <template v-if="flag('header', 'show_login', true)">
                     <Link
@@ -565,7 +573,10 @@ onBeforeUnmount(() => {
 
         <!-- Modern Mobile Navigation Drawer -->
         <Teleport to="body">
-            <div v-show="open" class="fixed inset-0 z-50 xl:hidden">
+            <div
+                class="fixed inset-0 z-50 xl:hidden"
+                :class="!open && 'pointer-events-none'"
+            >
                 <!-- Backdrop with smooth fade -->
                 <Transition
                     enter-active-class="transition-opacity duration-300 ease-out"
@@ -583,14 +594,12 @@ onBeforeUnmount(() => {
                     />
                 </Transition>
 
-                <!-- Drawer panel with smooth slide-in -->
+                <!-- Drawer panel: slides in from the left, and back out the same way. -->
                 <Transition
-                    enter-active-class="transition-[transform,opacity] duration-300 cubic-bezier(0.16, 1, 0.3, 1)"
-                    enter-from-class="translate-x-full max-sm:translate-x-0 max-sm:scale-90 max-sm:opacity-0"
-                    enter-to-class="translate-x-0 max-sm:scale-100 max-sm:opacity-100"
-                    leave-active-class="transition-[transform,opacity] duration-250 ease-in"
-                    leave-from-class="translate-x-0 max-sm:scale-100 max-sm:opacity-100"
-                    leave-to-class="translate-x-full max-sm:translate-x-0 max-sm:scale-90 max-sm:opacity-0"
+                    enter-active-class="transition-transform duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+                    enter-from-class="-translate-x-full"
+                    leave-active-class="transition-transform duration-300 ease-in motion-reduce:transition-none"
+                    leave-to-class="-translate-x-full"
                 >
                     <div
                         v-if="open"
@@ -598,7 +607,7 @@ onBeforeUnmount(() => {
                         role="dialog"
                         aria-modal="true"
                         aria-label="Navigation Menu"
-                        class="fixed inset-y-0 right-0 flex w-full max-w-[340px] flex-col bg-white shadow-2xl max-sm:inset-y-auto max-sm:top-3 max-sm:right-3 max-sm:left-3 max-sm:max-h-[calc(100dvh-1.5rem)] max-sm:w-auto max-sm:max-w-none max-sm:origin-top-left max-sm:overflow-hidden max-sm:rounded-3xl max-sm:bg-white/85 max-sm:ring-1 max-sm:ring-white/60 max-sm:backdrop-blur-[20px] max-sm:backdrop-saturate-150 sm:max-w-sm"
+                        class="fixed inset-y-0 left-0 flex w-full max-w-[340px] flex-col rounded-r-3xl bg-white shadow-2xl max-sm:w-[86%] sm:max-w-sm"
                     >
                         <!-- Top drawer header -->
                         <div
