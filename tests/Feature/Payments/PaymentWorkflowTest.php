@@ -477,6 +477,25 @@ describe('document copy label', function () {
             ->and($html('data:image/png;base64,AAAA'))->toContain('alt="Applicant signature"');
     });
 
+    it('adds the Accounts signature to the invoice once a payment is confirmed', function () {
+        Storage::disk('local')->put('signatures/accounts.png', 'accounts-ink');
+        $this->accounts->forceFill(['signature_path' => 'signatures/accounts.png', 'signature_enabled' => true])->save();
+
+        $data = new ArrayObject;
+        view()->composer('pdf.invoice', fn ($view) => $data->exchangeArray($view->getData()));
+        $invoice = raise($this);
+        $download = fn () => $this->actingAs($this->student->user)->get(route('portal.payments.invoice', $invoice))->assertOk();
+
+        $payment = pay($this, $invoice, '5000', 'SIGN-1');
+        $download();
+        expect($data['signatures']['accounts'])->toBeNull()->and($data['verifiedBy'])->toBeNull();
+
+        $this->actingAs($this->accounts)->patch(route('accounts.payments.confirm', $payment))->assertSessionHasNoErrors();
+        $download();
+        expect($data['signatures']['accounts'])->toBe('data:image/png;base64,'.base64_encode('accounts-ink'))
+            ->and($data['verifiedBy'])->toBe($this->accounts->name);
+    });
+
     it('fills the receipt row its payment type is linked to, or Others', function () {
         $company = ['name' => 'RTL', 'tagline' => null, 'address' => null, 'phone' => null, 'email' => null];
         $render = fn () => view('pdf.invoice', [
