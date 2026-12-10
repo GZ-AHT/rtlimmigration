@@ -457,10 +457,17 @@ onBeforeUnmount(() => {
 
                 <!-- Wrapped: the button sets its own display, so it can't be hidden directly. -->
 
-                <div v-if="cta" class="hidden xl:ml-auto xl:block">
-                    <SiteButton :href="cta.url" class="min-w-43.5">{{
-                        cta.label
-                    }}</SiteButton>
+                <!-- Framed like the menu bar: the same border and tint around a solid pill. -->
+                <div
+                    v-if="cta"
+                    class="hidden rounded-full border border-site-red/15 bg-site-red/5 p-1 xl:ml-auto xl:block"
+                >
+                    <SiteLink
+                        :href="cta.url"
+                        data-fx="btn"
+                        class="flex h-10 items-center justify-center rounded-full bg-site-red px-7 text-[16px] leading-[19.2px] font-semibold whitespace-nowrap text-white transition-[background-color,transform] duration-300 ease-out outline-none hover:bg-site-red-dark focus-visible:ring-2 focus-visible:ring-site-red/50 active:scale-95 motion-reduce:transition-none"
+                        >{{ cta.label }}</SiteLink
+                    >
                 </div>
 
                 <!-- Modern animated hamburger toggle -->
