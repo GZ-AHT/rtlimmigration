@@ -48,6 +48,7 @@ class SiteSettings
                     'top_bar' => ['type' => 'toggle', 'label' => 'Show the top bar (email, phone, address, login)'],
                     'sticky' => ['type' => 'toggle', 'label' => 'Keep the header visible while scrolling'],
                     'show_login' => ['type' => 'toggle', 'label' => 'Show the login link'],
+                    'map_url' => ['type' => 'url', 'label' => 'Google Maps link for the top bar address', 'hint' => 'Paste the “Share” link from Google Maps. Blank shows the address as plain text.'],
                     'cta' => ['type' => 'link', 'label' => 'Header button'],
                 ],
             ],
@@ -127,6 +128,10 @@ class SiteSettings
                 'fields' => [
                     'admin_mode' => ['type' => 'select', 'label' => 'Default admin appearance', 'options' => ['system' => 'Follow the device', 'light' => 'Light', 'dark' => 'Dark']],
                     'mobile_contact' => ['type' => 'select', 'label' => 'Phone contact buttons (Call, WhatsApp, Book, Live chat)', 'options' => ['bottom' => 'Bottom navigation bar', 'side' => 'Floating buttons on the right'], 'hint' => 'Only changes phones. Larger screens keep the buttons at the bottom right.'],
+                    'show_call' => ['type' => 'toggle', 'label' => 'Show the Call button (phones)'],
+                    'show_whatsapp' => ['type' => 'toggle', 'label' => 'Show the WhatsApp button (phones and desktop)'],
+                    'show_book' => ['type' => 'toggle', 'label' => 'Show the Book now button (phones)'],
+                    'show_chat' => ['type' => 'toggle', 'label' => 'Show the Live chat button (phones and desktop)'],
                     'button_style' => ['type' => 'select', 'label' => 'Button corners', 'options' => ['rounded' => 'Rounded (25px, default)', 'pill' => 'Pill', 'square' => 'Square']],
                 ],
             ],
@@ -168,7 +173,8 @@ class SiteSettings
             'seo.business_type' => 'ProfessionalService', 'seo.hreflang' => true, 'seo.sitemap_enabled' => true,
             'seo.default_title' => 'RTL Bangladesh | Immigration & Visa Advisory',
             'seo.publisher' => 'RTBL Group',
-            'theme.admin_mode' => 'system', 'theme.mobile_contact' => 'bottom', 'theme.button_style' => 'rounded',
+            'theme.admin_mode' => 'system', 'theme.mobile_contact' => 'bottom',
+            'theme.show_call' => true, 'theme.show_whatsapp' => true, 'theme.show_book' => true, 'theme.show_chat' => true, 'theme.button_style' => 'rounded',
         ];
     }
 

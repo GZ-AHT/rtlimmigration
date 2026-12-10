@@ -29,6 +29,25 @@ class ShareWebsiteData
         return $next($request);
     }
 
+    /**
+     * Uploaded browser icons for the page shell, null where none is set. Never
+     * fails, so a page can still render while the database is unavailable.
+     *
+     * @return array{favicon: string|null, apple: string|null}
+     */
+    public static function icons(): array
+    {
+        return rescue(function (): array {
+            $url = function (string $key): ?string {
+                $id = app(SettingsRepository::class)->get($key);
+
+                return is_numeric($id) ? (SectionHydrator::image(Media::query()->find((int) $id))['url'] ?? null) : null;
+            };
+
+            return ['favicon' => $url('branding.favicon'), 'apple' => $url('branding.apple_icon')];
+        }, ['favicon' => null, 'apple' => null], report: false);
+    }
+
     /** @return array<string, mixed> Logo and icon images from Site settings → Logo & branding. */
     public static function media(): array
     {

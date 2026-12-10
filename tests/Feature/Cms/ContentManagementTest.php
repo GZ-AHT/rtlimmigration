@@ -367,3 +367,28 @@ it('saves the header logo size and keeps it within the header', function () {
 
     $save(['logo_width' => 900, 'logo_height' => 200])->assertSessionHasErrors(['logo_width', 'logo_height']);
 });
+
+it('lets an admin hide individual website contact buttons', function () {
+    $this->actingAs($this->admin)->put(route('admin.cms.settings.update', 'theme'), [
+        'show_call' => false, 'show_whatsapp' => true, 'show_book' => false, 'show_chat' => true,
+    ])->assertSessionHasNoErrors();
+
+    expect(app(SettingsRepository::class)->public()['theme'])->toMatchArray(['show_call' => false, 'show_book' => false, 'show_whatsapp' => true]);
+});
+
+it('saves a Google Maps link for the top bar address, web addresses only', function () {
+    $save = fn (string $url) => $this->actingAs($this->admin)->put(route('admin.cms.settings.update', 'header'), ['map_url' => $url]);
+
+    $save('https://maps.app.goo.gl/abc123')->assertSessionHasNoErrors();
+    expect(app(SettingsRepository::class)->public()['header']['map_url'])->toBe('https://maps.app.goo.gl/abc123');
+
+    $save('javascript:alert(1)')->assertSessionHasErrors('map_url');
+});
+
+it('puts the uploaded favicon in place of the default browser icons', function () {
+    $this->get('/login')->assertSee('href="/favicon.svg"', false);
+
+    app(SettingsRepository::class)->set('branding.favicon', media()->id, public: true);
+
+    $this->get('/login')->assertSee('media/x.jpg', false)->assertDontSee('href="/favicon.svg"', false);
+});

@@ -2,7 +2,6 @@
 import { Head, usePage } from '@inertiajs/vue3';
 import { computed, watch } from 'vue';
 import NewsTicker from '@/components/website/NewsTicker.vue';
-import BackToTop from '@/components/website/BackToTop.vue';
 import SiteFooter from '@/components/website/SiteFooter.vue';
 import SiteHeader from '@/components/website/SiteHeader.vue';
 import ConsultationModal from '@/components/website/ConsultationModal.vue';
@@ -17,7 +16,7 @@ import type { ScrollAnimationConfig } from '@/lib/scrollAnimation';
  * WhatsApp / live chat buttons. Brand colours, fonts and button corners
  * come from Site settings → Logo & branding and Theme (REQ §21.5, §21.6).
  */
-const { text, media } = useSite();
+const { text } = useSite();
 
 // Scroll animation settings (Website CMS → Scroll animation): handed to the
 // animation script now and again whenever an admin saves new ones.
@@ -93,18 +92,6 @@ const theme = computed(() => {
 <template>
     <Head>
         <link
-            v-if="media?.favicon"
-            head-key="favicon"
-            rel="icon"
-            :href="media.favicon.url"
-        />
-        <link
-            v-if="media?.apple_icon"
-            head-key="apple-icon"
-            rel="apple-touch-icon"
-            :href="media.apple_icon.url"
-        />
-        <link
             v-if="fontHref"
             head-key="site-fonts"
             rel="stylesheet"
@@ -127,7 +114,6 @@ const theme = computed(() => {
         />
         <SiteLaunchers />
         <ConsultationModal />
-        <BackToTop />
         <Toaster
             :mobile-offset="{
                 bottom: 'calc(6.25rem + env(safe-area-inset-bottom))',
