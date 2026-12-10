@@ -249,7 +249,7 @@ onBeforeUnmount(() => {
         <!-- Contact and account strip -->
         <div
             v-if="flag('header', 'top_bar', true)"
-            class="bg-site-ink text-xs leading-[15.6px]"
+            class="bg-[#d80027] text-xs leading-[15.6px]"
         >
             <div
                 class="mx-auto flex h-9.5 max-w-360 items-center gap-3 px-4 max-sm:h-8 max-sm:px-3 sm:px-6 lg:px-24"
@@ -258,12 +258,12 @@ onBeforeUnmount(() => {
                     v-if="text('general', 'contact_email')"
                     :href="`mailto:${text('general', 'contact_email')}`"
                     translate="no"
-                    class="notranslate flex items-center gap-1.5 truncate font-medium text-white hover:text-site-blush sm:w-65.5"
+                    class="notranslate flex items-center gap-1.5 truncate font-medium text-white hover:text-white/75 sm:w-65.5"
                 >
                     <AppIcon
                         name="mail"
                         :size="14"
-                        class="shrink-0 text-site-red"
+                        class="shrink-0 text-white"
                     />
                     <span class="truncate">{{
                         text('general', 'contact_email')
@@ -273,23 +273,23 @@ onBeforeUnmount(() => {
                     v-if="text('general', 'phone')"
                     :href="`tel:${text('general', 'phone').replace(/\s/g, '')}`"
                     translate="no"
-                    class="notranslate hidden items-center gap-1.5 font-medium whitespace-nowrap text-white hover:text-site-blush sm:inline-flex"
+                    class="notranslate hidden items-center gap-1.5 font-medium whitespace-nowrap text-white hover:text-white/75 sm:inline-flex"
                 >
                     <AppIcon
                         name="call"
                         :size="14"
-                        class="shrink-0 text-site-red"
+                        class="shrink-0 text-white"
                     />
                     <span>{{ text('general', 'phone') }}</span>
                 </a>
                 <span
                     v-if="text('general', 'address')"
-                    class="ml-auto hidden items-center gap-1.5 truncate text-site-subtle lg:inline-flex lg:w-55"
+                    class="ml-auto hidden items-center gap-1.5 truncate text-white lg:inline-flex lg:w-55"
                 >
                     <AppIcon
                         name="location_on"
                         :size="14"
-                        class="shrink-0 text-site-red"
+                        class="shrink-0 text-white"
                     />
                     <span class="truncate">{{
                         text('general', 'address')
@@ -304,12 +304,12 @@ onBeforeUnmount(() => {
                     <Link
                         v-if="user"
                         href="/dashboard"
-                        class="ml-auto inline-flex items-center gap-1.5 font-medium whitespace-pre text-white hover:text-site-blush lg:ml-0 md:[[data-social]+&]:ml-3"
+                        class="ml-auto inline-flex items-center gap-1.5 font-medium whitespace-pre text-white hover:text-white/75 lg:ml-0 md:[[data-social]+&]:ml-3"
                     >
                         <AppIcon
                             name="account_circle"
                             :size="15"
-                            class="shrink-0 text-site-red"
+                            class="shrink-0 text-white"
                         />
                         <span>My account</span>
                         <SiteArrow class="ml-1" />
@@ -317,12 +317,12 @@ onBeforeUnmount(() => {
                     <Link
                         v-else
                         href="/login"
-                        class="ml-auto inline-flex items-center gap-1.5 font-medium whitespace-pre text-white hover:text-site-blush lg:ml-0 md:[[data-social]+&]:ml-3"
+                        class="ml-auto inline-flex items-center gap-1.5 font-medium whitespace-pre text-white hover:text-white/75 lg:ml-0 md:[[data-social]+&]:ml-3"
                     >
                         <AppIcon
                             name="login"
                             :size="15"
-                            class="shrink-0 text-site-red"
+                            class="shrink-0 text-white"
                         />
                         <span>Login</span>
                         <SiteArrow class="ml-1" />
@@ -338,7 +338,15 @@ onBeforeUnmount(() => {
                 :class="shrunk ? 'h-15.5' : 'h-19 lg:h-23.5'"
             >
                 <!-- Figma: the logo block spans 96–367px, the nav starts at 438px (47px + the 24px gap). -->
-                <SiteLogo class="xl:min-w-67.75" />
+                <SiteLogo
+                    sized
+                    class="xl:min-w-67.75"
+                    :img-class="
+                        shrunk
+                            ? 'max-h-14 max-w-67.5 max-sm:max-h-11 max-sm:max-w-45'
+                            : 'max-h-18 max-w-67.5 max-sm:max-h-11 max-sm:max-w-45 lg:max-h-22.5'
+                    "
+                />
 
                 <nav
                     class="ml-auto hidden h-full xl:ml-0 xl:flex 2xl:ml-11.75"

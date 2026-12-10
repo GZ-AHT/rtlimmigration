@@ -355,3 +355,15 @@ it('opens every website admin screen', function () {
     $this->get(route('admin.cms.homepage'))->assertRedirect(route('admin.pages.edit', $page));
     $this->get(route('admin.pages.edit', $page))->assertInertia(fn (Assert $p) => $p->has('media', 1)->has('sectionTypes.hero'));
 });
+
+it('saves the header logo size and keeps it within the header', function () {
+    $save = fn (array $data) => $this->actingAs($this->admin)->put(route('admin.cms.settings.update', 'branding'), [
+        'primary_color' => '#d71920', 'secondary_color' => '#191b20', 'accent_color' => '#f6f3ee',
+        'heading_font' => 'Inter', 'body_font' => 'Inter', ...$data,
+    ]);
+
+    $save(['logo_width' => 180, 'logo_height' => 0])->assertSessionHasNoErrors();
+    expect(app(SettingsRepository::class)->get('branding.logo_width'))->toBe(180);
+
+    $save(['logo_width' => 900, 'logo_height' => 200])->assertSessionHasErrors(['logo_width', 'logo_height']);
+});

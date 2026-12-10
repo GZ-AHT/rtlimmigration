@@ -107,6 +107,8 @@ class SiteSettings
                 'label' => 'Logo & branding', 'description' => 'Logos, icons, colours and fonts. Without a logo image, the site name is shown in the brand style.',
                 'fields' => [
                     'logo' => ['type' => 'image', 'label' => 'Main logo'],
+                    'logo_width' => ['type' => 'number', 'label' => 'Header logo width (px)', 'min' => 0, 'max' => 270, 'hint' => 'For the uploaded main logo in the website header. 0 is automatic.'],
+                    'logo_height' => ['type' => 'number', 'label' => 'Header logo height (px)', 'min' => 0, 'max' => 90, 'hint' => '0 is automatic. Set only one of width and height to keep the shape. Smaller screens and the scrolled header cap the height.'],
                     'logo_light' => ['type' => 'image', 'label' => 'Light logo (for dark backgrounds, e.g. the footer)'],
                     'logo_mobile' => ['type' => 'image', 'label' => 'Mobile logo'],
                     'logo_login' => ['type' => 'image', 'label' => 'Login page logo'],
@@ -159,6 +161,7 @@ class SiteSettings
             'general.business_hours' => 'Sat–Thu, 10:00–19:00',
             'branding.primary_color' => '#d71920', 'branding.secondary_color' => '#191b20', 'branding.accent_color' => '#f6f3ee',
             'branding.heading_font' => 'Inter', 'branding.body_font' => 'Inter',
+            'branding.logo_width' => 0, 'branding.logo_height' => 0,
             'seo.enabled' => true, 'seo.noindex_site' => false, 'seo.default_robots' => 'index,follow',
             'seo.twitter_card' => 'summary_large_image', 'seo.schema_organization' => true, 'seo.schema_local_business' => true,
             'seo.business_type' => 'ProfessionalService', 'seo.hreflang' => true, 'seo.sitemap_enabled' => true,
@@ -221,6 +224,7 @@ class SiteSettings
 
             $value = match ($field['type']) {
                 'toggle' => (bool) $values[$key],
+                'number' => (int) $values[$key],
                 'image' => $values[$key] !== null ? (int) $values[$key] : null,
                 'images' => array_values(array_map('intval', (array) $values[$key])),
                 'link' => ['label' => trim((string) ($values[$key]['label'] ?? '')), 'url' => trim((string) ($values[$key]['url'] ?? ''))],
@@ -256,6 +260,7 @@ class SiteSettings
                 'email' => [...$base, 'email:rfc', 'max:255'],
                 'url' => [...$base, 'url:https,http', 'max:255'],
                 'toggle' => ['boolean'],
+                'number' => [...$base, 'integer', 'min:'.($field['min'] ?? 0), 'max:'.($field['max'] ?? 1000)],
                 'color' => [...$base, 'regex:/^#[0-9a-fA-F]{6}$/'],
                 'select' => [...$base, Rule::in(array_map('strval', array_keys($field['options'])))],
                 'image' => ['nullable', 'integer', 'exists:media,id'],
