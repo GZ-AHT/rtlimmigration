@@ -13,7 +13,7 @@ import SiteArrow from '@/components/website/SiteArrow.vue';
 /**
  * Figma "Header" (node 12:5): dark contact strip, wordmark, main
  * navigation and the "Apply now" button. On desktop the navigation is a
- * dark pill bar with fly-out submenus. Links come from Website CMS → Menus; the strip, the
+ * pill bar in the theme colour, with fly-out submenus. Links come from Website CMS → Menus; the strip, the
  * login link, the button and stickiness from Site settings → Header.
  */
 const page = usePage();
@@ -43,10 +43,10 @@ const navItem = (current: boolean): string =>
     [
         'flex h-10 cursor-pointer items-center gap-1 px-3 text-[14px] leading-[16.8px] whitespace-nowrap',
         'transition-[background-color,color,border-radius,transform] duration-300 ease-out active:scale-95',
-        'outline-none focus-visible:ring-2 focus-visible:ring-white/70 motion-reduce:transition-none',
+        'outline-none focus-visible:ring-2 focus-visible:ring-site-red/50 motion-reduce:transition-none',
         current
-            ? 'rounded-full bg-[#222328] font-semibold text-white'
-            : 'rounded-2xl font-medium text-[#c4c6cb] hover:bg-[#2f3035] hover:text-white',
+            ? 'rounded-full bg-site-red font-semibold text-white shadow-[0_4px_12px_color-mix(in_srgb,var(--color-site-red)_35%,transparent)]'
+            : 'rounded-2xl font-medium text-site-ink hover:bg-site-red/10 hover:text-site-red',
     ].join(' ');
 
 // Submenus open on mouse-over; the short delay forgives a pointer that slips off.
@@ -345,7 +345,7 @@ onBeforeUnmount(() => {
                     aria-label="Main"
                 >
                     <ul
-                        class="flex items-center gap-0.5 self-center rounded-full bg-[#3d3e43] p-1"
+                        class="flex items-center gap-0.5 self-center rounded-full border border-site-red/15 bg-site-red/5 p-1"
                     >
                         <li
                             v-for="item in items"
@@ -364,7 +364,7 @@ onBeforeUnmount(() => {
                                         navItem(active(item)),
                                         !active(item) &&
                                             openDropdown === item.label &&
-                                            'bg-[#2f3035] text-white',
+                                            'bg-site-red/10 text-site-red',
                                     ]"
                                     :aria-expanded="openDropdown === item.label"
                                     @click="toggleDropdown(item.label, $event)"
@@ -392,7 +392,7 @@ onBeforeUnmount(() => {
                                         class="absolute top-full left-0 z-50 origin-top-left pt-3"
                                     >
                                         <ul
-                                            class="flex min-w-57.5 flex-col gap-0.5 rounded-3xl bg-[#3d3e43] p-1.5 shadow-[0_18px_40px_rgba(15,23,42,0.28)]"
+                                            class="flex min-w-57.5 flex-col gap-0.5 rounded-3xl border border-site-red/15 bg-white p-1.5 shadow-[0_18px_40px_rgba(15,23,42,0.16)]"
                                         >
                                             <li
                                                 v-for="(
