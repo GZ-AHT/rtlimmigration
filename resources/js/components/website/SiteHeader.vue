@@ -17,7 +17,7 @@ import type { MenuLink } from '@/types/website';
  * login link, the button and stickiness from Site settings → Header.
  */
 const page = usePage();
-const { text, flag, link, menu, whatsappUrl } = useSite();
+const { text, flag, link, menu } = useSite();
 
 const items = computed(() => menu('main'));
 const mobileItems = computed(() =>
@@ -715,7 +715,7 @@ onBeforeUnmount(() => {
                                                         item.label
                                                     ] ?? active(item)
                                                 "
-                                                class="mt-0.5 mb-1 ml-7.5 flex flex-col border-l-2 border-site-warm-line/80 pl-2"
+                                                class="mb-0.5 ml-7.5 flex flex-col border-l-2 border-site-warm-line/80 pl-2"
                                             >
                                                 <li
                                                     v-for="child in item.children"
@@ -724,7 +724,7 @@ onBeforeUnmount(() => {
                                                     <SiteLink
                                                         :href="child.href"
                                                         :new-tab="child.new_tab"
-                                                        class="flex min-h-9.5 items-center gap-2.5 rounded-lg px-3 py-1.5 text-[14px] transition-colors"
+                                                        class="flex min-h-8 items-center gap-2.5 rounded-lg px-3 py-1 text-[14px] transition-colors"
                                                         :class="
                                                             isCurrent(
                                                                 child.href,
@@ -796,16 +796,17 @@ onBeforeUnmount(() => {
                             </ul>
                         </nav>
 
-                        <!-- Drawer footer: the two actions side by side, then the contacts. -->
+                        <!-- Drawer footer: sign in, then one bar for getting in touch. Phones have
+                             "Apply" in the header; tablets don't, so they keep it here. -->
                         <div
-                            class="border-t border-site-line/80 bg-site-surface/50 p-3"
+                            class="border-t border-site-line/80 bg-white p-4 shadow-[0_-10px_30px_rgba(15,23,42,0.06)]"
                         >
-                            <div class="flex gap-2">
+                            <div class="flex gap-2.5">
                                 <SiteButton
                                     v-if="cta"
                                     :href="ctaHref"
                                     arrow=""
-                                    class="flex-1"
+                                    class="min-w-0 flex-1 rounded-full! max-sm:hidden"
                                     @click="closeAll"
                                 >
                                     {{ cta.label }}
@@ -814,15 +815,14 @@ onBeforeUnmount(() => {
                                 <Link
                                     v-if="flag('header', 'show_login', true)"
                                     :href="user ? '/dashboard' : '/login'"
-                                    class="flex h-12.5 flex-1 items-center justify-center gap-2 rounded-site-btn border border-site-line bg-white text-sm font-semibold whitespace-nowrap text-site-ink transition-colors hover:border-site-red hover:text-site-red"
+                                    class="flex h-12.5 flex-1 items-center justify-center gap-2 rounded-full border border-site-red/20 bg-site-red/5 text-sm font-semibold text-site-red transition-[background-color,transform] hover:bg-site-red/10 active:scale-95"
                                     @click="closeAll"
                                 >
                                     <AppIcon
                                         :name="
                                             user ? 'account_circle' : 'login'
                                         "
-                                        :size="18"
-                                        class="text-site-red"
+                                        :size="20"
                                     />
                                     <span>{{
                                         user ? 'My account' : 'Sign in'
@@ -830,50 +830,35 @@ onBeforeUnmount(() => {
                                 </Link>
                             </div>
 
-                            <div class="mt-2 flex gap-2">
-                                <a
-                                    v-if="text('general', 'phone')"
-                                    :href="`tel:${text('general', 'phone').replace(/\s/g, '')}`"
-                                    class="flex h-17 flex-1 flex-col items-center justify-center gap-1 rounded-xl border border-site-line bg-white text-[13px] font-semibold text-site-ink transition-[border-color,transform] hover:border-site-red active:scale-95"
+                            <div
+                                v-if="
+                                    text('general', 'phone') ||
+                                    text('general', 'contact_email')
+                                "
+                                class="mt-3 flex items-center justify-between gap-2 rounded-full bg-site-surface py-1.5 pr-1.5 pl-5"
+                            >
+                                <span
+                                    class="truncate text-[13px] font-semibold text-site-ink"
+                                    >Talk to us</span
                                 >
-                                    <AppIcon
-                                        name="call"
-                                        :size="26"
-                                        class="text-site-red"
-                                    />
-                                    <span>Call</span>
-                                </a>
-                                <a
-                                    v-if="whatsappUrl"
-                                    :href="whatsappUrl"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    class="flex h-17 flex-1 flex-col items-center justify-center gap-1 rounded-xl border border-site-line bg-white text-[13px] font-semibold text-site-ink transition-[border-color,transform] hover:border-[#25d366] active:scale-95"
-                                >
-                                    <span
-                                        class="grid size-6.5 place-items-center rounded-full bg-[#25d366]"
+                                <div class="flex gap-1.5">
+                                    <a
+                                        v-if="text('general', 'phone')"
+                                        aria-label="Call us"
+                                        :href="`tel:${text('general', 'phone').replace(/\s/g, '')}`"
+                                        class="grid size-10 place-items-center rounded-full bg-site-red text-white transition-transform duration-200 active:scale-90 motion-reduce:transition-none"
                                     >
-                                        <img
-                                            src="/images/site/whatsapp.svg"
-                                            alt=""
-                                            width="18"
-                                            height="18"
-                                        />
-                                    </span>
-                                    <span>WhatsApp</span>
-                                </a>
-                                <a
-                                    v-if="text('general', 'contact_email')"
-                                    :href="`mailto:${text('general', 'contact_email')}`"
-                                    class="flex h-17 flex-1 flex-col items-center justify-center gap-1 rounded-xl border border-site-line bg-white text-[13px] font-semibold text-site-ink transition-[border-color,transform] hover:border-site-red active:scale-95"
-                                >
-                                    <AppIcon
-                                        name="mail"
-                                        :size="26"
-                                        class="text-site-red"
-                                    />
-                                    <span>Email</span>
-                                </a>
+                                        <AppIcon name="call" :size="19" />
+                                    </a>
+                                    <a
+                                        v-if="text('general', 'contact_email')"
+                                        aria-label="Email us"
+                                        :href="`mailto:${text('general', 'contact_email')}`"
+                                        class="grid size-10 place-items-center rounded-full bg-site-ink text-white transition-transform duration-200 active:scale-90 motion-reduce:transition-none"
+                                    >
+                                        <AppIcon name="mail" :size="19" />
+                                    </a>
+                                </div>
                             </div>
                         </div>
                     </div>
