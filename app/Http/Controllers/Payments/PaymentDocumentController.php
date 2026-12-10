@@ -27,12 +27,16 @@ class PaymentDocumentController extends Controller
     {
         Gate::authorize('view', $paymentRequest);
 
-        $paymentRequest->load(['student.user', 'student.profile', 'type', 'file.country', 'requester', 'payments' => fn ($q) => $q->where('status', PaymentStatus::Confirmed->value)->with('method')]);
+        $paymentRequest->load(['student.user', 'student.profile', 'type', 'file.country', 'requester', 'payments' => fn ($q) => $q->where('status', PaymentStatus::Confirmed->value)->with(['method', 'confirmer'])]);
+        // Once Accounts has confirmed a payment on the invoice, the manager who verified it signs too.
+        // Gateway payments are confirmed by the system, so they have nobody to sign.
+        $verifier = $paymentRequest->payments->whereNotNull('confirmed_by')->sortByDesc('confirmed_at')->first()?->confirmer;
 
         return Pdf::loadView('pdf.invoice', ['invoice' => $paymentRequest, 'company' => self::company($settings), 'copy' => self::copyLabel($paymentRequest->student), 'signatures' => [
-            // The applicant's signature prints on every copy of the invoice, as on the receipt.
+            // The applicant's signature prints on every copy of the invoice; Accounts' once it is verified.
             'applicant' => Signature::dataUri($paymentRequest->student->user),
-        ]])
+            'accounts' => Signature::dataUri($verifier),
+        ], 'verifiedBy' => $verifier?->name])
             ->setPaper('a4')
             ->download($paymentRequest->invoice_number.'.pdf');
     }

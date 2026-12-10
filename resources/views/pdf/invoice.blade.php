@@ -4,6 +4,7 @@
 
     $request = $invoice;
     $signatures ??= [];
+    $verifiedBy ??= null;
     $profile = $invoice->student->profile;
     $date = $invoice->created_at;
 
@@ -114,13 +115,16 @@
 
         <p style="margin:10pt 0 0;font-size:10.5pt;line-height:1.5;">Please quote this invoice number with your payment. Before signing, both parties agree to comply with the general terms and conditions printed on the overleaf.</p>
 
-        <table style="margin-top:26pt;">
+        {{-- Each signature sits in the space under its caption. --}}
+        <table style="margin-top:14pt;">
             <tr>
                 <td class="c" style="width:240pt;vertical-align:top;">
-                    @if (! empty($signatures['applicant']))<div style="position:relative;height:0;"><div style="position:absolute;bottom:2pt;left:0;width:100%;text-align:center;"><img src="{{ $signatures['applicant'] }}" style="max-width:130pt;max-height:46pt;" alt="Applicant signature"></div></div>@endif
-                    <div style="border-top:1pt solid #333;padding-top:3pt;font-weight:bold;">Applicant / Guardian's Signature</div><div style="color:#e31e24;font-weight:bold;font-size:9pt;">(NID / Passport)</div></td>
+                    <div style="border-top:1pt solid #333;padding-top:3pt;font-weight:bold;">Applicant / Guardian's Signature</div><div style="color:#e31e24;font-weight:bold;font-size:9pt;">(NID / Passport)</div>
+                    <div style="height:54pt;padding-top:4pt;">@if (! empty($signatures['applicant']))<img src="{{ $signatures['applicant'] }}" style="max-width:150pt;max-height:48pt;" alt="Applicant signature">@endif</div></td>
                 <td style="width:60pt;"></td>
-                <td class="c" style="vertical-align:top;"><div style="border-top:1pt solid #333;padding-top:3pt;font-weight:bold;">Asst. Manager / Manager (Accounts)</div></td>
+                <td class="c" style="vertical-align:top;">
+                    <div style="border-top:1pt solid #333;padding-top:3pt;font-weight:bold;">Asst. Manager / Manager (Accounts)</div>@if (! empty($verifiedBy))<div style="font-size:8.5pt;color:#444;">{{ $verifiedBy }}</div>@endif
+                    <div style="height:54pt;padding-top:4pt;">@if (! empty($signatures['accounts']))<img src="{{ $signatures['accounts'] }}" style="max-width:130pt;max-height:48pt;" alt="Accounts signature">@endif</div></td>
             </tr>
         </table>
     </div>
