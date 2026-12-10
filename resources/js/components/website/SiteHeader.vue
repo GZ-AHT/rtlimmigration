@@ -9,7 +9,6 @@ import SocialIcons from '@/components/website/SocialIcons.vue';
 import SiteLogo from '@/components/website/SiteLogo.vue';
 import { isCurrent, useSite } from '@/composables/useSite';
 import type { MenuLink } from '@/types/website';
-import SiteArrow from '@/components/website/SiteArrow.vue';
 
 /**
  * Figma "Header" (node 12:5): dark contact strip, wordmark, main
@@ -139,6 +138,7 @@ function getMenuIcon(label: string): string {
         return 'school';
     if (l.includes('skill')) return 'work';
     if (l.includes('about')) return 'info';
+    if (l.includes('review') || l.includes('testimonial')) return 'star';
     if (l.includes('contact')) return 'support_agent';
     if (
         l.includes('blog') ||
@@ -642,7 +642,7 @@ onBeforeUnmount(() => {
                             class="no-scrollbar flex-1 overflow-y-auto px-4 py-4 max-sm:px-3 max-sm:py-3"
                             aria-label="Mobile Navigation"
                         >
-                            <ul class="flex flex-col gap-1.5">
+                            <ul class="flex flex-col gap-0.5">
                                 <li
                                     v-for="item in mobileItems"
                                     :key="item.label"
@@ -653,7 +653,7 @@ onBeforeUnmount(() => {
                                         <div class="flex flex-col">
                                             <button
                                                 type="button"
-                                                class="flex min-h-12 w-full items-center justify-between rounded-xl px-3.5 py-3 text-left text-[15px] font-semibold transition-colors"
+                                                class="flex min-h-12 w-full items-center justify-between rounded-xl px-3.5 py-2 text-left text-[15px] font-semibold transition-colors"
                                                 :class="
                                                     active(item)
                                                         ? 'bg-site-red/5 text-site-red'
@@ -715,7 +715,7 @@ onBeforeUnmount(() => {
                                                         item.label
                                                     ] ?? active(item)
                                                 "
-                                                class="my-1 ml-6 flex flex-col gap-1 border-l-2 border-site-warm-line/80 pl-3"
+                                                class="mt-0.5 mb-1 ml-7.5 flex flex-col border-l-2 border-site-warm-line/80 pl-2"
                                             >
                                                 <li
                                                     v-for="child in item.children"
@@ -724,7 +724,7 @@ onBeforeUnmount(() => {
                                                     <SiteLink
                                                         :href="child.href"
                                                         :new-tab="child.new_tab"
-                                                        class="flex min-h-11 items-center gap-2.5 rounded-lg px-3 py-2 text-[14px] transition-colors"
+                                                        class="flex min-h-9.5 items-center gap-2.5 rounded-lg px-3 py-1.5 text-[14px] transition-colors"
                                                         :class="
                                                             isCurrent(
                                                                 child.href,
@@ -760,7 +760,7 @@ onBeforeUnmount(() => {
                                         <SiteLink
                                             :href="item.href"
                                             :new-tab="item.new_tab"
-                                            class="flex min-h-12 items-center justify-between rounded-xl px-3.5 py-3 text-[15px] font-semibold transition-colors"
+                                            class="flex min-h-12 items-center justify-between rounded-xl px-3.5 py-2 text-[15px] font-semibold transition-colors"
                                             :class="
                                                 active(item)
                                                     ? 'bg-site-red/5 text-site-red'
@@ -790,25 +790,22 @@ onBeforeUnmount(() => {
                                                 </span>
                                                 <span>{{ item.label }}</span>
                                             </span>
-                                            <SiteArrow
-                                                v-if="active(item)"
-                                                class="text-site-red"
-                                            />
                                         </SiteLink>
                                     </template>
                                 </li>
                             </ul>
                         </nav>
 
-                        <!-- Drawer Footer with CTAs & Quick Contacts -->
+                        <!-- Drawer footer: the two actions side by side, then the contacts. -->
                         <div
-                            class="border-t border-site-line/80 bg-site-surface/50 p-4"
+                            class="border-t border-site-line/80 bg-site-surface/50 p-3"
                         >
-                            <div class="flex flex-col gap-2.5">
+                            <div class="flex gap-2">
                                 <SiteButton
                                     v-if="cta"
                                     :href="ctaHref"
-                                    class="w-full justify-center text-center shadow-xs"
+                                    arrow=""
+                                    class="flex-1"
                                     @click="closeAll"
                                 >
                                     {{ cta.label }}
@@ -817,7 +814,7 @@ onBeforeUnmount(() => {
                                 <Link
                                     v-if="flag('header', 'show_login', true)"
                                     :href="user ? '/dashboard' : '/login'"
-                                    class="flex h-11 items-center justify-center gap-2 rounded-site-btn border border-site-line bg-white text-sm font-semibold text-site-ink shadow-xs transition-colors hover:border-site-red hover:text-site-red"
+                                    class="flex h-12.5 flex-1 items-center justify-center gap-2 rounded-site-btn border border-site-line bg-white text-sm font-semibold whitespace-nowrap text-site-ink transition-colors hover:border-site-red hover:text-site-red"
                                     @click="closeAll"
                                 >
                                     <AppIcon
@@ -833,53 +830,50 @@ onBeforeUnmount(() => {
                                 </Link>
                             </div>
 
-                            <!-- Direct contact strip -->
-                            <div
-                                class="mt-4 flex items-center justify-center gap-4 border-t border-site-line/60 pt-3 text-xs text-site-muted"
-                            >
+                            <div class="mt-2 flex gap-2">
                                 <a
                                     v-if="text('general', 'phone')"
                                     :href="`tel:${text('general', 'phone').replace(/\s/g, '')}`"
-                                    class="inline-flex min-h-11 items-center gap-1.5 hover:text-site-red"
+                                    class="flex h-17 flex-1 flex-col items-center justify-center gap-1 rounded-xl border border-site-line bg-white text-[13px] font-semibold text-site-ink transition-[border-color,transform] hover:border-site-red active:scale-95"
                                 >
                                     <AppIcon
                                         name="call"
-                                        :size="14"
+                                        :size="26"
                                         class="text-site-red"
                                     />
                                     <span>Call</span>
                                 </a>
-                                <span
-                                    v-if="
-                                        text('general', 'phone') &&
-                                        text('general', 'contact_email')
-                                    "
-                                    class="text-site-line"
-                                    >•</span
+                                <a
+                                    v-if="whatsappUrl"
+                                    :href="whatsappUrl"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="flex h-17 flex-1 flex-col items-center justify-center gap-1 rounded-xl border border-site-line bg-white text-[13px] font-semibold text-site-ink transition-[border-color,transform] hover:border-[#25d366] active:scale-95"
                                 >
+                                    <span
+                                        class="grid size-6.5 place-items-center rounded-full bg-[#25d366]"
+                                    >
+                                        <img
+                                            src="/images/site/whatsapp.svg"
+                                            alt=""
+                                            width="18"
+                                            height="18"
+                                        />
+                                    </span>
+                                    <span>WhatsApp</span>
+                                </a>
                                 <a
                                     v-if="text('general', 'contact_email')"
                                     :href="`mailto:${text('general', 'contact_email')}`"
-                                    class="inline-flex min-h-11 items-center gap-1.5 hover:text-site-red"
+                                    class="flex h-17 flex-1 flex-col items-center justify-center gap-1 rounded-xl border border-site-line bg-white text-[13px] font-semibold text-site-ink transition-[border-color,transform] hover:border-site-red active:scale-95"
                                 >
                                     <AppIcon
                                         name="mail"
-                                        :size="14"
+                                        :size="26"
                                         class="text-site-red"
                                     />
                                     <span>Email</span>
                                 </a>
-                                <template v-if="whatsappUrl">
-                                    <span class="text-site-line">•</span>
-                                    <a
-                                        :href="whatsappUrl"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        class="inline-flex min-h-11 items-center gap-1.5 font-medium text-site-whatsapp hover:underline"
-                                    >
-                                        <span>WhatsApp</span>
-                                    </a>
-                                </template>
                             </div>
                         </div>
                     </div>
