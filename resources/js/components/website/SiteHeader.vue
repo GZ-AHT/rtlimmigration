@@ -41,11 +41,11 @@ const active = (item: MenuLink): boolean =>
 /** Desktop menu item: a soft highlight on hover, a solid pill when current. */
 const navItem = (current: boolean): string =>
     [
-        'flex h-10 cursor-pointer items-center gap-1 px-3 text-[14px] leading-[16.8px] whitespace-nowrap',
+        'flex h-10 cursor-pointer items-center gap-1 px-3 text-[16px] leading-[19.2px] whitespace-nowrap',
         'transition-[background-color,color,border-radius,transform] duration-300 ease-out active:scale-95',
         'outline-none focus-visible:ring-2 focus-visible:ring-site-red/50 motion-reduce:transition-none',
         current
-            ? 'rounded-full bg-site-red font-semibold text-white shadow-[0_4px_12px_color-mix(in_srgb,var(--color-site-red)_35%,transparent)]'
+            ? 'rounded-full bg-site-red font-semibold text-white'
             : 'rounded-2xl font-medium text-site-ink hover:bg-site-red/10 hover:text-site-red',
     ].join(' ');
 
@@ -341,7 +341,7 @@ onBeforeUnmount(() => {
                 <SiteLogo class="xl:min-w-67.75" />
 
                 <nav
-                    class="ml-auto hidden h-full xl:ml-11.75 xl:flex"
+                    class="ml-auto hidden h-full xl:ml-0 xl:flex 2xl:ml-11.75"
                     aria-label="Main"
                 >
                     <ul
