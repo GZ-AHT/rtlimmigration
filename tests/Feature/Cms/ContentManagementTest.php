@@ -376,6 +376,15 @@ it('lets an admin hide individual website contact buttons', function () {
     expect(app(SettingsRepository::class)->public()['theme'])->toMatchArray(['show_call' => false, 'show_book' => false, 'show_whatsapp' => true]);
 });
 
+it('lets an admin choose how the phone header behaves while scrolling', function () {
+    $save = fn (string $design) => $this->actingAs($this->admin)->put(route('admin.cms.settings.update', 'header'), ['mobile_scroll' => $design]);
+
+    $save('sticky')->assertSessionHasNoErrors();
+    expect(app(SettingsRepository::class)->public()['header']['mobile_scroll'])->toBe('sticky');
+
+    $save('bounce')->assertSessionHasErrors('mobile_scroll');
+});
+
 it('saves a Google Maps link for the top bar address, web addresses only', function () {
     $save = fn (string $url) => $this->actingAs($this->admin)->put(route('admin.cms.settings.update', 'header'), ['map_url' => $url]);
 
