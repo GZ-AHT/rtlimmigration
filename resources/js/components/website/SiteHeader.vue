@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { APPLY_LINK } from '@/composables/useApplyPopup';
 import { Link, usePage } from '@inertiajs/vue3';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import AppIcon from '@/components/panel/AppIcon.vue';
@@ -24,6 +25,10 @@ const mobileItems = computed(() =>
     menu('mobile').length ? menu('mobile') : items.value,
 );
 const cta = computed(() => link('header', 'cta'));
+// The button opens the application popup unless an admin turns that off.
+const ctaHref = computed(() =>
+    flag('header', 'apply_popup', true) ? APPLY_LINK : (cta.value?.url ?? ''),
+);
 const user = computed(() => page.props.auth?.user ?? null);
 
 const open = ref(false);
@@ -515,7 +520,7 @@ onBeforeUnmount(() => {
                     class="hidden rounded-full border border-site-red/15 bg-site-red/5 p-1 max-sm:order-3 max-sm:block max-sm:justify-self-end max-sm:border-0 max-sm:bg-transparent max-sm:p-0 xl:ml-auto xl:block"
                 >
                     <SiteLink
-                        :href="cta.url"
+                        :href="ctaHref"
                         data-fx="btn"
                         class="flex h-10 items-center justify-center rounded-full bg-site-red px-7 text-[16px] leading-[19.2px] font-semibold whitespace-nowrap text-white transition-[background-color,transform] duration-300 ease-out outline-none hover:bg-site-red-dark focus-visible:ring-2 focus-visible:ring-site-red/50 active:scale-95 motion-reduce:transition-none max-sm:h-9 max-sm:w-18 max-sm:border max-sm:border-site-red/30 max-sm:bg-white max-sm:px-0 max-sm:text-[13px] max-sm:text-site-red max-sm:active:bg-site-red/10"
                     >
@@ -795,7 +800,7 @@ onBeforeUnmount(() => {
                             <div class="flex flex-col gap-2.5">
                                 <SiteButton
                                     v-if="cta"
-                                    :href="cta.url"
+                                    :href="ctaHref"
                                     class="w-full justify-center text-center shadow-xs"
                                     @click="closeAll"
                                 >

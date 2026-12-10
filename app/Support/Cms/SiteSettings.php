@@ -50,6 +50,7 @@ class SiteSettings
                     'show_login' => ['type' => 'toggle', 'label' => 'Show the login link'],
                     'map_url' => ['type' => 'url', 'label' => 'Google Maps link for the top bar address', 'hint' => 'Paste the “Share” link from Google Maps. Blank shows the address as plain text.'],
                     'cta' => ['type' => 'link', 'label' => 'Header button'],
+                    'apply_popup' => ['type' => 'toggle', 'label' => 'Header button opens the application form popup (the link above is used when off)'],
                 ],
             ],
             'footer' => [
@@ -154,7 +155,7 @@ class SiteSettings
     public static function defaults(): array
     {
         return [
-            'header.top_bar' => true, 'header.sticky' => true, 'header.show_login' => true,
+            'header.top_bar' => true, 'header.sticky' => true, 'header.show_login' => true, 'header.apply_popup' => true,
             'header.cta' => ['label' => 'Apply now', 'url' => '/contact'],
             'footer.cta_title' => 'Your next chapter starts with a conversation.',
             'footer.cta_text' => 'Let’s find the right way forward, together.',

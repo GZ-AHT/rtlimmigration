@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, usePage } from '@inertiajs/vue3';
 import { computed, watch } from 'vue';
+import ApplyModal from '@/components/website/ApplyModal.vue';
 import NewsTicker from '@/components/website/NewsTicker.vue';
 import SiteFooter from '@/components/website/SiteFooter.vue';
 import SiteHeader from '@/components/website/SiteHeader.vue';
@@ -114,6 +115,7 @@ const theme = computed(() => {
         />
         <SiteLaunchers />
         <ConsultationModal />
+        <ApplyModal />
         <Toaster
             :mobile-offset="{
                 bottom: 'calc(6.25rem + env(safe-area-inset-bottom))',

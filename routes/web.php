@@ -51,6 +51,7 @@ Route::post('skill-migration/take/{token}', [SkillMigrationController::class, 's
 
 // REQ §7 website lead form: every enquiry becomes a lead.
 Route::post('enquiry', [EnquiryController::class, 'store'])->middleware(['throttle:5,1', 'recaptcha'])->name('enquiry.store');
+Route::post('apply', [EnquiryController::class, 'apply'])->middleware(['throttle:5,1', 'recaptcha'])->name('apply.store');
 Route::post('blog/{slug}/comments', [BlogController::class, 'comment'])->where('slug', '[a-z0-9-]+')->middleware(['throttle:5,1', 'recaptcha'])->name('blog.comments.store');
 Route::post('partners/apply', [PartnerApplicationController::class, 'store'])->middleware(['throttle:5,1', 'recaptcha'])->name('partners.apply');
 Route::post('newsletter', [NewsletterController::class, 'store'])->middleware(['throttle:5,1', 'recaptcha'])->name('newsletter.store');
