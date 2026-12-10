@@ -43,8 +43,12 @@ const social = computed(() =>
                 rel="noopener noreferrer"
                 :aria-label="s.label"
                 :title="s.label"
-                :class="header ? 'size-6' : 'size-8'"
-                class="flex items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-site-red hover:text-white"
+                :class="
+                    header
+                        ? 'size-6 bg-white/15 hover:bg-white hover:text-[#d80027]'
+                        : 'size-8 bg-white/10 hover:bg-site-red'
+                "
+                class="flex items-center justify-center rounded-full text-white transition-colors"
             >
                 <svg
                     v-if="s.key === 'facebook'"

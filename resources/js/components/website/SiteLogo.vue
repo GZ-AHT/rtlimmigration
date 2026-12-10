@@ -6,13 +6,27 @@ import { useSite } from '@/composables/useSite';
 /**
  * Figma wordmark: "RTL" plus the two-line tagline. An uploaded logo
  * (Site settings → Logo & branding) replaces it; the light logo is used on
- * dark backgrounds such as the footer.
+ * dark backgrounds such as the footer. With `sized`, the uploaded logo takes
+ * the width and height chosen there; `imgClass` caps it to fit its bar.
  */
-const props = withDefaults(defineProps<{ dark?: boolean }>(), {
-    dark: false,
-});
+const props = withDefaults(
+    defineProps<{ dark?: boolean; sized?: boolean; imgClass?: string }>(),
+    { dark: false, sized: false, imgClass: '' },
+);
 
-const { text, media } = useSite();
+const { site, text, media } = useSite();
+
+// 0 or blank means automatic; with neither set the logo stays 44px high.
+const size = computed(() => {
+    const branding = (site.value.branding ?? {}) as Record<string, unknown>;
+    const width = props.sized ? Number(branding.logo_width) || 0 : 0;
+    const height = props.sized ? Number(branding.logo_height) || 0 : 0;
+
+    return {
+        width: width ? `${width}px` : 'auto',
+        height: height ? `${height}px` : width ? 'auto' : '2.75rem',
+    };
+});
 const name = computed(() => text('general', 'site_name') || 'RTL');
 const tagline = computed(() => text('general', 'tagline'));
 const image = computed(() =>
@@ -37,7 +51,9 @@ const mark = computed(() => name.value.split(/\s+/)[0]);
             :alt="name"
             :width="image.width ?? undefined"
             :height="image.height ?? undefined"
-            class="h-11 w-auto"
+            :style="size"
+            class="object-contain object-left"
+            :class="imgClass"
         />
         <template v-else-if="dark">
             <span class="flex flex-col">

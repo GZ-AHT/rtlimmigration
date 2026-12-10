@@ -239,6 +239,7 @@ const optionList = (o?: Record<string, string>) =>
                 v-slot="{ id, invalid }"
                 :label="field.label"
                 :error="err(String(key))"
+                :hint="field.hint"
             >
                 <Input
                     :id="id"
