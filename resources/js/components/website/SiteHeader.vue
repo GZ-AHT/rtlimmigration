@@ -38,16 +38,45 @@ const active = (item: MenuLink): boolean =>
     isCurrent(item.href, page.url) ||
     item.children.some((child) => isCurrent(child.href, page.url));
 
-/** Desktop menu item: a soft highlight on hover, a solid pill when current. */
-const navItem = (current: boolean): string =>
+/**
+ * Desktop menu item: a solid pill when current. On hover, submenu items fill
+ * themselves; items in the bar leave that to the gliding highlight (`fill`).
+ */
+const navItem = (current: boolean, fill = true): string =>
     [
         'flex h-10 cursor-pointer items-center gap-1 px-3 text-[16px] leading-[19.2px] whitespace-nowrap',
         'transition-[background-color,color,border-radius,transform] duration-300 ease-out active:scale-95',
         'outline-none focus-visible:ring-2 focus-visible:ring-site-red/50 motion-reduce:transition-none',
         current
             ? 'rounded-full bg-site-red font-semibold text-white'
-            : 'rounded-2xl font-medium text-site-ink hover:bg-site-red/10 hover:text-site-red',
+            : [
+                  'rounded-full font-medium text-site-ink hover:text-site-red',
+                  fill && 'hover:bg-site-red/10',
+              ].join(' '),
     ].join(' ');
+
+// One highlight that glides along the bar to the item under the pointer.
+const glide = ref({ x: 0, width: 0, visible: false, sliding: false });
+
+function moveGlide(event: PointerEvent): void {
+    if (event.pointerType !== 'mouse') {
+        return;
+    }
+
+    const item = event.currentTarget as HTMLElement;
+
+    glide.value = {
+        x: item.offsetLeft,
+        width: item.offsetWidth,
+        visible: true,
+        // Entering the bar fades in on the spot; only later moves slide.
+        sliding: glide.value.visible,
+    };
+}
+
+function hideGlide(): void {
+    glide.value = { ...glide.value, visible: false };
+}
 
 // Submenus open on mouse-over; the short delay forgives a pointer that slips off.
 let closeTimer = 0;
@@ -258,7 +287,7 @@ onBeforeUnmount(() => {
                     v-if="text('general', 'contact_email')"
                     :href="`mailto:${text('general', 'contact_email')}`"
                     translate="no"
-                    class="notranslate flex items-center gap-1.5 truncate font-medium text-white hover:text-white/75 sm:w-65.5"
+                    class="notranslate flex items-center gap-1.5 truncate font-medium text-white transition-colors duration-300 hover:text-white/75 sm:w-65.5"
                 >
                     <AppIcon
                         name="mail"
@@ -273,7 +302,7 @@ onBeforeUnmount(() => {
                     v-if="text('general', 'phone')"
                     :href="`tel:${text('general', 'phone').replace(/\s/g, '')}`"
                     translate="no"
-                    class="notranslate hidden items-center gap-1.5 font-medium whitespace-nowrap text-white hover:text-white/75 sm:inline-flex"
+                    class="notranslate hidden items-center gap-1.5 font-medium whitespace-nowrap text-white transition-colors duration-300 hover:text-white/75 sm:inline-flex"
                 >
                     <AppIcon
                         name="call"
@@ -304,7 +333,7 @@ onBeforeUnmount(() => {
                     <Link
                         v-if="user"
                         href="/dashboard"
-                        class="ml-auto inline-flex items-center gap-1.5 font-medium whitespace-pre text-white hover:text-white/75 lg:ml-0 md:[[data-social]+&]:ml-3"
+                        class="ml-auto inline-flex items-center gap-1.5 font-medium whitespace-pre text-white transition-colors duration-300 hover:text-white/75 lg:ml-0 md:[[data-social]+&]:ml-3"
                     >
                         <AppIcon
                             name="account_circle"
@@ -312,12 +341,11 @@ onBeforeUnmount(() => {
                             class="shrink-0 text-white"
                         />
                         <span>My account</span>
-                        <SiteArrow class="ml-1" />
                     </Link>
                     <Link
                         v-else
                         href="/login"
-                        class="ml-auto inline-flex items-center gap-1.5 font-medium whitespace-pre text-white hover:text-white/75 lg:ml-0 md:[[data-social]+&]:ml-3"
+                        class="ml-auto inline-flex items-center gap-1.5 font-medium whitespace-pre text-white transition-colors duration-300 hover:text-white/75 lg:ml-0 md:[[data-social]+&]:ml-3"
                     >
                         <AppIcon
                             name="login"
@@ -325,7 +353,6 @@ onBeforeUnmount(() => {
                             class="shrink-0 text-white"
                         />
                         <span>Login</span>
-                        <SiteArrow class="ml-1" />
                     </Link>
                 </template>
             </div>
@@ -334,17 +361,17 @@ onBeforeUnmount(() => {
         <!-- Brand, navigation, call to action -->
         <div class="border-b border-site-line/70 max-sm:border-b-0">
             <div
-                class="mx-auto flex max-w-360 items-center gap-6 px-4 motion-reduce:transition-none max-sm:h-14 max-sm:gap-3 max-sm:px-3 sm:px-6 sm:transition-[height] sm:duration-300 lg:px-24"
+                class="mx-auto flex max-w-360 items-center gap-6 px-4 motion-reduce:transition-none max-sm:grid max-sm:h-14 max-sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] max-sm:gap-1 max-sm:px-3 sm:px-6 sm:transition-[height] sm:duration-300 lg:px-24"
                 :class="shrunk ? 'h-15.5' : 'h-19 lg:h-23.5'"
             >
                 <!-- Figma: the logo block spans 96–367px, the nav starts at 438px (47px + the 24px gap). -->
                 <SiteLogo
                     sized
-                    class="xl:min-w-67.75"
+                    class="max-sm:order-2 max-sm:justify-self-center xl:min-w-67.75"
                     :img-class="
                         shrunk
-                            ? 'max-h-14 max-w-67.5 max-sm:max-h-11 max-sm:max-w-45'
-                            : 'max-h-18 max-w-67.5 max-sm:max-h-11 max-sm:max-w-45 lg:max-h-22.5'
+                            ? 'max-h-14 max-w-67.5 max-sm:max-h-11 max-sm:max-w-32'
+                            : 'max-h-18 max-w-67.5 max-sm:max-h-11 max-sm:max-w-32 lg:max-h-22.5'
                     "
                 />
 
@@ -353,12 +380,29 @@ onBeforeUnmount(() => {
                     aria-label="Main"
                 >
                     <ul
-                        class="flex items-center gap-0.5 self-center rounded-full border border-site-red/15 bg-site-red/5 p-1"
+                        class="relative flex items-center gap-0.5 self-center rounded-full border border-site-red/15 bg-site-red/5 p-1"
+                        @pointerleave="hideGlide"
                     >
+                        <li
+                            class="pointer-events-none absolute top-1 left-0 h-10 rounded-full bg-site-red/10 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+                            :class="[
+                                glide.sliding
+                                    ? 'transition-[transform,width,opacity] duration-400'
+                                    : 'transition-opacity duration-300',
+                                glide.visible ? 'opacity-100' : 'opacity-0',
+                            ]"
+                            :style="{
+                                width: `${glide.width}px`,
+                                transform: `translateX(${glide.x}px)`,
+                            }"
+                            role="presentation"
+                            aria-hidden="true"
+                        />
                         <li
                             v-for="item in items"
                             :key="item.label"
                             class="relative"
+                            @pointerenter="moveGlide"
                         >
                             <div
                                 v-if="item.children.length"
@@ -369,10 +413,10 @@ onBeforeUnmount(() => {
                                 <button
                                     type="button"
                                     :class="[
-                                        navItem(active(item)),
+                                        navItem(active(item), false),
                                         !active(item) &&
                                             openDropdown === item.label &&
-                                            'bg-site-red/10 text-site-red',
+                                            'text-site-red',
                                     ]"
                                     :aria-expanded="openDropdown === item.label"
                                     @click="toggleDropdown(item.label, $event)"
@@ -445,7 +489,7 @@ onBeforeUnmount(() => {
                                 v-else
                                 :href="item.href"
                                 :new-tab="item.new_tab"
-                                :class="navItem(active(item))"
+                                :class="navItem(active(item), false)"
                                 :aria-current="
                                     active(item) ? 'page' : undefined
                                 "
@@ -460,43 +504,60 @@ onBeforeUnmount(() => {
                 <!-- Framed like the menu bar: the same border and tint around a solid pill. -->
                 <div
                     v-if="cta"
-                    class="hidden rounded-full border border-site-red/15 bg-site-red/5 p-1 xl:ml-auto xl:block"
+                    class="hidden rounded-full border border-site-red/15 bg-site-red/5 p-1 max-sm:order-3 max-sm:block max-sm:justify-self-end max-sm:border-0 max-sm:bg-transparent max-sm:p-0 xl:ml-auto xl:block"
                 >
                     <SiteLink
                         :href="cta.url"
                         data-fx="btn"
-                        class="flex h-10 items-center justify-center rounded-full bg-site-red px-7 text-[16px] leading-[19.2px] font-semibold whitespace-nowrap text-white transition-[background-color,transform] duration-300 ease-out outline-none hover:bg-site-red-dark focus-visible:ring-2 focus-visible:ring-site-red/50 active:scale-95 motion-reduce:transition-none"
-                        >{{ cta.label }}</SiteLink
+                        class="flex h-10 items-center justify-center rounded-full bg-site-red px-7 text-[16px] leading-[19.2px] font-semibold whitespace-nowrap text-white transition-[background-color,transform] duration-300 ease-out outline-none hover:bg-site-red-dark focus-visible:ring-2 focus-visible:ring-site-red/50 active:scale-95 motion-reduce:transition-none max-sm:h-9 max-sm:w-18 max-sm:border max-sm:border-site-red/30 max-sm:bg-white max-sm:px-0 max-sm:text-[13px] max-sm:text-site-red max-sm:active:bg-site-red/10"
+                    >
+                        <!-- Phones have room for the first word only: "Apply". -->
+                        <span class="sm:hidden">{{
+                            cta.label.split(' ')[0]
+                        }}</span>
+                        <span class="max-sm:hidden">{{
+                            cta.label
+                        }}</span></SiteLink
                     >
                 </div>
 
-                <!-- Modern animated hamburger toggle -->
+                <!-- Menu button: framed like "Apply now", with uneven lines that fold into a cross. -->
                 <button
                     type="button"
-                    class="relative ml-auto flex size-11 items-center justify-center rounded-xl border border-site-line text-site-ink transition-colors hover:border-site-red hover:text-site-red focus-visible:ring-2 focus-visible:ring-site-red/30 focus-visible:outline-none max-sm:size-10 max-sm:bg-white/50 xl:hidden"
+                    class="group ml-auto size-11 shrink-0 cursor-pointer rounded-full border border-site-red/15 bg-site-red/5 p-0.5 outline-none focus-visible:ring-2 focus-visible:ring-site-red/50 max-sm:order-1 max-sm:ml-0 max-sm:h-9 max-sm:w-18 max-sm:justify-self-start xl:hidden"
                     :aria-expanded="open"
                     aria-controls="site-mobile-menu"
                     :aria-label="open ? 'Close menu' : 'Open menu'"
                     @click="open = !open"
                 >
                     <span
-                        class="relative flex h-3.5 w-5 flex-col justify-between"
+                        class="grid size-full place-items-center rounded-full bg-site-red text-white transition-[background-color,transform] duration-300 ease-out group-hover:bg-site-red-dark group-active:scale-90 motion-reduce:transition-none"
                         aria-hidden="true"
                     >
                         <span
-                            class="h-0.5 w-full origin-center rounded-full bg-current transition-all duration-300 ease-in-out"
-                            :class="open ? 'translate-y-[6px] rotate-45' : ''"
-                        />
-                        <span
-                            class="h-0.5 w-full rounded-full bg-current transition-all duration-200 ease-in-out"
-                            :class="
-                                open ? 'scale-x-0 opacity-0' : 'opacity-100'
-                            "
-                        />
-                        <span
-                            class="h-0.5 w-full origin-center rounded-full bg-current transition-all duration-300 ease-in-out"
-                            :class="open ? '-translate-y-[6px] -rotate-45' : ''"
-                        />
+                            class="flex h-3 w-4.5 flex-col items-start justify-between"
+                        >
+                            <span
+                                class="h-0.5 w-full rounded-full bg-current transition-all duration-300 ease-[cubic-bezier(0.68,-0.4,0.27,1.4)] motion-reduce:transition-none"
+                                :class="open && 'translate-y-[5px] rotate-45'"
+                            />
+                            <span
+                                class="h-0.5 rounded-full bg-current transition-all duration-300 ease-out motion-reduce:transition-none"
+                                :class="
+                                    open
+                                        ? 'w-3/5 translate-x-2 opacity-0'
+                                        : 'w-3/5 group-hover:w-full'
+                                "
+                            />
+                            <span
+                                class="h-0.5 rounded-full bg-current transition-all duration-300 ease-[cubic-bezier(0.68,-0.4,0.27,1.4)] motion-reduce:transition-none"
+                                :class="
+                                    open
+                                        ? 'w-full -translate-y-[5px] -rotate-45'
+                                        : 'w-4/5 group-hover:w-full'
+                                "
+                            />
+                        </span>
                     </span>
                 </button>
             </div>
@@ -537,7 +598,7 @@ onBeforeUnmount(() => {
                         role="dialog"
                         aria-modal="true"
                         aria-label="Navigation Menu"
-                        class="fixed inset-y-0 right-0 flex w-full max-w-[340px] flex-col bg-white shadow-2xl max-sm:inset-y-auto max-sm:top-3 max-sm:right-3 max-sm:left-3 max-sm:max-h-[calc(100dvh-1.5rem)] max-sm:w-auto max-sm:max-w-none max-sm:origin-top-right max-sm:overflow-hidden max-sm:rounded-3xl max-sm:bg-white/85 max-sm:ring-1 max-sm:ring-white/60 max-sm:backdrop-blur-[20px] max-sm:backdrop-saturate-150 sm:max-w-sm"
+                        class="fixed inset-y-0 right-0 flex w-full max-w-[340px] flex-col bg-white shadow-2xl max-sm:inset-y-auto max-sm:top-3 max-sm:right-3 max-sm:left-3 max-sm:max-h-[calc(100dvh-1.5rem)] max-sm:w-auto max-sm:max-w-none max-sm:origin-top-left max-sm:overflow-hidden max-sm:rounded-3xl max-sm:bg-white/85 max-sm:ring-1 max-sm:ring-white/60 max-sm:backdrop-blur-[20px] max-sm:backdrop-saturate-150 sm:max-w-sm"
                     >
                         <!-- Top drawer header -->
                         <div
@@ -810,7 +871,7 @@ onBeforeUnmount(() => {
     <button
         v-if="smart"
         type="button"
-        class="fixed top-[max(0.75rem,env(safe-area-inset-top))] right-3 z-40 grid size-12 place-items-center rounded-full bg-white/80 text-site-ink shadow-[0_8px_24px_rgba(15,23,42,0.18)] ring-1 ring-white/60 backdrop-blur-[20px] backdrop-saturate-150 transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ring-inset active:scale-90 motion-reduce:transition-none sm:hidden"
+        class="fixed top-[max(0.75rem,env(safe-area-inset-top))] left-3 z-40 size-12 rounded-full bg-white/80 p-1 shadow-[0_8px_24px_rgba(15,23,42,0.18)] ring-1 ring-white/60 backdrop-blur-[20px] backdrop-saturate-150 transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ring-inset active:scale-90 motion-reduce:transition-none sm:hidden"
         :class="
             collapsed && !open
                 ? 'scale-100 opacity-100'
@@ -823,6 +884,15 @@ onBeforeUnmount(() => {
         aria-label="Open menu"
         @click="open = true"
     >
-        <AppIcon name="menu" :size="24" />
+        <span
+            class="grid size-full place-items-center rounded-full bg-site-red text-white"
+            aria-hidden="true"
+        >
+            <span class="flex h-3 w-4.5 flex-col items-start justify-between">
+                <span class="h-0.5 w-full rounded-full bg-current" />
+                <span class="h-0.5 w-3/5 rounded-full bg-current" />
+                <span class="h-0.5 w-4/5 rounded-full bg-current" />
+            </span>
+        </span>
     </button>
 </template>

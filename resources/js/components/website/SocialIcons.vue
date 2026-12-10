@@ -48,7 +48,7 @@ const social = computed(() =>
                         ? 'size-6 bg-white/15 hover:bg-white hover:text-[#d80027]'
                         : 'size-8 bg-white/10 hover:bg-site-red'
                 "
-                class="flex items-center justify-center rounded-full text-white transition-colors"
+                class="flex items-center justify-center rounded-full text-white transition-colors duration-300"
             >
                 <svg
                     v-if="s.key === 'facebook'"
