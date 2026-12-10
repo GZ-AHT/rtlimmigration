@@ -51,7 +51,29 @@ watch(applyRequests, () => {
     open.value = true;
 });
 
+/** Same rule as EnquiryController::apply, so a wrong number shows at once. */
+function checkPhone(): boolean {
+    const number = form.phone.replace(/[\s\-()]/g, '');
+
+    if (/^(\+?88)?01[3-9]\d{8}$/.test(number)) {
+        form.clearErrors('phone');
+
+        return true;
+    }
+
+    form.setError(
+        'phone',
+        'Enter a valid Bangladeshi mobile number, like 01712345678.',
+    );
+
+    return false;
+}
+
 async function submit(): Promise<void> {
+    if (!checkPhone()) {
+        return;
+    }
+
     form.recaptcha_token = await token('apply');
     form.submit(store(), {
         preserveScroll: true,
@@ -157,8 +179,11 @@ const describedBy = (key: keyof typeof form.errors, id: string) =>
                         :class="[fieldClass, 'max-sm:h-11 max-sm:text-base']"
                         autocomplete="tel"
                         placeholder="01XXXXXXXXX"
-                        maxlength="32"
+                        inputmode="tel"
+                        maxlength="20"
                         required
+                        @blur="form.phone && checkPhone()"
+                        @input="form.clearErrors('phone')"
                         :aria-invalid="invalid('phone')"
                         :aria-describedby="describedBy('phone', 'apply-phone')"
                     />

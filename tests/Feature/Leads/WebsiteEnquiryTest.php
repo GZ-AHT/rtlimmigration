@@ -112,3 +112,13 @@ it('validates the Apply now popup', function () {
 
     expect(Lead::count())->toBe(0);
 });
+
+it('accepts Bangladeshi mobile numbers on the Apply now popup', function (string $typed) {
+    $this->post(route('apply.store'), ['name' => 'Rafi', 'phone' => $typed])->assertSessionHasNoErrors();
+
+    expect(Lead::sole()->phone)->toBe('01712345678');
+})->with(['01712345678', '+880 1712-345678', '8801712345678']);
+
+it('rejects other numbers on the Apply now popup', function (string $typed) {
+    $this->post(route('apply.store'), ['name' => 'Rafi', 'phone' => $typed])->assertSessionHasErrors('phone');
+})->with(['12345678901', '01212345678', '0171234567', '017123456789', '+44 7911 123456']);

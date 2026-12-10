@@ -69,15 +69,19 @@ class EnquiryController extends Controller
             return back();
         }
 
+        // People type spaces, hyphens or +88 in front; keep the plain 01XXXXXXXXX form.
+        $phone = (string) preg_replace('/[\s\-()]/', '', $request->string('phone')->value());
+        $request->merge(['phone' => preg_replace('/^\+?88(?=01)/', '', $phone)]);
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
-            'phone' => ['required', 'string', 'max:32', 'regex:/^[0-9+()\-\s]{6,32}$/'],
+            'phone' => ['required', 'regex:/^01[3-9][0-9]{8}$/'],
             'last_academic' => ['nullable', Rule::in(self::ACADEMICS)],
             'proficiency' => ['nullable', 'array', 'max:'.count(self::ENGLISH_TESTS)],
             'proficiency.*' => ['distinct', Rule::in(self::ENGLISH_TESTS)],
             'description' => ['nullable', 'string', 'max:2000'],
         ], [
-            'phone.regex' => __('Enter a valid phone number.'),
+            'phone.regex' => __('Enter a valid Bangladeshi mobile number, like 01712345678.'),
         ]);
 
         // Kept in the lead's message so staff read the whole application in one place.
