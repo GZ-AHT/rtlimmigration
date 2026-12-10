@@ -8,6 +8,7 @@ import { useSite } from '@/composables/useSite';
  * (Site settings → Logo & branding) replaces it; the light logo is used on
  * dark backgrounds such as the footer. With `sized`, the uploaded logo takes
  * the width and height chosen there; `imgClass` caps it to fit its bar.
+ * A mobile logo, when uploaded, takes over on phones (under 640px).
  */
 const props = withDefaults(
     defineProps<{ dark?: boolean; sized?: boolean; imgClass?: string }>(),
@@ -34,6 +35,10 @@ const image = computed(() =>
         ? (media.value?.logo_light ?? null)
         : (media.value?.logo ?? null),
 );
+// The footer (dark) keeps its light logo at every width.
+const mobile = computed(() =>
+    props.dark ? null : (media.value?.logo_mobile ?? null),
+);
 // "RTL Bangladesh" → "RTL": the Figma wordmark shows the first word only.
 const mark = computed(() => name.value.split(/\s+/)[0]);
 </script>
@@ -46,14 +51,22 @@ const mark = computed(() => name.value.split(/\s+/)[0]);
         :aria-label="`${name}, home`"
     >
         <img
+            v-if="mobile"
+            :src="mobile.url"
+            :alt="name"
+            :width="mobile.width ?? undefined"
+            :height="mobile.height ?? undefined"
+            class="h-11 w-auto max-w-32 object-contain sm:hidden"
+        />
+        <img
             v-if="image"
             :src="image.url"
             :alt="name"
             :width="image.width ?? undefined"
             :height="image.height ?? undefined"
             :style="size"
-            class="object-contain object-left"
-            :class="imgClass"
+            class="object-contain object-left max-sm:object-center"
+            :class="[imgClass, mobile && 'max-sm:hidden']"
         />
         <template v-else-if="dark">
             <span class="flex flex-col">
@@ -67,16 +80,20 @@ const mark = computed(() => name.value.split(/\s+/)[0]);
                 >
             </span>
         </template>
-        <template v-else>
+        <span
+            v-else
+            class="items-center gap-1.5"
+            :class="mobile ? 'hidden sm:flex' : 'flex'"
+        >
             <span
-                class="text-[36px] leading-none font-bold text-site-red sm:text-[43px] sm:leading-[47px]"
+                class="text-[28px] leading-none font-bold text-site-red sm:text-[43px] sm:leading-[47px]"
                 >{{ mark }}</span
             >
             <span
                 v-if="tagline"
-                class="ml-1 w-[84px] text-[9px] leading-[13px] font-bold text-site-ink uppercase sm:w-[92px] sm:text-[10px] sm:leading-[15px]"
+                class="ml-1 w-[68px] text-[7.5px] leading-[11px] font-bold text-site-ink uppercase sm:w-[92px] sm:text-[10px] sm:leading-[15px]"
                 >{{ tagline }}</span
             >
-        </template>
+        </span>
     </Link>
 </template>

@@ -123,14 +123,14 @@ const theme = computed(() => {
         </main>
         <NewsTicker v-if="ticker?.position === 'bottom'" :ticker="ticker" />
         <SiteFooter
-            class="max-sm:pb-[calc(4.75rem+env(safe-area-inset-bottom))]"
+            class="max-sm:pb-[calc(5.75rem+env(safe-area-inset-bottom))]"
         />
         <SiteLaunchers />
         <ConsultationModal />
         <BackToTop />
         <Toaster
             :mobile-offset="{
-                bottom: 'calc(5.5rem + env(safe-area-inset-bottom))',
+                bottom: 'calc(6.25rem + env(safe-area-inset-bottom))',
                 left: '1rem',
                 right: '1rem',
             }"

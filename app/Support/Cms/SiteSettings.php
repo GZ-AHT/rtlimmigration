@@ -126,6 +126,7 @@ class SiteSettings
                 'label' => 'Theme', 'description' => 'Appearance. The website is light-only, as in the Figma design (roadmap Q9); the admin panel supports light, dark and system.',
                 'fields' => [
                     'admin_mode' => ['type' => 'select', 'label' => 'Default admin appearance', 'options' => ['system' => 'Follow the device', 'light' => 'Light', 'dark' => 'Dark']],
+                    'mobile_contact' => ['type' => 'select', 'label' => 'Phone contact buttons (Call, WhatsApp, Book, Live chat)', 'options' => ['bottom' => 'Bottom navigation bar', 'side' => 'Floating buttons on the right'], 'hint' => 'Only changes phones. Larger screens keep the buttons at the bottom right.'],
                     'button_style' => ['type' => 'select', 'label' => 'Button corners', 'options' => ['rounded' => 'Rounded (25px, default)', 'pill' => 'Pill', 'square' => 'Square']],
                 ],
             ],
@@ -167,7 +168,7 @@ class SiteSettings
             'seo.business_type' => 'ProfessionalService', 'seo.hreflang' => true, 'seo.sitemap_enabled' => true,
             'seo.default_title' => 'RTL Bangladesh | Immigration & Visa Advisory',
             'seo.publisher' => 'RTBL Group',
-            'theme.admin_mode' => 'system', 'theme.button_style' => 'rounded',
+            'theme.admin_mode' => 'system', 'theme.mobile_contact' => 'bottom', 'theme.button_style' => 'rounded',
         ];
     }
 
