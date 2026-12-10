@@ -73,10 +73,15 @@ const HEIGHTS: Record<string, string> = {
                 deviceHeightClasses(data),
             ]"
         >
+            <!-- Phones: unless a banner height is chosen, the words get extra room so more of the video shows. -->
             <div
                 data-fx="hero-copy"
                 class="relative max-w-[650px]"
-                :class="centered && 'mx-auto text-center'"
+                :class="[
+                    centered && 'mx-auto text-center',
+                    (data.height_mobile ?? 'auto') === 'auto' &&
+                        'max-sm:flex max-sm:min-h-[420px] max-sm:flex-col max-sm:justify-end',
+                ]"
             >
                 <p
                     v-if="data.eyebrow"

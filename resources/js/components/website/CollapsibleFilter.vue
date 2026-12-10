@@ -4,11 +4,12 @@ import AppIcon from '@/components/panel/AppIcon.vue';
 
 /**
  * Phones and tablets (under 1024px): the search / filter form folds into one
- * compact "Search & Filter" button and opens on tap (closed by default).
+ * compact "Search & Filter" button that opens and closes on tap. It starts
+ * closed unless `expanded` is set.
  * From 1024px up both wrappers use display: contents, so the desktop form
  * renders exactly as if this component were not there.
  */
-withDefaults(
+const props = withDefaults(
     defineProps<{
         label?: string;
         /** Short hint shown beside the label, e.g. the chosen tab. */
@@ -17,11 +18,19 @@ withDefaults(
         count?: number;
         /** A stand-alone bordered button; leave off when it sits inside a card. */
         framed?: boolean;
+        /** Start open, with a roomier button. */
+        expanded?: boolean;
     }>(),
-    { label: 'Search & Filter', summary: '', count: 0, framed: false },
+    {
+        label: 'Search & Filter',
+        summary: '',
+        count: 0,
+        framed: false,
+        expanded: false,
+    },
 );
 
-const open = ref(false);
+const open = ref(props.expanded);
 const panelId = useId();
 </script>
 
@@ -29,11 +38,12 @@ const panelId = useId();
     <div class="lg:contents">
         <button
             type="button"
-            class="flex h-12 w-full items-center gap-2.5 px-3 text-left transition-colors hover:bg-site-sand/60 focus-visible:ring-2 focus-visible:ring-site-red/40 focus-visible:outline-none focus-visible:ring-inset lg:hidden"
-            :class="
+            class="flex w-full items-center gap-2.5 text-left transition-colors hover:bg-site-sand/60 focus-visible:ring-2 focus-visible:ring-site-red/40 focus-visible:outline-none focus-visible:ring-inset lg:hidden"
+            :class="[
+                expanded ? 'h-15 px-4' : 'h-12 px-3',
                 framed &&
-                'rounded-xl border border-site-warm-line bg-white shadow-[0_6px_18px_rgba(0,0,0,0.06)]'
-            "
+                    'rounded-xl border border-site-warm-line bg-white shadow-[0_6px_18px_rgba(0,0,0,0.06)]',
+            ]"
             :aria-expanded="open"
             :aria-controls="panelId"
             @click="open = !open"
