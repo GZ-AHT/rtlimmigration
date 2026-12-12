@@ -52,22 +52,6 @@
     }
 }
 
-/* The pathway finder sits on a dark band across the whole banner. */
-.home-3d [data-fx='finder-band'] {
-    position: relative;
-}
-
-.home-3d [data-fx='finder-band']::before {
-    content: '';
-    position: absolute;
-    top: -20px;
-    bottom: -34px;
-    left: 50%;
-    width: 100vw;
-    translate: -50% 0;
-    background: var(--color-site-navy);
-}
-
 .home-3d [data-fx='glass'] {
     border-radius: var(--fx-radius);
 }

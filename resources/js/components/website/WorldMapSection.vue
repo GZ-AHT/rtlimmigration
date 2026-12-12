@@ -428,9 +428,6 @@ onBeforeUnmount(() => {
             transparent 70%
         ),
         #fff;
-    box-shadow:
-        0 1px 2px rgb(25 27 32 / 0.05),
-        0 36px 70px -36px rgb(25 27 32 / 0.35);
 }
 
 @media (max-width: 639px) {
@@ -587,15 +584,12 @@ onBeforeUnmount(() => {
     transition:
         border-color 0.4s,
         background-color 0.4s,
-        box-shadow 0.4s,
         translate 0.4s;
 }
 
 .map-chip.is-lit {
     border-color: var(--color-site-red);
     background: color-mix(in srgb, var(--color-site-red) 8%, #fff);
-    box-shadow: 0 10px 20px -10px
-        color-mix(in srgb, var(--color-site-red) 75%, transparent);
     translate: 0 -2px;
 }
 
