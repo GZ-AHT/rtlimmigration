@@ -224,9 +224,10 @@ class PageController extends Controller
 
     private function fill(Request $request, Page $page, SectionSanitizer $sanitizer): void
     {
+        // Built-in pages (contact, about…) keep the address their own route gives them; it is never changed below.
         $data = $request->validate([
             'title' => ['required', 'string', 'max:200'],
-            'slug' => ['nullable', 'string', 'max:200', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/', Rule::notIn(self::reservedSlugs())],
+            'slug' => ['nullable', 'string', 'max:200', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/', Rule::notIn($page->system_key === null ? self::reservedSlugs() : [])],
             'category' => ['nullable', 'string', 'max:60'],
             'status' => ['required', Rule::enum(PublishStatus::class)],
             'published_at' => ['nullable', 'date'],
