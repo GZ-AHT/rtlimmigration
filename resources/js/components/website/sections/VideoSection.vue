@@ -36,7 +36,7 @@ defineProps<{
         <div
             class="grid items-start gap-10 lg:grid-cols-[minmax(0,564px)_608px] lg:justify-between"
         >
-            <div class="lg:pt-1">
+            <div class="max-lg:order-2 lg:pt-1">
                 <p
                     v-if="data.eyebrow"
                     class="text-[11px] leading-4 font-semibold tracking-[1.2px] text-site-red uppercase"
@@ -74,7 +74,7 @@ defineProps<{
             </div>
 
             <!-- Video call window: photo or video, Meet / Zoom or Figma style -->
-            <CallWindow :data="data" />
+            <CallWindow :data="data" class="max-lg:order-1" />
         </div>
 
         <ol
