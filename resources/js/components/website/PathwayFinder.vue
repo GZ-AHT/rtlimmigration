@@ -55,7 +55,19 @@ const bar = computed(() => props.variant === 'bar');
 // Figma bar design: the tabs are 219, 198 and 174px wide, then fit their text.
 const BAR_WIDTHS = ['lg:min-w-[219px]', 'lg:min-w-[198px]', 'lg:min-w-[174px]'];
 
+const tried = ref(false);
+const countryMissing = computed(() => tried.value && !country.value);
+const levelMissing = computed(
+    () => tried.value && !activeTab.value.url && !level.value,
+);
+
 function find(): void {
+    tried.value = true;
+
+    if (!country.value || (!activeTab.value.url && !level.value)) {
+        return;
+    }
+
     const target =
         activeTab.value.url || props.records.action || '/universities';
     const query: Record<string, string> = {};
@@ -183,7 +195,7 @@ const selectBox = computed(() =>
                     "
                 >
                     <label for="finder-country" :class="fieldLabel"
-                        >Where do you want to go?</label
+                        >Where do you want to go? <span class="text-site-red">*</span></label
                     >
                     <div :class="selectBox">
                         <FinderSelect
@@ -191,8 +203,12 @@ const selectBox = computed(() =>
                             v-model="country"
                             placeholder="Choose your destination"
                             :options="records.countries"
+                            :invalid="countryMissing"
                         />
                     </div>
+                    <p v-if="countryMissing" class="mt-1 text-[12px] font-medium text-site-red" role="alert">
+                        Please choose a destination.
+                    </p>
                 </div>
                 <div
                     v-if="!activeTab.url"
@@ -204,7 +220,7 @@ const selectBox = computed(() =>
                     "
                 >
                     <label for="finder-level" :class="fieldLabel"
-                        >What would you like to study?</label
+                        >What would you like to study? <span class="text-site-red">*</span></label
                     >
                     <div :class="selectBox">
                         <FinderSelect
@@ -212,8 +228,12 @@ const selectBox = computed(() =>
                             v-model="level"
                             placeholder="Choose your study level"
                             :options="records.levels"
+                            :invalid="levelMissing"
                         />
                     </div>
+                    <p v-if="levelMissing" class="mt-1 text-[12px] font-medium text-site-red" role="alert">
+                        Please choose a study level.
+                    </p>
                 </div>
                 <div v-else class="hidden lg:block" />
                 <button
