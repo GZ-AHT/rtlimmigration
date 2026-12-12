@@ -485,7 +485,6 @@ class WebsiteContentSeeder extends Seeder
             'secondary' => $this->link('Explore our services', '/student-visa'),
             'media_type' => 'image',
             'image' => $this->img('hero-campus.png'),
-            'image_caption' => 'STUDY ABROAD, WITH RTL',
             'show_finder' => true,
             'finder_tabs' => [
                 ['label' => 'Student visa', 'url' => ''],
