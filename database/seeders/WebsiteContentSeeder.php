@@ -675,7 +675,7 @@ class WebsiteContentSeeder extends Seeder
             $this->s('page_hero', ['eyebrow' => 'FIND YOUR PATHWAY', 'title' => "The right course.\nThe right place.", 'description' => 'Search our partner universities by destination and study level, then talk to an adviser about your options.', 'button' => $this->link('Talk to an adviser', '/contact')], ['background' => 'blush', 'spacing' => 'none']),
             $this->s('universities', ['eyebrow' => 'PARTNER UNIVERSITIES', 'title' => 'Explore your options.', 'all' => true]),
             $this->s('countries', ['eyebrow' => 'POPULAR DESTINATIONS', 'title' => 'Where would you like to study?', 'limit' => 8], ['background' => 'sand']),
-            $this->s('cta', ['title' => 'Are you an agent or institution?', 'description' => 'Partner with RTL to support more students on their journey abroad.', 'button' => $this->link('Become a partner', '/become-a-partner')]),
+            $this->s('cta', ['title' => 'Are you an agent or institution?', 'description' => 'Partner with RTL to support more students on their journey abroad.', 'button' => $this->link('Become a partner', '/become-a-partner'), 'style' => 'light']),
         ];
     }
 

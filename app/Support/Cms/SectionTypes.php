@@ -392,6 +392,7 @@ class SectionTypes
                     'title' => ['type' => 'text', 'label' => 'Heading', 'max' => 120],
                     'description' => ['type' => 'text', 'label' => 'Text', 'max' => 200],
                     'button' => ['type' => 'link', 'label' => 'Button'],
+                    'style' => ['type' => 'select', 'label' => 'Style', 'options' => ['red' => 'Red band', 'light' => 'Light, with a red button'], 'default' => 'red'],
                 ],
             ],
             'image_text' => [
