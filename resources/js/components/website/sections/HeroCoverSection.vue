@@ -105,7 +105,7 @@ const HEIGHTS: Record<string, string> = {
                     {{ data.description }}
                 </p>
                 <div
-                    class="mt-8 flex flex-col gap-4 max-sm:mt-4 max-sm:flex-row max-sm:flex-wrap max-sm:items-center max-sm:gap-x-5 max-sm:gap-y-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-7 sm:max-lg:mt-5 lg:mt-7.5"
+                    class="mt-8 flex flex-col gap-4 max-sm:mt-4 max-sm:flex-row max-sm:flex-wrap max-sm:items-center max-sm:gap-x-5 max-sm:gap-y-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-7 sm:max-lg:mt-5 lg:mt-[72px]"
                     :class="centered && 'justify-center'"
                 >
                     <SiteButton
