@@ -18,7 +18,7 @@ return new class extends Migration
         }
 
         $sections = collect($page->sections)->map(function (array $section): array {
-            if (($section['type'] ?? null) === 'cta' && ! isset($section['data']['style'])) {
+            if ($section['type'] === 'cta' && ! isset($section['data']['style'])) {
                 $section['data']['style'] = 'light';
             }
 

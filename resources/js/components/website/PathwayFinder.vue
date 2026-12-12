@@ -76,6 +76,18 @@ function find(): void {
         query.level = level.value;
     }
 
+    // The tab is the pathway category (Student visa, Schooling visa…) on the Pathways page.
+    if (!activeTab.value.url) {
+        const category = activeTab.value.label
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-|-$/g, '');
+
+        if (category) {
+            query.category = category;
+        }
+    }
+
     if (/^https?:\/\//i.test(target)) {
         window.location.href = target;
 
@@ -180,8 +192,8 @@ const selectBox = computed(() =>
                 class="grid gap-5 lg:gap-0"
                 :class="
                     bar
-                        ? 'px-6 pt-5 max-lg:gap-2.5 max-lg:px-4 max-lg:pt-0 max-lg:pb-5 max-lg:grid-cols-2 lg:grid-cols-[401px_1fr_237px] lg:items-start lg:pt-[22px]'
-                        : 'px-3 pt-5 max-lg:gap-2.5 max-lg:px-4 max-lg:pt-0 max-lg:pb-5 max-lg:grid-cols-2 lg:grid-cols-[400px_1fr_237px] lg:items-center lg:pt-[10px]'
+                        ? 'px-6 pt-5 max-lg:grid-cols-2 max-lg:gap-2.5 max-lg:px-4 max-lg:pt-0 max-lg:pb-5 lg:grid-cols-[401px_1fr_237px] lg:items-start lg:pt-[22px]'
+                        : 'px-3 pt-5 max-lg:grid-cols-2 max-lg:gap-2.5 max-lg:px-4 max-lg:pt-0 max-lg:pb-5 lg:grid-cols-[400px_1fr_237px] lg:items-center lg:pt-[10px]'
                 "
             >
                 <div
@@ -192,8 +204,10 @@ const selectBox = computed(() =>
                     ]"
                 >
                     <label for="finder-country" :class="fieldLabel"
-                        ><span class="max-lg:hidden">Where do you want to go?</span
-                        ><span class="lg:hidden">Where to go?</span> <span class="text-site-red">*</span></label
+                        ><span class="max-lg:hidden"
+                            >Where do you want to go?</span
+                        ><span class="lg:hidden">Where to go?</span>
+                        <span class="text-site-red">*</span></label
                     >
                     <div :class="selectBox">
                         <FinderSelect
@@ -215,8 +229,10 @@ const selectBox = computed(() =>
                     "
                 >
                     <label for="finder-level" :class="fieldLabel"
-                        ><span class="max-lg:hidden">What would you like to study?</span
-                        ><span class="lg:hidden">What to study?</span> <span class="text-site-red">*</span></label
+                        ><span class="max-lg:hidden"
+                            >What would you like to study?</span
+                        ><span class="lg:hidden">What to study?</span>
+                        <span class="text-site-red">*</span></label
                     >
                     <div :class="selectBox">
                         <FinderSelect
@@ -233,7 +249,7 @@ const selectBox = computed(() =>
                     type="submit"
                     data-fx="btn"
                     :disabled="!ready"
-                    class="flex h-[50px] items-center justify-center gap-2.5 bg-site-red px-5 text-[15px] font-semibold text-white transition-colors hover:bg-site-red-dark focus-visible:ring-4 focus-visible:ring-site-red/30 focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-500 disabled:hover:bg-gray-300 max-lg:h-12 max-lg:rounded-lg max-lg:text-[14px] max-lg:col-span-2 lg:justify-start"
+                    class="flex h-[50px] items-center justify-center gap-2.5 bg-site-red px-5 text-[15px] font-semibold text-white transition-colors hover:bg-site-red-dark focus-visible:ring-4 focus-visible:ring-site-red/30 focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-500 disabled:hover:bg-gray-300 max-lg:col-span-2 max-lg:h-12 max-lg:rounded-lg max-lg:text-[14px] lg:justify-start"
                     :class="
                         bar
                             ? 'rounded-site-btn'

@@ -18,6 +18,7 @@ use App\Http\Controllers\Website\GuestChatController;
 use App\Http\Controllers\Website\NewsletterController;
 use App\Http\Controllers\Website\PageController;
 use App\Http\Controllers\Website\PartnerApplicationController;
+use App\Http\Controllers\Website\PathwayPostController;
 use App\Http\Controllers\Website\SeoController;
 use App\Http\Controllers\Website\SkillMigrationController;
 use App\Http\Controllers\Website\UniversityController;
@@ -38,6 +39,7 @@ Route::middleware([ShareWebsiteData::class, TrackPageView::class])->group(functi
     Route::get('sitemap-{type}.xml', [SeoController::class, 'sitemapOf'])->whereIn('type', SeoController::SITEMAPS)->name('sitemap.type');
     Route::get('robots.txt', [SeoController::class, 'robots'])->name('robots');
     Route::get('blog/{slug}', [BlogController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('blog.show');
+    Route::get('pathways/{slug}', [PathwayPostController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('pathways.show');
     Route::get('universities/{slug}', [UniversityController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('universities.show');
 
     // Country-based skill migration self-assessment.

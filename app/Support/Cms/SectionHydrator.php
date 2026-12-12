@@ -15,6 +15,7 @@ use App\Models\Media;
 use App\Models\Page;
 use App\Models\Partner;
 use App\Models\PartnerApplication;
+use App\Models\PathwayPost;
 use App\Models\Service;
 use App\Models\Testimonial;
 use App\Models\University;
@@ -167,6 +168,7 @@ class SectionHydrator
             'testimonials' => ['items' => Testimonial::query()->with(['photo', 'country:id,name'])->where('is_active', true)
                 ->when(! $full, fn (Builder $q) => $q->where('is_featured', true)->limit($limit))
                 ->orderBy('sort_order')->orderByDesc('id')->get()->map(fn (Testimonial $t) => self::testimonial($t))->values()],
+            'pathway_posts' => $this->pathwayListing(),
             'blog' => $full ? $this->blogListing() : ['items' => BlogPost::query()->live()->with(['featuredImage', 'category:id,name,slug', 'tags:id,name'])
                 ->when($data['category'] !== '', fn (Builder $q) => $q->whereHas('category', fn (Builder $c) => $c->where('slug', $data['category'])))
                 ->orderByDesc('is_featured')->orderByDesc('published_at')->limit($limit)->get()->map(fn (BlogPost $p) => self::post($p))->values()],
@@ -294,7 +296,7 @@ class SectionHydrator
         return [
             'countries' => self::destinationOptions(),
             'levels' => self::levelOptions(),
-            'action' => '/universities',
+            'action' => '/pathways',
         ];
     }
 
@@ -359,6 +361,54 @@ class SectionHydrator
             'categories' => BlogCategory::query()->where('is_active', true)->whereHas('posts', fn (Builder $q) => $q->live())
                 ->orderBy('sort_order')->orderBy('name')->get(['name', 'slug']),
             'filters' => ['category' => $category, 'q' => $search],
+        ];
+    }
+
+    /**
+     * The Pathways page: articles for the chosen category (the finder's tab),
+     * destination and level. An article with no destination or level suits
+     * everyone, so it is kept whichever one is chosen.
+     *
+     * @return array<string, mixed>
+     */
+    private function pathwayListing(): array
+    {
+        $category = (string) $this->request->query('category', '');
+        $category = array_key_exists($category, PathwayPost::CATEGORIES) ? $category : '';
+        $country = (int) $this->request->query('country', 0);
+        $level = StudyLevel::tryFrom((string) $this->request->query('level', ''));
+
+        $posts = PathwayPost::query()->active()->with(['image', 'country:id,name'])
+            ->when($category !== '', fn (Builder $q) => $q->where('category', $category))
+            ->when($country > 0, fn (Builder $q) => $q->where(fn (Builder $w) => $w->whereNull('country_id')->orWhere('country_id', $country)))
+            ->when($level, fn (Builder $q) => $q->where(fn (Builder $w) => $w->whereNull('level')->orWhere('level', $level->value)))
+            ->orderByDesc('is_featured')->orderBy('sort_order')->orderByDesc('id')
+            ->paginate(9)->withQueryString();
+
+        return [
+            'items' => collect($posts->items())->map(fn (PathwayPost $p) => self::pathway($p))->values(),
+            'pagination' => self::pagination($posts),
+            'categories' => collect(PathwayPost::CATEGORIES)->map(fn (string $label, string $slug) => ['name' => $label, 'slug' => $slug])->values(),
+            'category' => $category !== '' ? ['name' => PathwayPost::CATEGORIES[$category], 'slug' => $category] : null,
+            'countries' => self::destinationOptions(),
+            'levels' => self::levelOptions(),
+            'filters' => ['category' => $category, 'country' => $country > 0 ? (string) $country : '', 'level' => $level->value ?? ''],
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    public static function pathway(PathwayPost $post): array
+    {
+        return [
+            'id' => $post->id,
+            'title' => $post->title,
+            'url' => '/pathways/'.$post->slug,
+            'summary' => (string) $post->summary,
+            'image' => self::image($post->image),
+            'category' => ['name' => $post->categoryLabel(), 'slug' => $post->category],
+            'country' => $post->country?->name,
+            'level' => $post->level ? (StudyLevel::tryFrom($post->level)?->label()) : null,
+            'featured' => $post->is_featured,
         ];
     }
 

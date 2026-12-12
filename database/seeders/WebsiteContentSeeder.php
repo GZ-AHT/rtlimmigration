@@ -189,6 +189,7 @@ class WebsiteContentSeeder extends Seeder
             ['faq', 'faq', 'Frequently asked questions', $this->faqPage()],
             ['blog', 'blog', 'Blog & insights', $this->blogPage()],
             ['universities', 'universities', 'Our partner universities', $this->universitiesPage()],
+            [null, 'pathways', 'Pathways', $this->pathwaysPage()],
             ['reviews', 'reviews', 'Student reviews', $this->reviewsPage()],
             ['partners', 'become-a-partner', 'Partner application', $this->partnerPage()],
             ['privacy', 'privacy-policy', 'Privacy policy', $this->legal('Privacy policy', 'How we collect, use and protect your personal information.')],
@@ -664,6 +665,21 @@ class WebsiteContentSeeder extends Seeder
                 'button' => 'Subscribe',
                 'note' => "By subscribing, you agree to our Privacy Policy.\nYou can unsubscribe at any time.",
             ], ['background' => 'blush']),
+        ];
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function pathwaysPage(): array
+    {
+        return [
+            $this->s('pathway_posts', [
+                'eyebrow' => 'FIND YOUR PATHWAY',
+                'title' => 'Pathways',
+                'description' => 'Study, schooling, visitor and skilled migration routes explained, so you can choose your next step with confidence.',
+                'image' => $this->img('hero-campus.png'),
+                'overlay_opacity' => 55,
+                'empty_text' => 'No pathway articles match yet. Try another category or destination.',
+            ], ['spacing' => 'none']),
         ];
     }
 

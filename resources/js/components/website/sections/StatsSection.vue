@@ -28,12 +28,19 @@ function parts(value: string) {
     const m = value.match(/^(\D*)(\d[\d,]*)(.*)$/);
 
     return m
-        ? { pre: m[1], num: Number(m[2].replace(/,/g, '')), comma: m[2].includes(','), post: m[3] }
+        ? {
+              pre: m[1],
+              num: Number(m[2].replace(/,/g, '')),
+              comma: m[2].includes(','),
+              post: m[3],
+          }
         : null;
 }
 
 function format(n: number, comma: boolean): string {
-    return comma ? Math.round(n).toLocaleString('en-US') : String(Math.round(n));
+    return comma
+        ? Math.round(n).toLocaleString('en-US')
+        : String(Math.round(n));
 }
 
 function run(): void {
@@ -46,7 +53,9 @@ function run(): void {
         shown.value = props.data.items.map((item) => {
             const p = parts(item.value);
 
-            return p ? p.pre + format(p.num * eased, p.comma) + p.post : item.value;
+            return p
+                ? p.pre + format(p.num * eased, p.comma) + p.post
+                : item.value;
         });
 
         if (t < 1) {

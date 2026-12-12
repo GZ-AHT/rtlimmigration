@@ -5,6 +5,7 @@ namespace App\Support\Cms;
 use App\Models\AuthorProfile;
 use App\Models\BlogPost;
 use App\Models\Page;
+use App\Models\PathwayPost;
 use App\Models\SeoMeta;
 use App\Models\Testimonial;
 use App\Models\University;
@@ -52,6 +53,10 @@ class MediaUsage
 
         foreach (Testimonial::query()->whereIn('photo_id', $ids)->get(['id', 'name', 'photo_id']) as $testimonial) {
             $add($testimonial->photo_id, 'Testimonial: '.$testimonial->name);
+        }
+
+        foreach (PathwayPost::query()->whereIn('image_id', $ids)->get(['id', 'title', 'image_id']) as $pathway) {
+            $add($pathway->image_id, 'Pathway article: '.$pathway->title);
         }
 
         foreach (University::query()->get(['id', 'name', 'logo_id', 'banner_id', 'gallery']) as $university) {
