@@ -1,12 +1,22 @@
 <?php
 
+use App\Enums\PublishStatus;
 use App\Enums\Role;
 use App\Models\Country;
+use App\Models\Page;
 use App\Models\PathwayPost;
+use App\Support\Cms\SectionTypes;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 
 uses(RefreshDatabase::class);
+
+beforeEach(function () {
+    Page::create([
+        'title' => 'Pathways', 'slug' => 'pathways', 'status' => PublishStatus::Published, 'visibility' => 'public', 'published_at' => now(),
+        'sections' => [['id' => 'p1', 'type' => 'pathway_posts', 'enabled' => true, 'data' => SectionTypes::defaults('pathway_posts'), 'settings' => ['background' => 'white', 'spacing' => 'none', 'anchor' => '', 'hide_on_mobile' => false]]],
+    ]);
+});
 
 function pathway(array $attributes = []): PathwayPost
 {
