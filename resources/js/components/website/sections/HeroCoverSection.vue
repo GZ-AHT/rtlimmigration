@@ -126,14 +126,6 @@ const HEIGHTS: Record<string, string> = {
                 </div>
             </div>
 
-            <p
-                v-if="data.image_caption"
-                class="mt-10 text-[11px] leading-[14px] font-semibold text-white uppercase max-sm:hidden lg:mb-7 lg:self-end"
-                :class="centered && 'text-center lg:self-center'"
-            >
-                {{ data.image_caption }}
-            </p>
-
             <div
                 v-if="data.show_finder && records"
                 data-fx="finder-band"

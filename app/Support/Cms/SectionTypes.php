@@ -79,7 +79,6 @@ class SectionTypes
                 'label' => 'Hero: full-width banner', 'icon' => 'panorama', 'description' => 'Design 2: heading and buttons over a full-width photo or video, with the pathway finder along the bottom.',
                 'fields' => [
                     ...$banner(true),
-                    'image_caption' => ['type' => 'text', 'label' => 'Small caption over the photo', 'max' => 60],
                 ],
             ],
             'pathways' => [
