@@ -25,6 +25,7 @@ const props = defineProps<{
     id: string;
     placeholder: string;
     options: Option[];
+    invalid?: boolean;
 }>();
 
 const model = defineModel<string>({ default: '' });
@@ -47,8 +48,10 @@ const items = computed(() => [
     <SelectRoot v-model="value">
         <SelectTrigger
             :id="id"
+            :aria-invalid="invalid || undefined"
+            :aria-required="true"
             class="group flex max-w-full cursor-pointer items-center gap-2.5 text-left font-medium transition-colors outline-none hover:text-site-red focus-visible:underline data-[state=open]:text-site-red max-lg:w-full max-lg:justify-between max-lg:text-[14px]"
-            :class="model ? 'text-site-ink' : 'text-site-ink max-lg:text-black/55'"
+            :class="[model ? 'text-site-ink' : 'text-site-ink max-lg:text-black/55', invalid && 'text-site-red!']"
         >
             <span class="min-w-0 truncate"><SelectValue /></span>
             <AppIcon
