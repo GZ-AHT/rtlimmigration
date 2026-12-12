@@ -50,7 +50,7 @@ const HEIGHTS: Record<string, string> = {
         :media-type="data.media_type"
         :mobile-video="data.mobile_video"
         eager
-        class="isolate"
+        class="isolate lg:z-20 lg:mb-[74px] lg:overflow-visible"
         data-fx="hero"
     >
         <div
@@ -137,7 +137,7 @@ const HEIGHTS: Record<string, string> = {
             <div
                 v-if="data.show_finder && records"
                 data-fx="finder-band"
-                class="mt-10 max-lg:mt-auto lg:mt-auto"
+                class="mt-10 max-lg:mt-auto lg:relative lg:mt-auto lg:translate-y-[107px]"
             >
                 <PathwayFinder
                     :tabs="data.finder_tabs"
