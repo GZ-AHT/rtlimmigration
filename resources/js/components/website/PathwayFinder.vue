@@ -81,7 +81,7 @@ const fieldLabel =
     'block text-[11px] leading-[13px] font-semibold text-site-muted uppercase';
 const selectBox = computed(() =>
     [
-        'mt-[10px] flex h-[30px] items-center max-lg:mt-1.5 max-lg:h-7 max-lg:text-[15px]',
+        'mt-[10px] flex h-[30px] items-center max-lg:mt-1.5 max-lg:h-7 max-lg:text-[14px]',
         bar.value
             ? 'text-[17px] leading-[22px]'
             : 'text-[16px] leading-[20.8px]',
