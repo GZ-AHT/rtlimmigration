@@ -55,16 +55,12 @@ const bar = computed(() => props.variant === 'bar');
 // Figma bar design: the tabs are 219, 198 and 174px wide, then fit their text.
 const BAR_WIDTHS = ['lg:min-w-[219px]', 'lg:min-w-[198px]', 'lg:min-w-[174px]'];
 
-const tried = ref(false);
-const countryMissing = computed(() => tried.value && !country.value);
-const levelMissing = computed(
-    () => tried.value && !activeTab.value.url && !level.value,
+const ready = computed(
+    () => !!country.value && (!!activeTab.value.url || !!level.value),
 );
 
 function find(): void {
-    tried.value = true;
-
-    if (!country.value || (!activeTab.value.url && !level.value)) {
+    if (!ready.value) {
         return;
     }
 
@@ -203,12 +199,8 @@ const selectBox = computed(() =>
                             v-model="country"
                             placeholder="Choose your destination"
                             :options="records.countries"
-                            :invalid="countryMissing"
                         />
                     </div>
-                    <p v-if="countryMissing" class="mt-1 text-[12px] font-medium text-site-red" role="alert">
-                        Please choose a destination.
-                    </p>
                 </div>
                 <div
                     v-if="!activeTab.url"
@@ -228,18 +220,15 @@ const selectBox = computed(() =>
                             v-model="level"
                             placeholder="Choose your study level"
                             :options="records.levels"
-                            :invalid="levelMissing"
                         />
                     </div>
-                    <p v-if="levelMissing" class="mt-1 text-[12px] font-medium text-site-red" role="alert">
-                        Please choose a study level.
-                    </p>
                 </div>
                 <div v-else class="hidden lg:block" />
                 <button
                     type="submit"
                     data-fx="btn"
-                    class="flex h-[50px] items-center justify-center gap-2.5 bg-site-red px-5 text-[15px] font-semibold text-white transition-colors hover:bg-site-red-dark focus-visible:ring-4 focus-visible:ring-site-red/30 focus-visible:outline-none max-lg:h-12 max-lg:rounded-lg max-lg:text-[14px] md:max-lg:col-span-2 lg:justify-start"
+                    :disabled="!ready"
+                    class="flex h-[50px] items-center justify-center gap-2.5 bg-site-red px-5 text-[15px] font-semibold text-white transition-colors hover:bg-site-red-dark focus-visible:ring-4 focus-visible:ring-site-red/30 focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-500 disabled:hover:bg-gray-300 max-lg:h-12 max-lg:rounded-lg max-lg:text-[14px] md:max-lg:col-span-2 lg:justify-start"
                     :class="
                         bar
                             ? 'rounded-site-btn'

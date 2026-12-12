@@ -80,7 +80,7 @@ const HEIGHTS: Record<string, string> = {
                 :class="[
                     centered && 'mx-auto text-center',
                     (data.height_mobile ?? 'auto') === 'auto' &&
-                        'max-sm:flex max-sm:min-h-[420px] max-sm:flex-col max-sm:justify-center',
+                        'max-sm:flex max-sm:min-h-[360px] max-sm:flex-col max-sm:justify-center',
                 ]"
             >
                 <p
