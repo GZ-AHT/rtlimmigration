@@ -139,7 +139,7 @@ const selectBox = computed(() =>
                         type="button"
                         role="tab"
                         :aria-selected="i === tab"
-                        class="shrink-0 text-left text-[14px] leading-[19.5px] whitespace-nowrap transition-colors max-lg:h-9 max-lg:snap-center max-lg:rounded-full max-lg:px-4 max-lg:text-center max-lg:text-[14px] max-lg:leading-none"
+                        class="shrink-0 text-left text-[14px] leading-[19.5px] whitespace-nowrap transition-colors max-lg:h-10 max-lg:snap-center max-lg:rounded-full max-lg:px-6 max-lg:text-center max-lg:text-[14px] max-lg:leading-none"
                         :class="[
                             bar
                                 ? ['h-full px-[26px]', BAR_WIDTHS[i]]
