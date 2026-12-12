@@ -80,7 +80,7 @@ const HEIGHTS: Record<string, string> = {
                 :class="[
                     centered && 'mx-auto text-center',
                     (data.height_mobile ?? 'auto') === 'auto' &&
-                        'max-sm:flex max-sm:min-h-[420px] max-sm:flex-col max-sm:justify-end',
+                        'max-sm:flex max-sm:min-h-[420px] max-sm:flex-col max-sm:justify-center',
                 ]"
             >
                 <p
@@ -111,6 +111,7 @@ const HEIGHTS: Record<string, string> = {
                     <SiteButton
                         v-if="data.primary.url"
                         :href="data.primary.url"
+                        arrow=""
                         class="rounded-[4px]! max-lg:h-11! max-lg:px-5! max-lg:text-[14px]! max-sm:justify-center! sm:w-auto sm:justify-start! lg:min-w-[240px]"
                         >{{ data.primary.label }}</SiteButton
                     >

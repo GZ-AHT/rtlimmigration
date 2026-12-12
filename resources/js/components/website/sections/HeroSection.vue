@@ -111,6 +111,7 @@ onBeforeUnmount(() => window.clearInterval(timer));
                     <SiteButton
                         v-if="data.primary.url"
                         :href="data.primary.url"
+                        arrow=""
                         size="lg"
                         class="max-lg:h-11! max-lg:px-5! max-lg:text-[14px]! max-sm:justify-center sm:w-auto lg:min-w-[240px]"
                         >{{ data.primary.label }}</SiteButton
