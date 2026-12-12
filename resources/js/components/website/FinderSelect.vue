@@ -9,7 +9,6 @@ import {
     SelectScrollDownButton,
     SelectScrollUpButton,
     SelectTrigger,
-    SelectValue,
     SelectViewport,
 } from 'reka-ui';
 import { computed } from 'vue';
@@ -24,6 +23,8 @@ import type { Option } from '@/types/website';
 const props = defineProps<{
     id: string;
     placeholder: string;
+    /** Shorter placeholder shown on phones and tablets. */
+    shortPlaceholder?: string;
     options: Option[];
 }>();
 
@@ -36,6 +37,10 @@ const value = computed({
     get: () => model.value || NONE,
     set: (next: string) => (model.value = next === NONE ? '' : next),
 });
+
+const chosenLabel = computed(
+    () => props.options.find((o) => o.value === model.value)?.label ?? '',
+);
 
 const items = computed(() => [
     { value: NONE, label: props.placeholder },
@@ -51,7 +56,17 @@ const items = computed(() => [
             class="group flex max-w-full cursor-pointer items-center gap-2.5 text-left font-medium transition-colors outline-none hover:text-site-red focus-visible:underline max-lg:focus-visible:no-underline data-[state=open]:text-site-red max-lg:w-full max-lg:justify-between max-lg:text-[14px]"
             :class="model ? 'text-site-ink' : 'text-site-ink max-lg:text-black/55'"
         >
-            <span class="min-w-0 truncate"><SelectValue /></span>
+            <span class="min-w-0 truncate">
+                <template v-if="chosenLabel">{{ chosenLabel }}</template>
+                <template v-else>
+                    <span :class="shortPlaceholder && 'max-lg:hidden'">{{
+                        placeholder
+                    }}</span>
+                    <span v-if="shortPlaceholder" class="lg:hidden">{{
+                        shortPlaceholder
+                    }}</span>
+                </template>
+            </span>
             <AppIcon
                 name="expand_more"
                 :size="20"

@@ -139,7 +139,7 @@ const selectBox = computed(() =>
                         type="button"
                         role="tab"
                         :aria-selected="i === tab"
-                        class="shrink-0 text-left text-[14px] leading-[19.5px] whitespace-nowrap transition-colors max-lg:h-10 max-lg:snap-center max-lg:rounded-full max-lg:px-6 max-lg:text-center max-lg:text-[14px] max-lg:leading-none"
+                        class="shrink-0 text-left text-[14px] leading-[19.5px] whitespace-nowrap transition-colors max-lg:h-12 max-lg:snap-center max-lg:rounded-full max-lg:px-7 max-lg:text-center max-lg:text-[15px] max-lg:leading-none"
                         :class="[
                             bar
                                 ? ['h-full px-[26px]', BAR_WIDTHS[i]]
@@ -180,31 +180,34 @@ const selectBox = computed(() =>
                 class="grid gap-5 lg:gap-0"
                 :class="
                     bar
-                        ? 'px-6 pt-5 max-lg:gap-3.5 max-lg:px-4 max-lg:pt-0 max-lg:pb-5 md:max-lg:grid-cols-2 lg:grid-cols-[401px_1fr_237px] lg:items-start lg:pt-[22px]'
-                        : 'px-3 pt-5 max-lg:gap-3.5 max-lg:px-4 max-lg:pt-0 max-lg:pb-5 md:max-lg:grid-cols-2 lg:grid-cols-[400px_1fr_237px] lg:items-center lg:pt-[10px]'
+                        ? 'px-6 pt-5 max-lg:gap-2.5 max-lg:px-4 max-lg:pt-0 max-lg:pb-5 max-lg:grid-cols-2 lg:grid-cols-[401px_1fr_237px] lg:items-start lg:pt-[22px]'
+                        : 'px-3 pt-5 max-lg:gap-2.5 max-lg:px-4 max-lg:pt-0 max-lg:pb-5 max-lg:grid-cols-2 lg:grid-cols-[400px_1fr_237px] lg:items-center lg:pt-[10px]'
                 "
             >
                 <div
-                    class="relative max-lg:rounded-lg max-lg:bg-site-sand/60 max-lg:px-4 max-lg:py-3 lg:border-r lg:border-site-tab-line"
-                    :class="
-                        bar ? 'lg:pt-px lg:pb-[3px]' : 'lg:pt-[10px] lg:pr-6'
-                    "
+                    class="relative max-lg:min-w-0 max-lg:rounded-lg max-lg:bg-site-sand/60 max-lg:px-3 max-lg:py-3 lg:border-r lg:border-site-tab-line"
+                    :class="[
+                        bar ? 'lg:pt-px lg:pb-[3px]' : 'lg:pt-[10px] lg:pr-6',
+                        activeTab.url && 'max-lg:col-span-2',
+                    ]"
                 >
                     <label for="finder-country" :class="fieldLabel"
-                        >Where do you want to go? <span class="text-site-red">*</span></label
+                        ><span class="max-lg:hidden">Where do you want to go?</span
+                        ><span class="lg:hidden">Where to go?</span> <span class="text-site-red">*</span></label
                     >
                     <div :class="selectBox">
                         <FinderSelect
                             id="finder-country"
                             v-model="country"
                             placeholder="Choose your destination"
+                            short-placeholder="Destination"
                             :options="records.countries"
                         />
                     </div>
                 </div>
                 <div
                     v-if="!activeTab.url"
-                    class="relative max-lg:rounded-lg max-lg:bg-site-sand/60 max-lg:px-4 max-lg:py-3"
+                    class="relative max-lg:min-w-0 max-lg:rounded-lg max-lg:bg-site-sand/60 max-lg:px-3 max-lg:py-3"
                     :class="
                         bar
                             ? 'lg:pt-px lg:pl-[29px]'
@@ -212,13 +215,15 @@ const selectBox = computed(() =>
                     "
                 >
                     <label for="finder-level" :class="fieldLabel"
-                        >What would you like to study? <span class="text-site-red">*</span></label
+                        ><span class="max-lg:hidden">What would you like to study?</span
+                        ><span class="lg:hidden">What to study?</span> <span class="text-site-red">*</span></label
                     >
                     <div :class="selectBox">
                         <FinderSelect
                             id="finder-level"
                             v-model="level"
                             placeholder="Choose your study level"
+                            short-placeholder="Study level"
                             :options="records.levels"
                         />
                     </div>
@@ -228,7 +233,7 @@ const selectBox = computed(() =>
                     type="submit"
                     data-fx="btn"
                     :disabled="!ready"
-                    class="flex h-[50px] items-center justify-center gap-2.5 bg-site-red px-5 text-[15px] font-semibold text-white transition-colors hover:bg-site-red-dark focus-visible:ring-4 focus-visible:ring-site-red/30 focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-500 disabled:hover:bg-gray-300 max-lg:h-12 max-lg:rounded-lg max-lg:text-[14px] md:max-lg:col-span-2 lg:justify-start"
+                    class="flex h-[50px] items-center justify-center gap-2.5 bg-site-red px-5 text-[15px] font-semibold text-white transition-colors hover:bg-site-red-dark focus-visible:ring-4 focus-visible:ring-site-red/30 focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-500 disabled:hover:bg-gray-300 max-lg:h-12 max-lg:rounded-lg max-lg:text-[14px] max-lg:col-span-2 lg:justify-start"
                     :class="
                         bar
                             ? 'rounded-site-btn'
