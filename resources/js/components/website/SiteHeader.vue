@@ -50,10 +50,10 @@ const active = (item: MenuLink): boolean =>
 const navItem = (current: boolean, fill = true): string =>
     [
         'flex h-10 cursor-pointer items-center gap-1 px-3 text-[16px] leading-[19.2px] whitespace-nowrap',
-        'transition-[background-color,color,border-radius,transform] duration-300 ease-out active:scale-95',
+        'transition-[background-color,color,border-radius] duration-300 ease-out',
         'outline-none focus-visible:ring-2 focus-visible:ring-site-red/50 motion-reduce:transition-none',
         current
-            ? 'rounded-full bg-site-red font-semibold text-white'
+            ? 'rounded-full bg-site-red font-medium text-white'
             : [
                   'rounded-full font-medium text-site-ink hover:text-site-red',
                   fill && 'hover:bg-site-red/10',
