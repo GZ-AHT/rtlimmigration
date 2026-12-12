@@ -19,6 +19,7 @@ import MessageSection from './sections/MessageSection.vue';
 import MissionSection from './sections/MissionSection.vue';
 import NewsletterSection from './sections/NewsletterSection.vue';
 import PageHeroSection from './sections/PageHeroSection.vue';
+import PathwayPostsSection from './sections/PathwayPostsSection.vue';
 import PageIntroSection from './sections/PageIntroSection.vue';
 import PartnerFormSection from './sections/PartnerFormSection.vue';
 import PartnerSection from './sections/PartnerSection.vue';
@@ -64,6 +65,7 @@ const components: Record<string, Component> = {
     image_text: ImageTextSection,
     rich_text: RichTextSection,
     page_hero: PageHeroSection,
+    pathway_posts: PathwayPostsSection,
     story: StorySection,
     mission: MissionSection,
     features: FeaturesSection,
@@ -87,6 +89,7 @@ const SELF_SPACED = [
     'page_intro',
     'contact_hero',
     'cta',
+    'pathway_posts',
 ];
 
 const BACKGROUNDS: Record<string, string> = {

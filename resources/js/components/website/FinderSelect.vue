@@ -53,8 +53,10 @@ const items = computed(() => [
         <SelectTrigger
             :id="id"
             :aria-required="true"
-            class="group flex max-w-full cursor-pointer items-center gap-2.5 text-left font-medium transition-colors outline-none hover:text-site-red focus-visible:underline max-lg:focus-visible:no-underline data-[state=open]:text-site-red max-lg:w-full max-lg:justify-between max-lg:text-[14px]"
-            :class="model ? 'text-site-ink' : 'text-site-ink max-lg:text-black/55'"
+            class="group flex max-w-full cursor-pointer items-center gap-2.5 text-left font-medium transition-colors outline-none hover:text-site-red focus-visible:underline data-[state=open]:text-site-red max-lg:w-full max-lg:justify-between max-lg:text-[14px] max-lg:focus-visible:no-underline"
+            :class="
+                model ? 'text-site-ink' : 'text-site-ink max-lg:text-black/55'
+            "
         >
             <span class="min-w-0 truncate">
                 <template v-if="chosenLabel">{{ chosenLabel }}</template>
@@ -93,7 +95,7 @@ const items = computed(() => [
                         v-for="item in items"
                         :key="item.value"
                         :value="item.value"
-                        class="flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-[15px] leading-snug max-lg:text-[14px] outline-none select-none data-[highlighted]:bg-site-sand data-[highlighted]:text-site-red data-[state=checked]:bg-site-red/10 data-[state=checked]:font-semibold data-[state=checked]:text-site-red"
+                        class="flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-[15px] leading-snug outline-none select-none data-[highlighted]:bg-site-sand data-[highlighted]:text-site-red data-[state=checked]:bg-site-red/10 data-[state=checked]:font-semibold data-[state=checked]:text-site-red max-lg:text-[14px]"
                         :class="
                             item.value === NONE
                                 ? 'text-site-muted'

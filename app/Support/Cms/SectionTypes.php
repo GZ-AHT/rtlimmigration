@@ -157,6 +157,17 @@ class SectionTypes
                     'featured_button' => ['type' => 'text', 'label' => 'Full listing: featured article button', 'max' => 40],
                 ],
             ],
+            'pathway_posts' => [
+                'label' => 'Pathways page', 'icon' => 'signpost', 'description' => 'Banner with a background photo, plus the pathway articles. The homepage finder sends people here.', 'dynamic' => 'Pathway articles (filtered by the finder)',
+                'fields' => [
+                    'eyebrow' => ['type' => 'text', 'label' => 'Small heading', 'max' => 80],
+                    'title' => ['type' => 'text', 'label' => 'Banner title (shown when no category is chosen)', 'max' => 120],
+                    'description' => ['type' => 'textarea', 'label' => 'Banner text', 'max' => 300, 'rows' => 3],
+                    'image' => ['type' => 'image', 'label' => 'Banner background photo'],
+                    'overlay_opacity' => ['type' => 'number', 'label' => 'Darkness over the photo (0-90)', 'min' => 0, 'max' => 90, 'default' => 55],
+                    'empty_text' => ['type' => 'text', 'label' => 'Text when nothing matches', 'max' => 160],
+                ],
+            ],
             'faq' => [
                 'label' => 'FAQs', 'icon' => 'help', 'description' => 'Questions by category with expanding answers.', 'dynamic' => 'FAQs marked "show on homepage" (all FAQs on the FAQ page)',
                 'fields' => [...$heading, 'all' => ['type' => 'toggle', 'label' => 'Show every FAQ (for the FAQ page), with search', 'default' => false]],

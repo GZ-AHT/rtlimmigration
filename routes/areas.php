@@ -215,6 +215,10 @@ Route::middleware(['auth', 'verified', 'can:'.Area::Admin->accessPermission()])
             Route::put('testimonials/order', [Admin\Cms\TestimonialController::class, 'reorder'])->name('testimonials.reorder');
             Route::put('testimonials/{testimonial}', [Admin\Cms\TestimonialController::class, 'update'])->name('testimonials.update');
             Route::delete('testimonials/{testimonial}', [Admin\Cms\TestimonialController::class, 'destroy'])->name('testimonials.destroy');
+            Route::get('pathway-posts', [Admin\Cms\PathwayPostController::class, 'index'])->name('pathway-posts.index');
+            Route::post('pathway-posts', [Admin\Cms\PathwayPostController::class, 'store'])->name('pathway-posts.store');
+            Route::put('pathway-posts/{pathwayPost}', [Admin\Cms\PathwayPostController::class, 'update'])->name('pathway-posts.update');
+            Route::delete('pathway-posts/{pathwayPost}', [Admin\Cms\PathwayPostController::class, 'destroy'])->name('pathway-posts.destroy');
             Route::get('scroll-animation', [Admin\Cms\ScrollAnimationController::class, 'edit'])->name('scroll-animation.edit');
             Route::put('scroll-animation', [Admin\Cms\ScrollAnimationController::class, 'update'])->name('scroll-animation.update');
             Route::post('scroll-animation/messages', [Admin\Cms\ScrollAnimationController::class, 'store'])->name('scroll-animation.messages.store');

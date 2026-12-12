@@ -126,3 +126,15 @@ export type FaqGroup = {
 };
 
 export type { LinkValue, Option };
+
+export type PathwayCard = {
+    id: number;
+    title: string;
+    url: string;
+    summary: string;
+    image: SiteImage | null;
+    category: { name: string; slug: string };
+    country: string | null;
+    level: string | null;
+    featured: boolean;
+};
