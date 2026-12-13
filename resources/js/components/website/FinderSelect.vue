@@ -53,7 +53,7 @@ const items = computed(() => [
         <SelectTrigger
             :id="id"
             :aria-required="true"
-            class="group flex max-w-full cursor-pointer items-center gap-2.5 text-left font-medium transition-colors outline-none hover:text-site-red focus-visible:underline data-[state=open]:text-site-red max-lg:w-full max-lg:justify-between max-lg:text-[14px] max-lg:focus-visible:no-underline"
+            class="group flex max-w-full cursor-pointer items-center gap-2.5 text-left font-medium transition-colors outline-none hover:text-site-red focus-visible:text-site-red data-[state=open]:text-site-red max-lg:w-full max-lg:justify-between max-lg:text-[14px]"
             :class="
                 model ? 'text-site-ink' : 'text-site-ink max-lg:text-black/55'
             "

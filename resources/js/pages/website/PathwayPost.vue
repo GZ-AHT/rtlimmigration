@@ -5,6 +5,7 @@ import ShareButtons from '@/components/website/ShareButtons.vue';
 import { overlayStyle } from '@/components/website/banner';
 import SeoHead from '@/components/website/SeoHead.vue';
 import SiteArrow from '@/components/website/SiteArrow.vue';
+import SiteImg from '@/components/website/SiteImg.vue';
 import { openApplyPopup } from '@/composables/useApplyPopup';
 import type { PathwayCard, Seo } from '@/types/website';
 
@@ -121,22 +122,37 @@ const overlay = overlayStyle({ overlay: 'solid', overlay_opacity: 65 });
                         v-for="r in related"
                         :key="r.id"
                         :href="r.url"
-                        class="group rounded-[16px] bg-white p-5 transition-shadow hover:shadow-[0_12px_30px_rgba(0,0,0,0.1)]"
+                        class="group flex flex-col rounded-[16px] bg-white p-3 transition-shadow hover:shadow-[0_12px_30px_rgba(0,0,0,0.1)]"
                     >
-                        <h3
-                            class="text-[18px] leading-[24px] font-semibold text-site-ink"
+                        <SiteImg
+                            v-if="r.image"
+                            :image="r.image"
+                            alt=""
+                            class="h-[180px] w-full rounded-[12px] max-sm:h-[160px]"
+                        />
+                        <div
+                            v-else
+                            class="grid h-[180px] w-full place-items-center rounded-[12px] bg-site-blush-panel text-[40px] font-bold text-site-red/40 max-sm:h-[160px]"
+                            aria-hidden="true"
                         >
-                            {{ r.title }}
-                        </h3>
-                        <p
-                            class="mt-2 line-clamp-2 text-[13px] leading-5 text-site-muted"
-                        >
-                            {{ r.summary }}
-                        </p>
-                        <span
-                            class="mt-4 inline-flex items-center gap-1.5 text-[13px] font-semibold text-site-red"
-                            >Read more <SiteArrow glyph="↗"
-                        /></span>
+                            RTL
+                        </div>
+                        <div class="px-2 pt-4 pb-2">
+                            <h3
+                                class="text-[18px] leading-[24px] font-semibold text-site-ink"
+                            >
+                                {{ r.title }}
+                            </h3>
+                            <p
+                                class="mt-2 line-clamp-2 text-[13px] leading-5 text-site-muted"
+                            >
+                                {{ r.summary }}
+                            </p>
+                            <span
+                                class="mt-4 inline-flex items-center gap-1.5 text-[13px] font-semibold text-site-red"
+                                >Read more <SiteArrow glyph="↗"
+                            /></span>
+                        </div>
                     </Link>
                 </div>
             </div>
