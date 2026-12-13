@@ -35,7 +35,8 @@ const props = defineProps<{
 const split = computed(() => Boolean(props.data.uni_title));
 const universities = computed(() => {
     const own = (props.data.universities ?? [])
-        .filter((u) => u.name)
+        // A logo on its own is enough; so is a name.
+        .filter((u) => u.logo || u.name)
         .map((u) => ({ ...u, url: '' }));
 
     return own.length ? own : (props.records?.universities ?? []);
@@ -145,18 +146,23 @@ onBeforeUnmount(() => {
                 v-if="universities.length"
                 class="mt-7 grid grid-cols-2 gap-3 max-sm:gap-2"
             >
-                <li v-for="u in universities" :key="u.name">
+                <li v-for="(u, i) in universities" :key="i">
                     <component
                         :is="u.url ? SiteLink : 'div'"
                         :href="u.url || undefined"
-                        class="flex h-full items-center gap-3 rounded-[14px] border border-site-line bg-white p-3 transition-colors max-sm:flex-col max-sm:gap-2 max-sm:text-center"
-                        :class="u.url && 'hover:border-site-red'"
+                        class="flex h-full items-center rounded-[14px] border border-site-line bg-white p-3 transition-colors"
+                        :class="[
+                            u.url && 'hover:border-site-red',
+                            u.logo
+                                ? 'min-h-24 flex-col justify-center gap-2 text-center'
+                                : 'gap-3 max-sm:flex-col max-sm:gap-2 max-sm:text-center',
+                        ]"
                     >
                         <img
                             v-if="u.logo"
                             :src="u.logo.url"
-                            :alt="u.name"
-                            class="size-12 shrink-0 object-contain"
+                            :alt="u.name || u.logo.alt || 'University logo'"
+                            class="h-14 w-full object-contain max-sm:h-10"
                             loading="lazy"
                         />
                         <span
@@ -166,6 +172,7 @@ onBeforeUnmount(() => {
                             >{{ u.name.charAt(0) }}</span
                         >
                         <span
+                            v-if="u.name"
                             class="min-w-0 text-[14px] leading-5 font-semibold break-words text-site-ink"
                             >{{ u.name }}</span
                         >
