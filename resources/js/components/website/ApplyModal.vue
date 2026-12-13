@@ -11,7 +11,7 @@ import {
 import FormField from '@/components/website/FormField.vue';
 import RecaptchaNotice from '@/components/website/RecaptchaNotice.vue';
 import { fieldClass, selectClass } from '@/components/website/form';
-import { applyRequests } from '@/composables/useApplyPopup';
+import { applyPrefill, applyRequests } from '@/composables/useApplyPopup';
 import { useRecaptcha } from '@/composables/useRecaptcha';
 import { store } from '@/routes/apply';
 
@@ -45,7 +45,15 @@ const form = useForm({
 });
 const { token } = useRecaptcha();
 
+// What the last opening filled in, so it does not follow the visitor to another page.
+let filled = '';
+
 watch(applyRequests, () => {
+    if (form.description === filled) {
+        form.description = applyPrefill.value;
+    }
+
+    filled = applyPrefill.value;
     sent.value = false;
     form.clearErrors();
     open.value = true;
