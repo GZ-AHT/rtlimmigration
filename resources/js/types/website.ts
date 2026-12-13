@@ -30,6 +30,8 @@ export type SiteMenus = Partial<
 
 export type SectionSettings = {
     background?: 'white' | 'surface' | 'sand' | 'blush' | 'navy';
+    color?: string;
+    width?: '' | 'full' | 'container';
     spacing?: 'default' | 'compact' | 'joined' | 'none';
     anchor?: string;
     hide_on_mobile?: boolean;

@@ -52,11 +52,29 @@ class SectionSanitizer
                     'spacing' => array_key_exists((string) ($settings['spacing'] ?? ''), SectionTypes::SPACING) ? (string) $settings['spacing'] : 'default',
                     'anchor' => Str::limit(Str::slug((string) ($settings['anchor'] ?? '')), 40, ''),
                     'hide_on_mobile' => (bool) ($settings['hide_on_mobile'] ?? false),
+                    ...$this->appearance($settings),
                 ],
             ];
         }
 
         return $clean;
+    }
+
+    /**
+     * The custom colour and width, kept only when a valid one is chosen.
+     *
+     * @param  array<mixed>  $settings
+     * @return array{color?: string, width?: string}
+     */
+    private function appearance(array $settings): array
+    {
+        $color = (string) ($settings['color'] ?? '');
+        $width = (string) ($settings['width'] ?? '');
+
+        return [
+            ...(preg_match('/^#[0-9a-fA-F]{6}$/', $color) ? ['color' => strtolower($color)] : []),
+            ...($width !== '' && array_key_exists($width, SectionTypes::WIDTHS) ? ['width' => $width] : []),
+        ];
     }
 
     /**

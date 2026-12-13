@@ -178,6 +178,7 @@ function fadesFromAbove(index: number): boolean {
 
     return (
         section.type === 'video' &&
+        !section.settings.color &&
         section.settings.background === 'sand' &&
         !!above &&
         (above.settings.background ?? 'white') === 'white'
@@ -198,6 +199,12 @@ function classes(section: PublicSection, index: number): string[] {
         // The text band draws its own background layers behind the words.
         section.type === 'text_band' ? 'relative isolate' : '',
         'scroll-mt-28',
+        // The width chosen in the page editor (see app.css).
+        s.width === 'full'
+            ? 'section-full w-full'
+            : s.width === 'container'
+              ? 'section-boxed'
+              : 'w-full',
     ];
 }
 </script>
@@ -208,9 +215,14 @@ function classes(section: PublicSection, index: number): string[] {
             v-if="isShown(section)"
             :id="section.settings.anchor || undefined"
             :class="classes(section, index)"
+            :style="
+                section.settings.color
+                    ? { backgroundColor: section.settings.color }
+                    : undefined
+            "
             :data-section="section.type"
             :data-section-index="index"
-            class="w-full overflow-x-clip"
+            class="overflow-x-clip"
         >
             <PageBannerBackdrop
                 v-if="BANNER_BACKDROP.includes(section.type)"

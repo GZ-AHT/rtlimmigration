@@ -210,6 +210,7 @@ class PageController extends Controller
             'sectionTypes' => SectionTypes::all(),
             'sectionDefaults' => collect(SectionTypes::all())->map(fn ($t, string $key) => SectionTypes::defaults($key)),
             'backgrounds' => SectionTypes::BACKGROUNDS,
+            'widths' => SectionTypes::WIDTHS,
             'spacing' => SectionTypes::SPACING,
             'visibility' => Page::VISIBILITY,
             'media' => $this->mediaMap($sections),

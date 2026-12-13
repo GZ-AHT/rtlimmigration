@@ -16,6 +16,9 @@ class SectionTypes
 {
     public const BACKGROUNDS = ['white' => 'White', 'surface' => 'Light grey', 'sand' => 'Sand', 'blush' => 'Blush', 'navy' => 'Navy'];
 
+    /** How wide a section is; blank keeps its design. */
+    public const WIDTHS = ['' => 'As designed', 'full' => 'Full width (content reaches the screen edges)', 'container' => 'Container (the whole section is boxed)'];
+
     public const SPACING = ['default' => 'Normal', 'compact' => 'Compact', 'joined' => 'Joined to the section above', 'none' => 'None'];
 
     /** @return array<string, array{label: string, icon: string, description: string, dynamic?: string, fields: array<string, array<string, mixed>>}> */

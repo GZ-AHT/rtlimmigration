@@ -174,7 +174,7 @@ const columns = computed(() => [
 
             <!-- Highlight banner: logo, photo and a line about RTL. -->
             <div
-                v-if="flag('footer', 'show_banner', true)"
+                v-if="flag('footer', 'show_banner')"
                 class="mx-auto mb-10 grid max-w-[960px] overflow-hidden rounded-[20px] border-t-4 border-site-red bg-white text-site-ink shadow-[0_18px_44px_rgba(0,0,0,0.3)] md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]"
             >
                 <img
