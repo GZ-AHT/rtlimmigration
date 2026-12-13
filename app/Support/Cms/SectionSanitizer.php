@@ -30,7 +30,7 @@ class SectionSanitizer
         }
 
         $this->knownMedia = Media::query()->whereKey(SectionTypes::mediaIds($sections))->pluck('mime_type', 'id')
-            ->map(fn (string $mime) => str_starts_with($mime, 'video/') ? 'video' : 'image')->all();
+            ->map(fn (string $mime) => strstr($mime, '/', true) ?: $mime)->all();
         $clean = [];
 
         foreach (array_values($sections) as $section) {

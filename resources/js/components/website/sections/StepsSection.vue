@@ -14,15 +14,12 @@ defineProps<{
 
 <template>
     <div class="site-container">
-        <p
-            v-if="data.eyebrow"
-            class="text-[11px] leading-[14px] font-semibold text-site-red uppercase"
-        >
+        <p v-if="data.eyebrow" class="site-eyebrow">
             {{ data.eyebrow }}
         </p>
         <h2
             v-if="data.title"
-            class="mt-3 text-[28px] leading-[1.2] font-bold sm:text-[32px]"
+            class="site-title mt-3"
             :class="dark ? 'text-white' : 'text-site-ink'"
         >
             {{ data.title }}

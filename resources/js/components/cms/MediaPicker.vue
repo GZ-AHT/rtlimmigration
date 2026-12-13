@@ -11,6 +11,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
+import { useFileDrop } from '@/composables/useFileDrop';
 import { useMediaLibrary } from '@/composables/useMediaLibrary';
 import type { MediaItem } from '@/types';
 
@@ -72,10 +73,24 @@ function toggle(item: MediaItem): void {
         : [...chosen.value, item];
 }
 
-async function onUpload(event: Event): Promise<void> {
-    const input = event.target as HTMLInputElement;
-    const files = Array.from(input.files ?? []);
-    input.value = '';
+async function uploadAll(dropped: File[]): Promise<void> {
+    // Only what this picker can use; a single-file picker takes one.
+    const wanted = dropped.filter((f) => f.type.startsWith(`${props.kind}/`));
+    const files = props.multiple ? wanted : wanted.slice(0, 1);
+
+    if (uploading.value || dropped.length === 0) {
+        return;
+    }
+
+    if (files.length === 0) {
+        error.value =
+            props.kind === 'video'
+                ? 'Drop an MP4 or WebM video here.'
+                : 'Drop a JPG, PNG, WEBP or GIF image here.';
+
+        return;
+    }
+
     uploading.value = true;
     error.value = null;
 
@@ -97,6 +112,15 @@ async function onUpload(event: Event): Promise<void> {
     }
 }
 
+function onUpload(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const files = Array.from(input.files ?? []);
+    input.value = '';
+    void uploadAll(files);
+}
+
+const { dragging, handlers } = useFileDrop((files) => void uploadAll(files));
+
 function more(): void {
     page.value += 1;
     void load(false);
@@ -110,7 +134,11 @@ function confirm(): void {
 
 <template>
     <Dialog v-model:open="open">
-        <DialogContent class="rounded-[14px] sm:max-w-[760px]">
+        <DialogContent
+            class="rounded-[14px] sm:max-w-[760px]"
+            :class="dragging && 'ring-2 ring-primary'"
+            v-on="handlers"
+        >
             <DialogHeader>
                 <DialogTitle class="font-display text-xl font-extrabold"
                     >Choose
@@ -122,11 +150,15 @@ function confirm(): void {
                               : 'an image'
                     }}</DialogTitle
                 >
-                <DialogDescription class="text-xs">{{
-                    kind === 'video'
-                        ? 'MP4 or WebM, up to 50 MB. Short, silent clips work best.'
-                        : 'JPG, PNG, WEBP or GIF, up to 5 MB.'
-                }}</DialogDescription>
+                <DialogDescription class="text-xs"
+                    >{{
+                        kind === 'video'
+                            ? 'MP4 or WebM, up to 50 MB. Short, silent clips work best.'
+                            : 'JPG, PNG, WEBP or GIF, up to 5 MB.'
+                    }}
+                    You can also drag and drop files onto this
+                    window.</DialogDescription
+                >
             </DialogHeader>
             <div class="flex flex-wrap items-center gap-2">
                 <div class="min-w-48 flex-1">

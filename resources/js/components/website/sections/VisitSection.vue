@@ -26,14 +26,11 @@ defineProps<{
     <div class="site-container">
         <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_744px] lg:gap-10">
             <div class="lg:pt-1">
-                <p
-                    v-if="data.eyebrow"
-                    class="text-[11px] leading-3.5 font-semibold text-site-red uppercase"
-                >
+                <p v-if="data.eyebrow" class="site-eyebrow">
                     {{ data.eyebrow }}
                 </p>
                 <h2
-                    class="mt-4 text-[28px] leading-[1.15] font-bold whitespace-pre-line text-site-ink sm:text-[30px] sm:leading-9 lg:mt-3"
+                    class="site-title mt-4 whitespace-pre-line text-site-ink lg:mt-3"
                 >
                     {{ data.title }}
                 </h2>

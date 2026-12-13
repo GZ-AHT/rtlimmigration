@@ -21,14 +21,20 @@ const light = computed(() => props.data.style === 'light');
 </script>
 
 <template>
-    <div :class="light ? 'border-t border-site-line bg-white' : 'bg-site-red'">
+    <div
+        :class="
+            light
+                ? 'border-t border-site-line bg-white'
+                : 'site-on-red bg-site-red'
+        "
+    >
         <div
             class="site-container flex flex-col gap-6 py-10 lg:min-h-[190px] lg:flex-row lg:items-center lg:justify-between lg:py-[45px]"
         >
             <div>
                 <h2
                     v-scroll-anim="{ role: 'heading' }"
-                    class="text-[28px] leading-[1.2] font-bold sm:text-[36px] sm:leading-[43px]"
+                    class="site-title"
                     :class="light ? 'text-site-ink' : 'text-white'"
                 >
                     {{ data.title }}

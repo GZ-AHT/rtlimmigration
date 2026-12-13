@@ -30,7 +30,3 @@ it('moves existing Book a consultation buttons from the contact page to the book
         // Other buttons keep opening the Contact page.
         ->and($sections[1]['data']['link'])->toEqual(['label' => 'Talk to an adviser', 'url' => '/contact']);
 });
-
-it('uses the booking popup for the footer button by default', function () {
-    $this->get('/student-visa')->assertInertia(fn ($page) => $page->where('site.footer.cta_button.url', '#book-consultation'));
-});

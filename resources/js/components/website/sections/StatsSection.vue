@@ -1,18 +1,45 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import SiteLink from '@/components/website/SiteLink.vue';
 import { vScrollAnim } from '@/lib/scrollAnimation';
 import ArrowLink from '@/components/website/ArrowLink.vue';
+import SectionHeading from '@/components/website/SectionHeading.vue';
+import type { SiteImage } from '@/types/website';
 import type { LinkValue } from '@/types/website';
 
-/** Figma "Why RTL" (node 12:83): key figures with separators. */
+/**
+ * Figma "Why RTL" (node 12:83): key figures with separators. With a university
+ * heading, universities sit on the left and the figures two to a row beside
+ * them.
+ */
 const props = defineProps<{
     data: {
         items: { value: string; label: string }[];
         note: string;
         link: LinkValue;
+        uni_eyebrow?: string;
+        uni_title?: string;
+        uni_description?: string;
+        universities?: { name: string; logo: SiteImage | null }[];
     };
+    records?: {
+        universities: {
+            name: string;
+            url: string;
+            logo: SiteImage | null;
+        }[];
+    } | null;
     dark?: boolean;
 }>();
+
+const split = computed(() => Boolean(props.data.uni_title));
+const universities = computed(() => {
+    const own = (props.data.universities ?? [])
+        .filter((u) => u.name)
+        .map((u) => ({ ...u, url: '' }));
+
+    return own.length ? own : (props.records?.universities ?? []);
+});
 
 /**
  * Count-up: "5,000+" counts from 0 when the figures scroll into view. The
@@ -100,34 +127,110 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div ref="root" class="site-container">
-        <dl
-            class="grid grid-cols-2 gap-y-10 max-sm:gap-y-7 lg:grid-cols-4 lg:pt-[5px]"
-        >
-            <div
-                v-for="(item, i) in data.items"
-                :key="i"
-                v-scroll-anim="{ role: 'body', index: i }"
-                data-fx="stat"
-                class="lg:border-l lg:border-[#ded5d1] lg:pl-6 lg:first:border-0 lg:first:pl-0"
-                :class="i % 2 === 1 && 'border-l border-[#ded5d1] pl-5 lg:pl-6'"
+    <div
+        class="site-container"
+        :class="
+            split &&
+            'grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16'
+        "
+    >
+        <div v-if="split" class="min-w-0">
+            <SectionHeading
+                :eyebrow="data.uni_eyebrow"
+                :title="data.uni_title"
+                :description="data.uni_description"
+                :dark="dark"
+            />
+            <ul
+                v-if="universities.length"
+                class="mt-7 grid grid-cols-2 gap-3 max-sm:gap-2"
             >
-                <dt class="sr-only">{{ item.label }}</dt>
-                <dd>
-                    <span
-                        class="block text-[36px] leading-none font-bold tracking-[-2px] text-site-red sm:text-[54px] sm:leading-[54.05px]"
-                        >{{ shown[i] ?? item.value }}</span
+                <li v-for="u in universities" :key="u.name">
+                    <component
+                        :is="u.url ? SiteLink : 'div'"
+                        :href="u.url || undefined"
+                        class="flex h-full items-center gap-3 rounded-[14px] border border-site-line bg-white p-3 transition-colors max-sm:flex-col max-sm:gap-2 max-sm:text-center"
+                        :class="u.url && 'hover:border-site-red'"
                     >
-                    <span
-                        class="mt-2 block text-[14px] leading-[19px] font-medium sm:mt-4 sm:text-[15px] sm:leading-[21px] lg:mt-[21px]"
-                        :class="dark ? 'text-white' : 'text-site-ink'"
-                        >{{ item.label }}</span
-                    >
-                </dd>
-            </div>
-        </dl>
+                        <img
+                            v-if="u.logo"
+                            :src="u.logo.url"
+                            :alt="u.name"
+                            class="size-12 shrink-0 object-contain"
+                            loading="lazy"
+                        />
+                        <span
+                            v-else
+                            class="grid size-12 shrink-0 place-items-center rounded-full bg-site-sand text-[18px] font-bold text-site-red"
+                            aria-hidden="true"
+                            >{{ u.name.charAt(0) }}</span
+                        >
+                        <span
+                            class="min-w-0 text-[14px] leading-5 font-semibold break-words text-site-ink"
+                            >{{ u.name }}</span
+                        >
+                    </component>
+                </li>
+            </ul>
+            <ArrowLink
+                v-if="data.link.url"
+                :href="data.link.url"
+                :tone="dark ? 'white' : 'ink'"
+                class="mt-7 text-[14px]"
+                >{{ data.link.label }}</ArrowLink
+            >
+        </div>
+
+        <div ref="root" class="min-w-0">
+            <dl
+                class="grid grid-cols-2"
+                :class="
+                    split
+                        ? 'gap-4'
+                        : 'gap-y-10 max-sm:gap-y-7 lg:grid-cols-4 lg:pt-[5px]'
+                "
+            >
+                <div
+                    v-for="(item, i) in data.items"
+                    :key="i"
+                    v-scroll-anim="{ role: 'body', index: i }"
+                    data-fx="stat"
+                    :class="
+                        split
+                            ? 'rounded-[18px] bg-white px-4 py-8 text-center lg:py-12'
+                            : [
+                                  'lg:border-l lg:border-[#ded5d1] lg:pl-6 lg:first:border-0 lg:first:pl-0',
+                                  i % 2 === 1 &&
+                                      'border-l border-[#ded5d1] pl-5 lg:pl-6',
+                              ]
+                    "
+                >
+                    <dt class="sr-only">{{ item.label }}</dt>
+                    <dd>
+                        <span
+                            class="block text-[36px] leading-none font-bold tracking-[-2px] text-site-red sm:text-[54px] sm:leading-[54.05px]"
+                            >{{ shown[i] ?? item.value }}</span
+                        >
+                        <span
+                            class="mt-2 block text-[14px] leading-[19px] font-medium sm:mt-4 sm:text-[15px] sm:leading-[21px] lg:mt-[21px]"
+                            :class="
+                                dark && !split ? 'text-white' : 'text-site-ink'
+                            "
+                            >{{ item.label }}</span
+                        >
+                    </dd>
+                </div>
+            </dl>
+            <p
+                v-if="split && data.note"
+                class="mt-4 text-[11px] leading-[14.3px] text-site-muted"
+            >
+                {{ data.note }}
+            </p>
+        </div>
+
         <div
-            v-if="data.note || data.link.url"
+            v-if="!split && (data.note || data.link.url)"
             class="mt-8 flex flex-col gap-3 sm:mt-10 sm:flex-row sm:items-center sm:justify-between lg:mt-[52px]"
         >
             <p class="text-[11px] leading-[14.3px] text-site-muted">

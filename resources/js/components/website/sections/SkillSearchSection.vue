@@ -66,15 +66,11 @@ function go(): void {
         class="site-container grid w-full min-w-0 grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_540px] lg:items-center lg:gap-14 xl:grid-cols-[minmax(0,1fr)_620px]"
     >
         <div class="w-full min-w-0">
-            <p
-                v-if="data.eyebrow"
-                class="text-[11px] leading-[14px] font-semibold tracking-wider uppercase"
-                :class="dark ? 'text-site-coral' : 'text-site-red'"
-            >
+            <p v-if="data.eyebrow" class="site-eyebrow">
                 {{ data.eyebrow }}
             </p>
             <h2
-                class="mt-3 text-[26px] leading-[1.18] font-bold tracking-[-0.02em] break-words whitespace-pre-line sm:mt-4 sm:text-[36px] sm:leading-[42px] lg:text-[44px] lg:leading-[49px]"
+                class="site-title mt-3 break-words whitespace-pre-line sm:mt-4"
                 :class="dark ? 'text-white' : 'text-site-ink'"
             >
                 {{ data.title }}

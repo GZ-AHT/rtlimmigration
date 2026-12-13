@@ -117,9 +117,7 @@ const pill = (active: boolean) =>
             class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
             :class="records?.featured ? 'mt-12 lg:mt-[48px]' : ''"
         >
-            <h2
-                class="text-[28px] leading-[1.2] font-bold text-site-ink sm:text-[32px]"
-            >
+            <h2 class="site-title text-site-ink">
                 {{ data.title }}
             </h2>
             <form

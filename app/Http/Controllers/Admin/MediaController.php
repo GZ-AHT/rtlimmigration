@@ -15,10 +15,11 @@ use Inertia\Inertia;
 use Inertia\Response;
 
 /**
- * Website images (REQ §21 "Image Upload", §23.4 File & Media). The picker in
+ * Website files (REQ §21 "Image Upload", §23.4 File & Media). The picker in
  * every editor uses the JSON endpoints; the library page manages them.
- * Raster images and MP4 / WebM videos only: SVG can carry scripts, so it is
- * refused. File types are checked from the contents, not the name.
+ * Raster images, MP4 / WebM videos and PDF documents only: SVG can carry
+ * scripts, so it is refused. File types are checked from the contents, not the
+ * name.
  */
 class MediaController extends Controller
 {
@@ -31,11 +32,14 @@ class MediaController extends Controller
 
     public const VIDEO_MIMES = ['mp4', 'webm'];
 
+    /** Brochures, forms and guides, shared by their link. */
+    public const PDF_MAX_KB = 20480;
+
     public function index(Request $request): Response|JsonResponse
     {
         Gate::authorize('media.view');
 
-        $filters = $request->validate(['search' => ['nullable', 'string', 'max:100'], 'kind' => ['nullable', 'in:image,video'], 'missing_alt' => ['nullable', 'boolean']]);
+        $filters = $request->validate(['search' => ['nullable', 'string', 'max:100'], 'kind' => ['nullable', 'in:image,video,document'], 'missing_alt' => ['nullable', 'boolean']]);
         $search = (string) ($filters['search'] ?? '');
         $kind = $filters['kind'] ?? null;
         $missingAlt = (bool) ($filters['missing_alt'] ?? false);
@@ -43,8 +47,9 @@ class MediaController extends Controller
         $media = Media::query()
             ->when($kind === 'video', fn (Builder $q) => $q->where('mime_type', 'like', 'video/%'))
             // REQ §22.3 image alt text management: find images that still need a description.
-            ->when($missingAlt, fn (Builder $q) => $q->where('mime_type', 'not like', 'video/%')->where(fn (Builder $q) => $q->whereNull('alt')->orWhere('alt', '')))
-            ->when($kind === 'image', fn (Builder $q) => $q->where('mime_type', 'not like', 'video/%'))
+            ->when($missingAlt, fn (Builder $q) => $q->where('mime_type', 'like', 'image/%')->where(fn (Builder $q) => $q->whereNull('alt')->orWhere('alt', '')))
+            ->when($kind === 'image', fn (Builder $q) => $q->where('mime_type', 'like', 'image/%'))
+            ->when($kind === 'document', fn (Builder $q) => $q->where('mime_type', 'application/pdf'))
             ->when($search !== '', fn (Builder $q) => $q->where(fn (Builder $q) => $q->where('original_name', 'like', '%'.addcslashes($search, '%_\\').'%')->orWhere('alt', 'like', '%'.addcslashes($search, '%_\\').'%')))
             ->latest('id')
             ->paginate($request->wantsJson() ? 24 : 36)
@@ -61,7 +66,7 @@ class MediaController extends Controller
         return Inertia::render('admin/media/Index', [
             'media' => $media,
             'filters' => ['search' => $search, 'missing_alt' => $missingAlt ? '1' : ''],
-            'limits' => ['max_mb' => self::MAX_KB / 1024, 'extensions' => self::MIMES, 'video_max_mb' => self::VIDEO_MAX_KB / 1024, 'video_extensions' => self::VIDEO_MIMES],
+            'limits' => ['max_mb' => self::MAX_KB / 1024, 'extensions' => self::MIMES, 'video_max_mb' => self::VIDEO_MAX_KB / 1024, 'video_extensions' => self::VIDEO_MIMES, 'pdf_max_mb' => self::PDF_MAX_KB / 1024],
             'canManage' => $request->user()->can('media.manage'),
         ]);
     }
@@ -73,20 +78,31 @@ class MediaController extends Controller
         abort_unless($request->user()->canAny(['media.manage', 'blog.manage', 'pages.manage', 'cms.manage', 'universities.manage']), 403);
 
         $isVideo = $request->hasFile('file') && in_array(strtolower((string) $request->file('file')?->getClientOriginalExtension()), self::VIDEO_MIMES, true);
+        $isPdf = $request->hasFile('file') && strtolower((string) $request->file('file')?->getClientOriginalExtension()) === 'pdf';
 
         $data = $request->validate([
-            'file' => $isVideo
-                ? ['required', 'file', 'max:'.self::VIDEO_MAX_KB, 'mimes:'.implode(',', self::VIDEO_MIMES), 'mimetypes:video/mp4,video/webm']
-                : ['required', 'file', 'max:'.self::MAX_KB, 'mimes:'.implode(',', self::MIMES), 'dimensions:max_width=8000,max_height=8000'],
+            'file' => match (true) {
+                $isVideo => ['required', 'file', 'max:'.self::VIDEO_MAX_KB, 'mimes:'.implode(',', self::VIDEO_MIMES), 'mimetypes:video/mp4,video/webm'],
+                $isPdf => ['required', 'file', 'max:'.self::PDF_MAX_KB, 'mimes:pdf', 'mimetypes:application/pdf'],
+                default => ['required', 'file', 'max:'.self::MAX_KB, 'mimes:'.implode(',', self::MIMES), 'dimensions:max_width=8000,max_height=8000'],
+            },
             'alt' => ['nullable', 'string', 'max:255'],
         ], [
-            'file.mimes' => $isVideo ? __('Upload an MP4 or WebM video.') : __('Upload a JPG, PNG, WEBP or GIF image, or an MP4 or WebM video.'),
-            'file.mimetypes' => __('Upload an MP4 or WebM video.'),
-            'file.max' => $isVideo ? __('Videos can be up to :mb MB.', ['mb' => self::VIDEO_MAX_KB / 1024]) : __('Images can be up to :mb MB.', ['mb' => self::MAX_KB / 1024]),
+            'file.mimes' => match (true) {
+                $isVideo => __('Upload an MP4 or WebM video.'),
+                $isPdf => __('This file is not a real PDF.'),
+                default => __('Upload a JPG, PNG, WEBP or GIF image, an MP4 or WebM video, or a PDF.'),
+            },
+            'file.mimetypes' => $isPdf ? __('This file is not a real PDF.') : __('Upload an MP4 or WebM video.'),
+            'file.max' => match (true) {
+                $isVideo => __('Videos can be up to :mb MB.', ['mb' => self::VIDEO_MAX_KB / 1024]),
+                $isPdf => __('PDF files can be up to :mb MB.', ['mb' => self::PDF_MAX_KB / 1024]),
+                default => __('Images can be up to :mb MB.', ['mb' => self::MAX_KB / 1024]),
+            },
         ]);
 
         $file = $data['file'];
-        $size = $isVideo ? [null, null] : (@getimagesize($file->getRealPath()) ?: [null, null]);
+        $size = $isVideo || $isPdf ? [null, null] : (@getimagesize($file->getRealPath()) ?: [null, null]);
         $path = $file->storeAs('media/'.now()->format('Y/m'), Str::random(32).'.'.$file->extension(), 'public');
 
         $media = Media::create([
@@ -105,7 +121,7 @@ class MediaController extends Controller
             return response()->json($media->present(), 201);
         }
 
-        $this->toast(['type' => 'success', 'message' => $media->isVideo() ? __('Video uploaded.') : __('Image uploaded.')]);
+        $this->toast(['type' => 'success', 'message' => __('File uploaded.')]);
 
         return back();
     }

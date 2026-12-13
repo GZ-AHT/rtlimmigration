@@ -34,7 +34,6 @@ defineProps<{
                 :eyebrow="data.eyebrow"
                 :title="data.title"
                 :description="data.description"
-                class="[&_h2]:sm:text-[48px] [&_h2]:sm:tracking-[-1.8px]"
             />
             <ArrowLink
                 v-if="data.link.url"

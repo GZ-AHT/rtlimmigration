@@ -164,9 +164,7 @@ const groups = [
     >
         <!-- Application form -->
         <div>
-            <h2
-                class="text-[28px] leading-[1.2] font-bold text-site-ink sm:text-[32px] sm:leading-[38px]"
-            >
+            <h2 class="site-title text-site-ink">
                 {{ data.title }}
             </h2>
             <p

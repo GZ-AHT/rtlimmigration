@@ -313,9 +313,9 @@ class WebsiteContentSeeder extends Seeder
     {
         return [
             $this->s('hero', [
-                'eyebrow' => 'YOUR AMBITION. A WORLD OF POSSIBILITIES.',
-                'title' => 'Your future.',
-                'title_accent' => "Without\nborders.",
+                'eyebrow' => 'STUDY ABROAD AND VISA HELP',
+                'title' => 'Study abroad.',
+                'title_accent' => "We help\nyou.",
                 'description' => 'From choosing your course to preparing your visa application, your next chapter starts with expert guidance.',
                 'primary' => $this->link('Book a consultation', '#book-consultation'),
                 'secondary' => $this->link('Explore our services', '/student-visa'),
@@ -331,10 +331,10 @@ class WebsiteContentSeeder extends Seeder
                 'finder_help' => $this->link('Need help?', '/contact'),
             ], ['background' => 'sand']),
             $this->heroCover(),
-            $this->s('video_player', []),
+            $this->s('video_player', ['eyebrow' => 'VIDEO', 'title' => 'Watch our video']),
             $this->s('pathways', [
-                'eyebrow' => 'FIND YOUR DIRECTION',
-                'title' => 'Big ambitions. The right pathway.',
+                'eyebrow' => 'STUDY OPTIONS',
+                'title' => 'Choose what you want to study',
                 'description' => 'Explore study options that fit your goals, wherever you want to go.',
                 'link' => $this->link('Talk to an adviser', '/contact'),
                 'items' => [
@@ -344,8 +344,8 @@ class WebsiteContentSeeder extends Seeder
                 ],
             ]),
             $this->s('video', [
-                'eyebrow' => 'PERSONAL GUIDANCE. WHEREVER YOU ARE.',
-                'title' => "Big plans.\nLet’s talk,\nface to face.",
+                'eyebrow' => 'ONLINE MEETING',
+                'title' => "Talk to us\nonline",
                 'description' => 'Connect with an RTL adviser over video. Explore your study options, ask your visa questions, and plan your next step—from wherever you call home.',
                 'button' => 'Book a video consultation',
                 'detail' => 'One-to-one guidance · Online, on your schedule',
@@ -360,6 +360,9 @@ class WebsiteContentSeeder extends Seeder
                 ],
             ], ['background' => 'sand']),
             $this->s('stats', [
+                'uni_eyebrow' => 'UNIVERSITIES',
+                'uni_title' => 'Find your university',
+                'uni_description' => 'Tell us your goals. We help you choose the right university.',
                 'items' => [
                     ['value' => '5,000+', 'label' => 'Successful student visas'],
                     ['value' => '30+', 'label' => 'Connected countries'],
@@ -369,13 +372,13 @@ class WebsiteContentSeeder extends Seeder
                 'note' => 'Figures published by RTL Bangladesh.',
                 'link' => $this->link('Meet our university partners', '/universities'),
             ], ['background' => 'sand', 'spacing' => 'compact']),
-            $this->skillSearch(),
+            $this->skillSearch(['eyebrow' => 'SKILL ASSESSMENT', 'title' => "Check your skills\nfor migration"]),
             $this->s('about', [
                 'image' => $this->img('about-team.jpg'),
                 'caption_eyebrow' => 'REAL PEOPLE. PERSONAL GUIDANCE.',
                 'caption' => 'A clearer way to begin your journey abroad.',
-                'eyebrow' => 'ABOUT RTL BANGLADESH',
-                'title' => "A big decision.\nA team by your side.",
+                'eyebrow' => 'ABOUT US',
+                'title' => 'Who we are',
                 'description' => 'RTL Immigration and Visa Advisory helps students and families navigate international education with clear, personalised support—from the first conversation to the next step abroad.',
                 'steps' => [
                     ['title' => 'Find your fit', 'text' => 'Course, institution and destination guidance.'],
@@ -385,23 +388,23 @@ class WebsiteContentSeeder extends Seeder
                 'link' => $this->link('Get to know RTL', '/about-us'),
             ], ['background' => 'navy']),
             $this->s('testimonials', [
-                'eyebrow' => 'STUDENT STORIES',
-                'title' => "Real journeys.\nLasting confidence.",
+                'eyebrow' => 'STUDENT REVIEWS',
+                'title' => 'What our students say',
                 'description' => "Hear from students who took their\nnext step with RTL by their side.",
                 'link' => $this->link('Read student reviews', '/reviews'),
                 'limit' => 3,
             ]),
             $this->s('blog', [
-                'eyebrow' => 'INSIGHTS FOR YOUR NEXT STEP',
-                'title' => 'A little knowledge. A world of possibility.',
+                'eyebrow' => 'BLOG',
+                'title' => 'Helpful articles',
                 'description' => 'Practical guides and updates for students and families planning a future abroad.',
                 'link' => $this->link('View all articles', '/blog'),
                 'limit' => 3,
                 'category' => 'study-destinations',
             ]),
             $this->s('faq', [
-                'eyebrow' => 'HERE TO HELP',
-                'title' => "Big questions.\nClear answers.",
+                'eyebrow' => 'FAQ',
+                'title' => 'Common questions',
                 'description' => 'A little clarity before your next step.',
             ], ['background' => 'sand']),
             $this->s('text_band', [
@@ -412,8 +415,8 @@ class WebsiteContentSeeder extends Seeder
                 'speed' => 4,
             ]),
             $this->s('partner', [
-                'eyebrow' => 'PARTNER WITH RTL BANGLADESH',
-                'title' => "Stronger partnerships.\nBrighter futures.",
+                'eyebrow' => 'BECOME A PARTNER',
+                'title' => 'Work with us',
                 'description' => 'Join our network of education and referral partners.',
                 'image' => $this->img('about-hero.jpg'),
                 'benefits' => [
@@ -456,9 +459,10 @@ class WebsiteContentSeeder extends Seeder
     /**
      * Skill migration search (country-based assessments).
      *
+     * @param  array<string, string>  $headings  wording that differs from the default
      * @return array<string, mixed>
      */
-    private function skillSearch(): array
+    private function skillSearch(array $headings = []): array
     {
         return $this->s('skill_search', [
             'eyebrow' => 'SKILL MIGRATION',
@@ -467,6 +471,7 @@ class WebsiteContentSeeder extends Seeder
             'placeholder' => 'Search your skill migration destination...',
             'button' => 'Find Skill Migration Assessment',
             'link' => $this->link('See all destinations', '/skill-migration'),
+            ...$headings,
         ], ['background' => 'navy']);
     }
 
@@ -479,9 +484,9 @@ class WebsiteContentSeeder extends Seeder
     private function heroCover(): array
     {
         $section = $this->s('hero_cover', [
-            'eyebrow' => 'YOUR AMBITION. A WORLD OF POSSIBILITIES.',
-            'title' => 'Your future.',
-            'title_accent' => 'Without borders.',
+            'eyebrow' => 'STUDY ABROAD AND VISA HELP',
+            'title' => 'Study abroad.',
+            'title_accent' => 'We help you.',
             'description' => "From choosing your course to preparing your visa application,\nyour next chapter starts with expert guidance.",
             'primary' => $this->link('Book a consultation', '#book-consultation'),
             'secondary' => $this->link('Explore our services', '/student-visa'),

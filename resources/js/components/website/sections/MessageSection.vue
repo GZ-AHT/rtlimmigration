@@ -34,14 +34,11 @@ defineProps<{
             />
         </div>
         <div class="lg:pt-[5px]" :class="!data.image && 'lg:col-span-2'">
-            <p
-                v-if="data.eyebrow"
-                class="text-[11px] leading-[17px] font-semibold text-site-red uppercase"
-            >
+            <p v-if="data.eyebrow" class="site-eyebrow">
                 {{ data.eyebrow }}
             </p>
             <h2
-                class="mt-[15px] text-[32px] leading-[1.15] font-bold whitespace-pre-line sm:text-[40px] sm:leading-[46px]"
+                class="site-title mt-[15px] whitespace-pre-line"
                 :class="dark ? 'text-white' : 'text-site-ink'"
             >
                 {{ data.title }}

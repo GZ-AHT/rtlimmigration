@@ -51,8 +51,6 @@ defineProps<{
                 :eyebrow="data.eyebrow"
                 :title="data.title"
                 :dark="dark"
-                size="lg"
-                class="[&_h2]:mt-4"
             />
             <p
                 v-if="data.description"

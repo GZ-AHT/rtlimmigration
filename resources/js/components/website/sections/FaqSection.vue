@@ -62,12 +62,7 @@ function pad(n: number): string {
         class="site-container grid gap-8 max-lg:grid-cols-[minmax(0,1fr)] lg:grid-cols-[363px_805px] lg:justify-between"
     >
         <div class="lg:pt-1">
-            <SectionHeading
-                :eyebrow="data.eyebrow"
-                :title="data.title"
-                size="lg"
-                class="[&_h2]:sm:tracking-[-1.8px]"
-            />
+            <SectionHeading :eyebrow="data.eyebrow" :title="data.title" />
             <p
                 v-if="data.description"
                 class="mt-[21px] text-[15px] leading-[21.75px] text-site-muted"
