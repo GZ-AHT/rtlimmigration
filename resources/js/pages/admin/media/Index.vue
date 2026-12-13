@@ -9,6 +9,7 @@ import PageHeader from '@/components/panel/PageHeader.vue';
 import PanelCard from '@/components/panel/PanelCard.vue';
 import SearchInput from '@/components/panel/SearchInput.vue';
 import TablePagination from '@/components/panel/TablePagination.vue';
+import UploadProgress from '@/components/panel/UploadProgress.vue';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { useFileDrop } from '@/composables/useFileDrop';
@@ -41,6 +42,7 @@ const { filters } = useFilters(
 );
 const { upload } = useMediaLibrary();
 const uploading = ref(false);
+const progress = ref({ name: '', percent: 0, current: 0, total: 0 });
 const selected = ref<MediaItem | null>(null);
 const alt = ref('');
 const deleting = ref(false);
@@ -49,9 +51,16 @@ async function uploadAll(files: File[]): Promise<void> {
     if (!props.canManage || uploading.value || files.length === 0) return;
     uploading.value = true;
 
-    for (const file of files) {
+    for (const [i, file] of files.entries()) {
+        progress.value = {
+            name: file.name,
+            percent: 0,
+            current: i + 1,
+            total: files.length,
+        };
+
         try {
-            await upload(file);
+            await upload(file, (percent) => (progress.value.percent = percent));
         } catch (e) {
             toast.error(`${file.name}: ${(e as Error).message}`);
         }
@@ -178,6 +187,7 @@ const kb = (b: number) =>
                           : 'Drag and drop images, videos or PDF files here'
                 }}
             </p>
+            <UploadProgress v-if="uploading" v-bind="progress" class="mb-3" />
             <div class="mb-3 flex flex-wrap items-center gap-3">
                 <div class="max-w-sm min-w-60 flex-1">
                     <SearchInput
