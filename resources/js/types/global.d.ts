@@ -56,10 +56,7 @@ declare module '@inertiajs/core' {
                 | 'favicon'
                 | 'apple_icon',
                 import('@/types/website').SiteImage | null
-            > & {
-                payment_logos: import('@/types/website').SiteImage[];
-                footer_banner: import('@/types/website').SiteImage | null;
-            };
+            > & { payment_logos: import('@/types/website').SiteImage[] };
             sidebarOpen: boolean;
             [key: string]: unknown;
         };

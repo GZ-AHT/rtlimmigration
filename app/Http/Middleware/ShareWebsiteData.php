@@ -55,12 +55,10 @@ class ShareWebsiteData
         $keys = ['logo' => 'branding.logo', 'logo_light' => 'branding.logo_light', 'logo_mobile' => 'branding.logo_mobile', 'favicon' => 'branding.favicon', 'apple_icon' => 'branding.apple_icon'];
         $ids = array_map(fn (string $key) => $settings->get($key), $keys);
         $payment = array_map('intval', (array) $settings->get('footer.payment_logos', []));
-        $banner = (int) $settings->get('footer.banner_image');
-        $media = Media::query()->whereKey([...array_filter($ids, 'is_numeric'), ...$payment, $banner])->get()->keyBy('id');
+        $media = Media::query()->whereKey([...array_filter($ids, 'is_numeric'), ...$payment])->get()->keyBy('id');
 
         return [
             ...array_map(fn ($id) => is_numeric($id) ? SectionHydrator::image($media->get((int) $id)) : null, $ids),
-            'footer_banner' => SectionHydrator::image($media->get($banner)),
             'payment_logos' => array_values(array_filter(array_map(fn (int $id) => SectionHydrator::image($media->get($id)), $payment))),
         ];
     }
