@@ -5,6 +5,7 @@ use App\Enums\Role;
 use App\Models\Country;
 use App\Models\Page;
 use App\Models\PathwayPost;
+use App\Support\Cms\SectionSanitizer;
 use App\Support\Cms\SectionTypes;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -129,4 +130,14 @@ it('adds the video section under the homepage banner once', function () {
     $migration->up();
 
     expect(array_column($home->fresh()->sections, 'type'))->toBe(['hero_cover', 'video_player', 'pathways']);
+});
+
+it('keeps a valid section colour and width and drops anything else', function () {
+    $clean = app(SectionSanitizer::class)->clean([
+        ['type' => 'rich_text', 'settings' => ['color' => '#AABBCC', 'width' => 'container']],
+        ['type' => 'rich_text', 'settings' => ['color' => 'red;}', 'width' => 'huge']],
+    ]);
+
+    expect($clean[0]['settings'])->toMatchArray(['color' => '#aabbcc', 'width' => 'container'])
+        ->and($clean[1]['settings'])->not->toHaveKeys(['color', 'width']);
 });

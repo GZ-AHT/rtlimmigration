@@ -48,7 +48,7 @@ class ScrollAnimation
             'hero' => ['label' => 'Homepage banner', 'elements' => $text, 'on' => true],
             'hero_cover' => ['label' => 'Cover banner', 'elements' => $text, 'on' => true],
             'pathways' => ['label' => 'Immigration services', 'elements' => [...$text, 'body'], 'on' => true],
-            'stats' => ['label' => 'Statistics and counters', 'elements' => ['body'], 'on' => true],
+            'stats' => ['label' => 'Statistics and counters', 'elements' => ['body'], 'on' => false],
             'about' => ['label' => 'About us', 'elements' => $text, 'on' => true],
             'features' => ['label' => 'Why choose us', 'elements' => [...$text, 'body'], 'on' => true],
             'countries' => ['label' => 'Countries and destinations', 'elements' => [...$text, 'body'], 'on' => true],

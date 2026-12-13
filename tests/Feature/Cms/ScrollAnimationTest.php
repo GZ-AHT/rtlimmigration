@@ -28,7 +28,7 @@ it('shows the settings screen with sensible defaults', function () {
         ->assertInertia(fn (Assert $page) => $page->component('admin/cms/ScrollAnimation')
             ->where('config.enabled', true)
             ->where('config.direction', 'alternate')
-            ->where('config.sections.stats.enabled', true)
+            ->where('config.sections.stats.enabled', false)
             ->where('config.sections.faq.enabled', false)
             ->where('config.ticker.enabled', false));
 });

@@ -66,6 +66,7 @@ const props = defineProps<{
     sectionTypes: Record<string, SectionTypeDef>;
     sectionDefaults: Record<string, Record<string, unknown>>;
     backgrounds: Record<string, string>;
+    widths: Record<string, string>;
     spacing: Record<string, string>;
     visibility: Record<string, string>;
     media: Record<number, MediaItem>;
@@ -158,6 +159,8 @@ function addSection(type: string): void {
         data: clone(props.sectionDefaults[type] ?? {}),
         settings: {
             background: 'white',
+            color: '',
+            width: '',
             spacing: 'default',
             anchor: '',
             hide_on_mobile: false,
@@ -486,6 +489,73 @@ function doRestore(): void {
                                                         value,
                                                         label,
                                                     }))
+                                                "
+                                            />
+                                        </FormField>
+                                        <FormField
+                                            v-slot="{ id }"
+                                            label="Custom colour"
+                                            hint="Replaces the background. Pick a light colour so the text stays readable."
+                                        >
+                                            <div
+                                                class="flex items-center gap-2"
+                                            >
+                                                <input
+                                                    type="color"
+                                                    class="h-9 w-12 shrink-0 cursor-pointer rounded border border-input bg-background"
+                                                    aria-label="Pick a colour"
+                                                    :value="
+                                                        item.settings.color ||
+                                                        '#ffffff'
+                                                    "
+                                                    @input="
+                                                        item.settings.color = (
+                                                            $event.target as HTMLInputElement
+                                                        ).value
+                                                    "
+                                                />
+                                                <Input
+                                                    :id="id"
+                                                    v-model="
+                                                        item.settings.color
+                                                    "
+                                                    class="max-w-32 font-mono"
+                                                    maxlength="7"
+                                                    placeholder="#f4f1ea"
+                                                />
+                                                <button
+                                                    v-if="item.settings.color"
+                                                    type="button"
+                                                    class="cursor-pointer text-[12px] font-semibold text-muted-foreground hover:text-foreground"
+                                                    @click="
+                                                        item.settings.color = ''
+                                                    "
+                                                >
+                                                    Clear
+                                                </button>
+                                            </div>
+                                        </FormField>
+                                        <FormField
+                                            v-slot="{ id }"
+                                            label="Width"
+                                        >
+                                            <SelectInput
+                                                :id="id"
+                                                :model-value="
+                                                    item.settings.width ?? ''
+                                                "
+                                                :options="
+                                                    Object.entries(widths).map(
+                                                        ([value, label]) => ({
+                                                            value,
+                                                            label,
+                                                        }),
+                                                    )
+                                                "
+                                                @update:model-value="
+                                                    (v) =>
+                                                        (item.settings.width =
+                                                            String(v ?? ''))
                                                 "
                                             />
                                         </FormField>

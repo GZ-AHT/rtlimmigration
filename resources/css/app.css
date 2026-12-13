@@ -416,6 +416,19 @@
     @apply mx-auto w-full max-w-360 px-4 sm:px-6 lg:px-24;
 }
 
+/* Section widths chosen in the page editor (SectionRenderer). */
+.section-full .site-container {
+    @apply max-w-none lg:px-8;
+}
+
+.section-boxed {
+    @apply mx-auto w-[calc(100%-2rem)] max-w-312 rounded-[20px];
+}
+
+.section-boxed .site-container {
+    @apply sm:px-8 lg:px-10;
+}
+
 /* Hide scrollbars on horizontal swipe containers while keeping native scroll */
 @utility no-scrollbar {
     -ms-overflow-style: none;

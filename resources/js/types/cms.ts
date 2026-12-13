@@ -83,6 +83,10 @@ export type PageSection = {
     data: Record<string, unknown>;
     settings: {
         background: string;
+        /** Hex colour that replaces the background; blank uses the preset. */
+        color?: string;
+        /** '', 'full' or 'container'. */
+        width?: string;
         spacing: string;
         anchor: string;
         hide_on_mobile: boolean;
