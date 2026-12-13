@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Component } from 'vue';
+import { youtubeId } from '@/lib/youtube';
 import PageBannerBackdrop from './PageBannerBackdrop.vue';
 import AboutSection from './sections/AboutSection.vue';
 import BlogSection from './sections/BlogSection.vue';
@@ -32,6 +33,7 @@ import StorySection from './sections/StorySection.vue';
 import TextBandSection from './sections/TextBandSection.vue';
 import TestimonialsSection from './sections/TestimonialsSection.vue';
 import UniversitiesSection from './sections/UniversitiesSection.vue';
+import VideoPlayerSection from './sections/VideoPlayerSection.vue';
 import VideoSection from './sections/VideoSection.vue';
 import VisitSection from './sections/VisitSection.vue';
 import type { PublicSection } from '@/types/website';
@@ -50,6 +52,7 @@ const components: Record<string, Component> = {
     about: AboutSection,
     testimonials: TestimonialsSection,
     video: VideoSection,
+    video_player: VideoPlayerSection,
     blog: BlogSection,
     faq: FaqSection,
     universities: UniversitiesSection,
@@ -154,6 +157,16 @@ function padding(section: PublicSection): string {
         : (SPACING[spacing] ?? SPACING.default);
 }
 
+/** A video section with nothing to play yet takes no space on the page. */
+function isShown(section: PublicSection): boolean {
+    return (
+        !!components[section.type] &&
+        (section.type !== 'video_player' ||
+            !!section.data.video ||
+            !!youtubeId(section.data.youtube as string))
+    );
+}
+
 /**
  * The video consultation section sits on sand between white and sand
  * neighbours: when the section above is white, its top 140px fades from
@@ -192,7 +205,7 @@ function classes(section: PublicSection, index: number): string[] {
 <template>
     <template v-for="(section, index) in sections" :key="section.id">
         <section
-            v-if="components[section.type]"
+            v-if="isShown(section)"
             :id="section.settings.anchor || undefined"
             :class="classes(section, index)"
             :data-section="section.type"

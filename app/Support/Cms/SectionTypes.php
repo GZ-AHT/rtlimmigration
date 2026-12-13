@@ -144,6 +144,15 @@ class SectionTypes
                     ]],
                 ],
             ],
+            'video_player' => [
+                'label' => 'Video', 'icon' => 'play_circle', 'description' => 'A video the visitor plays: a YouTube link or an uploaded file. Hidden until one is added.',
+                'fields' => [
+                    ...$heading,
+                    'youtube' => ['type' => 'text', 'label' => 'YouTube link (used instead of the uploaded video)', 'max' => 255],
+                    'video' => ['type' => 'video', 'label' => 'Or upload a video (MP4 or WebM)'],
+                    'image' => ['type' => 'image', 'label' => 'Cover photo (optional; YouTube’s own picture is used if blank)'],
+                ],
+            ],
             'blog' => [
                 'label' => 'Latest articles', 'icon' => 'article', 'description' => 'Newest blog posts (featured first).', 'dynamic' => 'Published blog posts',
                 'fields' => [
