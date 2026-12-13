@@ -11,7 +11,11 @@ import {
 import FormField from '@/components/website/FormField.vue';
 import RecaptchaNotice from '@/components/website/RecaptchaNotice.vue';
 import { fieldClass, selectClass } from '@/components/website/form';
-import { applyPrefill, applyRequests } from '@/composables/useApplyPopup';
+import {
+    applyPrefill,
+    applyRequests,
+    applySimple,
+} from '@/composables/useApplyPopup';
 import { useRecaptcha } from '@/composables/useRecaptcha';
 import { store } from '@/routes/apply';
 
@@ -54,6 +58,12 @@ watch(applyRequests, () => {
     }
 
     filled = applyPrefill.value;
+
+    // Nothing hidden from the visitor is sent with the short form.
+    if (applySimple.value) {
+        form.reset('last_academic', 'proficiency');
+    }
+
     sent.value = false;
     form.clearErrors();
     open.value = true;
@@ -122,7 +132,7 @@ const describedBy = (key: keyof typeof form.errors, id: string) =>
                 <DialogTitle
                     class="mt-1 text-[22px] leading-tight font-bold sm:text-[26px]"
                 >
-                    Apply now
+                    {{ applySimple ? 'Talk to an adviser' : 'Apply now' }}
                 </DialogTitle>
                 <DialogDescription class="mt-1 text-sm text-site-muted">
                     Share a few details and our team will contact you.
@@ -139,7 +149,9 @@ const describedBy = (key: keyof typeof form.errors, id: string) =>
                 >
                     <AppIcon name="check" :size="32" />
                 </span>
-                <p class="mt-4 text-lg font-semibold">Application sent</p>
+                <p class="mt-4 text-lg font-semibold">
+                    {{ applySimple ? 'Request sent' : 'Application sent' }}
+                </p>
                 <p class="mt-1 text-sm text-site-muted">
                     Thank you! Our team will be in touch soon.
                 </p>
@@ -197,6 +209,7 @@ const describedBy = (key: keyof typeof form.errors, id: string) =>
                     />
                 </FormField>
                 <FormField
+                    v-if="!applySimple"
                     id="apply-academic"
                     label="Last academic"
                     class="sm:col-span-2"
@@ -234,7 +247,7 @@ const describedBy = (key: keyof typeof form.errors, id: string) =>
                     </div>
                 </FormField>
 
-                <fieldset class="sm:col-span-2">
+                <fieldset v-if="!applySimple" class="sm:col-span-2">
                     <legend class="mb-2 text-sm leading-[19.5px] font-medium">
                         Proficiency
                     </legend>
@@ -298,7 +311,11 @@ const describedBy = (key: keyof typeof form.errors, id: string) =>
                         :disabled="form.processing"
                     >
                         {{
-                            form.processing ? 'Sending…' : 'Submit application'
+                            form.processing
+                                ? 'Sending…'
+                                : applySimple
+                                  ? 'Send'
+                                  : 'Submit application'
                         }}
                     </button>
                     <p class="mt-2 text-center text-xs text-site-muted">

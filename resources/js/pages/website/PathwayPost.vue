@@ -102,10 +102,12 @@ const overlay = overlayStyle({ overlay: 'solid', overlay_opacity: 65 });
                     <button
                         type="button"
                         data-fx="btn"
-                        class="mt-5 inline-flex h-[50px] w-full cursor-pointer items-center justify-center gap-2.5 rounded-site-btn bg-site-red px-5 text-[14px] font-semibold text-white transition-colors hover:bg-site-red-dark focus-visible:ring-4 focus-visible:ring-site-red/30 focus-visible:outline-none"
-                        @click="openApplyPopup(`Interested in: ${post.title}`)"
+                        class="mt-5 inline-flex h-[50px] w-full cursor-pointer items-center justify-center rounded-site-btn bg-site-red px-5 text-[14px] font-bold text-white transition-colors hover:bg-site-red-dark focus-visible:ring-4 focus-visible:ring-site-red/30 focus-visible:outline-none"
+                        @click="
+                            openApplyPopup(`Interested in: ${post.title}`, true)
+                        "
                     >
-                        Talk to an adviser <SiteArrow glyph="↗" />
+                        Talk to an adviser
                     </button>
                 </div>
                 <ShareButtons :title="post.title" />
