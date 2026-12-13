@@ -3,19 +3,37 @@
 namespace Database\Seeders;
 
 use App\Models\Country;
+use App\Models\Media;
 use App\Models\PathwayPost;
 use Illuminate\Database\Seeder;
 
 /**
  * Starter articles for the Pathways page, so each finder tab has something to
  * show. The wording is deliberately general (no fees, points or processing
- * times); edit it in Admin → Website CMS. Running it again adds only the
- * missing articles and leaves edited ones alone.
+ * times); edit it in Admin → Website CMS. Running it again adds the missing
+ * articles and gives a photo to any that have none; other edits are kept.
+ *
+ * The photos are the ones WebsiteContentSeeder put in the media library. An
+ * article whose photo is not there is left without one.
  *
  *   php artisan db:seed --class=PathwayPostSeeder
  */
 class PathwayPostSeeder extends Seeder
 {
+    /** Article slug => the photo's name in the media library. */
+    private const PHOTOS = [
+        'how-the-student-visa-process-works' => 'figma-about-team.jpg',
+        'study-a-bachelors-degree-in-canada' => 'figma-pathway-bachelors.jpg',
+        'study-a-masters-degree-in-australia' => 'figma-pathway-masters.jpg',
+        'study-in-the-united-kingdom' => 'figma-hero-campus.png',
+        'schooling-visas-for-children' => 'figma-about-hero.jpg',
+        'school-study-in-new-zealand' => 'figma-hero-campus.png',
+        'planning-a-visitor-visa' => 'figma-video-adviser.jpg',
+        'visiting-family-in-canada' => 'figma-about-team.jpg',
+        'getting-started-with-skilled-migration' => 'figma-pathway-diploma.jpg',
+        'skilled-migration-to-australia' => 'figma-video-adviser.jpg',
+    ];
+
     public function run(): void
     {
         $countries = Country::query()->pluck('id', 'iso2');
@@ -35,7 +53,7 @@ class PathwayPostSeeder extends Seeder
         ];
 
         foreach ($articles as $i => [$slug, $title, $category, $iso2, $level, $featured, $summary]) {
-            PathwayPost::query()->firstOrCreate(['slug' => $slug], [
+            $post = PathwayPost::query()->firstOrCreate(['slug' => $slug], [
                 'title' => $title,
                 'category' => $category,
                 'country_id' => $iso2 ? $countries->get($iso2) : null,
@@ -46,6 +64,10 @@ class PathwayPostSeeder extends Seeder
                 'is_featured' => $featured,
                 'sort_order' => ($i + 1) * 10,
             ]);
+
+            if ($post->image_id === null) {
+                $post->update(['image_id' => Media::query()->where('original_name', self::PHOTOS[$slug])->value('id')]);
+            }
         }
     }
 
