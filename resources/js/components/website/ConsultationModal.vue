@@ -477,7 +477,7 @@ const secondary =
 <template>
     <Dialog v-model:open="open">
         <DialogContent
-            class="max-h-dvh gap-0 overflow-y-auto border-site-line bg-white p-0 font-site text-site-ink max-sm:h-dvh max-sm:max-w-none max-sm:rounded-none sm:max-h-[92vh] sm:max-w-[640px] sm:rounded-[20px]"
+            class="max-h-dvh content-start gap-0 overflow-y-auto border-site-line bg-white p-0 font-site text-site-ink max-sm:h-dvh max-sm:max-w-none max-sm:rounded-none sm:max-h-[92vh] sm:max-w-[640px] sm:rounded-[20px]"
         >
             <div class="px-5 pt-6 pb-2 sm:px-8 sm:pt-8">
                 <p
