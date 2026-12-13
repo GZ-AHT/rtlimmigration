@@ -27,30 +27,65 @@ export function useMediaLibrary() {
         return response.json();
     }
 
-    async function upload(file: File, alt = ''): Promise<MediaItem> {
+    /**
+     * XMLHttpRequest, because `fetch` cannot report how much has been sent.
+     * `onProgress` gets 0 to 100; the server still checks the file after 100.
+     */
+    function upload(
+        file: File,
+        onProgress?: (percent: number) => void,
+    ): Promise<MediaItem> {
         const body = new FormData();
         body.append('file', file);
 
-        if (alt) {
-            body.append('alt', alt);
-        }
+        return new Promise((resolve, reject) => {
+            const request = new XMLHttpRequest();
+            request.open('POST', store.url());
 
-        const response = await fetch(store.url(), {
-            method: 'POST',
-            headers: headers(),
-            credentials: 'same-origin',
-            body,
+            for (const [name, value] of Object.entries(headers())) {
+                // The browser sets the multipart type and boundary itself.
+                if (name.toLowerCase() !== 'content-type') {
+                    request.setRequestHeader(name, value);
+                }
+            }
+
+            request.upload.onprogress = (event) => {
+                if (event.lengthComputable) {
+                    onProgress?.(
+                        Math.round((event.loaded / event.total) * 100),
+                    );
+                }
+            };
+            request.onload = () => {
+                let data;
+
+                try {
+                    data = JSON.parse(request.responseText);
+                } catch {
+                    data = null;
+                }
+
+                if (request.status >= 200 && request.status < 300 && data) {
+                    resolve(data as MediaItem);
+
+                    return;
+                }
+
+                const first = data?.errors
+                    ? (Object.values(data.errors)[0] as string[])[0]
+                    : null;
+                reject(
+                    new Error(
+                        request.status === 413
+                            ? 'This file is larger than the server allows.'
+                            : (first ?? data?.message ?? 'Upload failed.'),
+                    ),
+                );
+            };
+            request.onerror = () =>
+                reject(new Error('Upload failed. Check your connection.'));
+            request.send(body);
         });
-        const data = await response.json().catch(() => ({}));
-
-        if (!response.ok) {
-            const first = data?.errors
-                ? (Object.values(data.errors)[0] as string[])[0]
-                : null;
-            throw new Error(first ?? data?.message ?? 'Upload failed.');
-        }
-
-        return data as MediaItem;
     }
 
     return { list, upload };

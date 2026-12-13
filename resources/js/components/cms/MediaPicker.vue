@@ -2,6 +2,7 @@
 import { ref, watch } from 'vue';
 import AppIcon from '@/components/panel/AppIcon.vue';
 import SearchInput from '@/components/panel/SearchInput.vue';
+import UploadProgress from '@/components/panel/UploadProgress.vue';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -30,6 +31,7 @@ const lastPage = ref(1);
 const search = ref('');
 const loading = ref(false);
 const uploading = ref(false);
+const progress = ref({ name: '', percent: 0, current: 0, total: 0 });
 const error = ref<string | null>(null);
 const chosen = ref<MediaItem[]>([]);
 
@@ -95,8 +97,18 @@ async function uploadAll(dropped: File[]): Promise<void> {
     error.value = null;
 
     try {
-        for (const file of files) {
-            const item = await upload(file);
+        for (const [i, file] of files.entries()) {
+            progress.value = {
+                name: file.name,
+                percent: 0,
+                current: i + 1,
+                total: files.length,
+            };
+
+            const item = await upload(
+                file,
+                (percent) => (progress.value.percent = percent),
+            );
             items.value = [item, ...items.value];
 
             if (props.multiple) {
@@ -190,6 +202,7 @@ function confirm(): void {
                     />
                 </label>
             </div>
+            <UploadProgress v-if="uploading" v-bind="progress" />
             <p v-if="error" class="text-xs text-danger" role="alert">
                 {{ error }}
             </p>
