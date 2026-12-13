@@ -114,3 +114,19 @@ it('points the seeded finder tabs at the Pathways page and keeps a chosen link',
 
     expect(array_column($home->fresh()->sections[0]['data']['finder_tabs'], 'url'))->toBe(['', '/my-own-page']);
 });
+
+it('adds the video section under the homepage banner once', function () {
+    $home = Page::create([
+        'title' => 'Home', 'slug' => 'home', 'system_key' => 'home', 'status' => PublishStatus::Published, 'visibility' => 'public', 'published_at' => now(),
+        'sections' => [
+            ['id' => 'h1', 'type' => 'hero_cover', 'enabled' => true, 'data' => []],
+            ['id' => 'c1', 'type' => 'pathways', 'enabled' => true, 'data' => []],
+        ],
+    ]);
+    $migration = require database_path('migrations/2026_12_14_100300_add_video_player_to_home.php');
+
+    $migration->up();
+    $migration->up();
+
+    expect(array_column($home->fresh()->sections, 'type'))->toBe(['hero_cover', 'video_player', 'pathways']);
+});

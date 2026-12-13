@@ -331,6 +331,7 @@ class WebsiteContentSeeder extends Seeder
                 'finder_help' => $this->link('Need help?', '/contact'),
             ], ['background' => 'sand']),
             $this->heroCover(),
+            $this->s('video_player', []),
             $this->s('pathways', [
                 'eyebrow' => 'FIND YOUR DIRECTION',
                 'title' => 'Big ambitions. The right pathway.',

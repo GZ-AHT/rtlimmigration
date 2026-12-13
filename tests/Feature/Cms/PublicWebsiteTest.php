@@ -101,8 +101,8 @@ it('renders the homepage from its sections with live records and menus', functio
         ->has('sections.0.records.countries', 7)
         ->has('sections.0.records.levels', count(StudyLevel::cases()))
         ->where('sections.0.data.image.alt', 'Student outside a modern campus building')
-        ->has('sections.6.records.items', 1) // featured testimonial
-        ->has('sections.7.records.items', 3) // latest posts
+        ->has('sections.7.records.items', 1) // featured testimonial
+        ->has('sections.8.records.items', 3) // latest posts
         ->where('menus.main.1.label', 'Visa services')
         ->has('menus.main.1.children', 5)
         ->where('seo.title', 'RTL Bangladesh | Immigration & Visa Advisory'));
@@ -299,8 +299,8 @@ it('leads the blog with the featured article and labels cards by their first tag
 
 it('limits the homepage articles to the chosen category, as in Figma', function () {
     $this->get('/')->assertInertia(fn (AssertableInertia $page) => $page
-        ->where('sections.7.records.items.0.title', 'Study in Armenia from Bangladesh')
-        ->where('sections.7.records.items.2.title', 'Planning to study in New Zealand?'));
+        ->where('sections.8.records.items.0.title', 'Study in Armenia from Bangladesh')
+        ->where('sections.8.records.items.2.title', 'Planning to study in New Zealand?'));
 });
 
 it('switches an unchanged first-version blog page to the Figma layout', function () {
@@ -425,7 +425,7 @@ it('seeds the full-width banner hidden and shows only the chosen design', functi
 
     $this->get('/')->assertInertia(fn (AssertableInertia $page) => $page
         ->where('sections.0.type', 'hero')
-        ->where('sections.1.type', 'pathways'));
+        ->where('sections.2.type', 'pathways'));
 
     // Choosing Design 2 hides Design 1 but keeps its content.
     $home = Page::where('system_key', 'home')->first();
@@ -439,7 +439,7 @@ it('seeds the full-width banner hidden and shows only the chosen design', functi
         ->where('sections.0.data.title_accent', 'Without borders.')
         ->where('sections.0.data.overlay', 'gradient')
         ->has('sections.0.records.countries')
-        ->where('sections.1.type', 'pathways'));
+        ->where('sections.2.type', 'pathways'));
     expect(homeSections()[0]['data']['title'])->toBe('Your future.');
 });
 
@@ -451,7 +451,7 @@ it('shows one banner even if both designs are switched on', function () {
 
     $this->get('/')->assertInertia(fn (AssertableInertia $page) => $page
         ->where('sections.0.type', 'hero')
-        ->where('sections.1.type', 'pathways'));
+        ->where('sections.2.type', 'pathways'));
 });
 
 it('lets editors preview the hidden banner design, and nobody else', function () {
@@ -517,11 +517,11 @@ it('adds the second banner design to an existing homepage without changing the r
 
 it('shows a photo or video in the video counseling call window', function () {
     $this->get('/')->assertInertia(fn (AssertableInertia $page) => $page
-        ->where('sections.2.type', 'video')
-        ->where('sections.2.data.call_style', 'meeting')
-        ->where('sections.2.data.media_type', 'image')
-        ->where('sections.2.data.adviser_name', 'Your RTL adviser')
-        ->where('sections.2.data.show_timer', true));
+        ->where('sections.3.type', 'video')
+        ->where('sections.3.data.call_style', 'meeting')
+        ->where('sections.3.data.media_type', 'image')
+        ->where('sections.3.data.adviser_name', 'Your RTL adviser')
+        ->where('sections.3.data.show_timer', true));
 
     $video = Media::create(['disk' => 'public', 'path' => 'media/adviser.webm', 'original_name' => 'adviser.webm', 'mime_type' => 'video/webm', 'size' => 1000]);
     cmsPage('meet', [['type' => 'video', 'data' => ['title' => 'Talk', 'call_style' => 'simple', 'media_type' => 'video', 'video' => $video->id]]]);
