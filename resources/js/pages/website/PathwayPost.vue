@@ -1,70 +1,86 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
+import BannerMedia from '@/components/website/BannerMedia.vue';
+import { overlayStyle } from '@/components/website/banner';
 import SeoHead from '@/components/website/SeoHead.vue';
 import SiteArrow from '@/components/website/SiteArrow.vue';
 import SiteButton from '@/components/website/SiteButton.vue';
-import SiteImg from '@/components/website/SiteImg.vue';
 import type { PathwayCard, Seo } from '@/types/website';
 
-/** One pathway article (not a blog post): header, photo, the article, then related pathways. */
+/** One pathway article (not a blog post): a banner over its photo, the article, then related pathways. */
 defineProps<{
     post: PathwayCard & { content: string };
     related: PathwayCard[];
     seo: Seo;
 }>();
+
+// Dark enough for white text over any photo.
+const overlay = overlayStyle({ overlay: 'solid', overlay_opacity: 65 });
 </script>
 
 <template>
     <SeoHead :seo="seo" />
 
     <article>
-        <header class="bg-site-sand">
-            <div class="site-container py-12 max-sm:py-9 lg:py-16">
-                <nav
-                    class="text-[13px] text-site-muted"
-                    aria-label="Breadcrumb"
+        <header class="bg-site-ink">
+            <BannerMedia
+                :image="post.image"
+                :video="null"
+                media-type="image"
+                eager
+                class="isolate"
+            >
+                <div
+                    v-if="overlay"
+                    class="absolute inset-0"
+                    :style="overlay"
+                    aria-hidden="true"
+                />
+                <div
+                    class="relative site-container py-16 max-sm:py-12 lg:py-[88px]"
                 >
-                    <Link href="/pathways" class="hover:text-site-red"
-                        >Pathways</Link
+                    <nav
+                        class="text-[13px] text-white/80"
+                        aria-label="Breadcrumb"
                     >
-                    <span class="mx-2" aria-hidden="true">/</span>
-                    <Link
-                        :href="`/pathways?category=${post.category.slug}`"
-                        class="hover:text-site-red"
-                        >{{ post.category.name }}</Link
+                        <Link href="/" class="hover:text-white">Home</Link>
+                        <span class="mx-2" aria-hidden="true">/</span>
+                        <Link href="/pathways" class="hover:text-white"
+                            >Pathways</Link
+                        >
+                        <span class="mx-2" aria-hidden="true">/</span>
+                        <Link
+                            :href="`/pathways?category=${post.category.slug}`"
+                            class="hover:text-white"
+                            >{{ post.category.name }}</Link
+                        >
+                    </nav>
+                    <p
+                        class="mt-6 text-[12px] font-semibold tracking-[1.2px] whitespace-pre text-white uppercase"
                     >
-                </nav>
-                <p
-                    class="mt-6 text-[12px] font-semibold tracking-[1.2px] whitespace-pre text-site-red uppercase"
-                >
-                    {{ post.category.name
-                    }}<template v-if="post.country"
-                        >{{ '  ·  ' }}{{ post.country }}</template
-                    ><template v-if="post.level"
-                        >{{ '  ·  ' }}{{ post.level }}</template
+                        {{ post.category.name
+                        }}<template v-if="post.country"
+                            >{{ '  ·  ' }}{{ post.country }}</template
+                        ><template v-if="post.level"
+                            >{{ '  ·  ' }}{{ post.level }}</template
+                        >
+                    </p>
+                    <h1
+                        class="mt-3 max-w-[820px] text-[40px] leading-[1.08] font-bold tracking-[-0.03em] text-white max-sm:text-[30px] sm:text-[52px]"
                     >
-                </p>
-                <h1
-                    class="mt-3 max-w-[820px] text-[40px] leading-[1.08] font-bold tracking-[-0.03em] text-site-ink max-sm:text-[30px] sm:text-[52px]"
-                >
-                    {{ post.title }}
-                </h1>
-                <p
-                    v-if="post.summary"
-                    class="mt-5 max-w-[680px] text-[17px] leading-[1.6] text-site-muted max-sm:text-[15px]"
-                >
-                    {{ post.summary }}
-                </p>
-            </div>
+                        {{ post.title }}
+                    </h1>
+                    <p
+                        v-if="post.summary"
+                        class="mt-5 max-w-[680px] text-[17px] leading-[1.6] text-white/90 max-sm:text-[15px]"
+                    >
+                        {{ post.summary }}
+                    </p>
+                </div>
+            </BannerMedia>
         </header>
 
         <div class="site-container py-10 max-sm:py-8 lg:py-14">
-            <SiteImg
-                v-if="post.image"
-                :image="post.image"
-                eager
-                class="mb-10 aspect-[16/7] w-full rounded-[20px] max-sm:mb-6 max-sm:aspect-[16/10]"
-            />
             <!-- eslint-disable-next-line vue/no-v-html -- sanitised server-side by App\Support\Content\RichText -->
             <div
                 class="mx-auto site-prose max-w-[760px]"

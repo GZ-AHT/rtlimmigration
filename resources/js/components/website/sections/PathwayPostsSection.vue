@@ -43,28 +43,6 @@ const title = computed(
     () => props.records?.category?.name || props.data.title || 'Pathways',
 );
 
-/** Tab links keep the destination and level that were searched. */
-function tabHref(slug: string): string {
-    const query = new URLSearchParams();
-    const f = props.records?.filters;
-
-    if (slug) {
-        query.set('category', slug);
-    }
-
-    if (f?.country) {
-        query.set('country', f.country);
-    }
-
-    if (f?.level) {
-        query.set('level', f.level);
-    }
-
-    const qs = query.toString();
-
-    return window.location.pathname + (qs ? `?${qs}` : '');
-}
-
 const chosen = computed(() => {
     const f = props.records?.filters;
     const country = props.records?.countries.find(
@@ -76,14 +54,6 @@ const chosen = computed(() => {
 
     return [country, level].filter(Boolean).join(' · ');
 });
-
-const tab = (active: boolean) =>
-    [
-        'inline-flex h-11 items-center rounded-full border px-5 text-[14px] font-medium whitespace-nowrap transition-colors',
-        active
-            ? 'border-site-red bg-site-red text-white'
-            : 'border-site-line bg-white text-site-ink hover:border-site-red hover:text-site-red',
-    ].join(' ');
 </script>
 
 <template>
@@ -104,6 +74,28 @@ const tab = (active: boolean) =>
             <div
                 class="relative site-container py-16 max-sm:py-12 lg:py-[88px]"
             >
+                <nav aria-label="Breadcrumb">
+                    <ol
+                        class="mb-6 flex flex-wrap items-center gap-2 text-[13px] text-white/80 max-sm:mb-4"
+                    >
+                        <li>
+                            <Link href="/" class="hover:text-white">Home</Link>
+                        </li>
+                        <li aria-hidden="true">/</li>
+                        <li v-if="records?.category">
+                            <Link href="/pathways" class="hover:text-white">{{
+                                data.title || 'Pathways'
+                            }}</Link>
+                        </li>
+                        <li v-if="records?.category" aria-hidden="true">/</li>
+                        <li
+                            class="font-semibold text-white"
+                            aria-current="page"
+                        >
+                            {{ title }}
+                        </li>
+                    </ol>
+                </nav>
                 <p
                     class="text-[12px] leading-[15px] font-semibold tracking-[1.2px] text-white uppercase"
                 >
@@ -130,29 +122,9 @@ const tab = (active: boolean) =>
         </BannerMedia>
 
         <div v-if="records" class="site-container py-10 max-sm:py-8 lg:py-14">
-            <nav
-                class="-mx-1 no-scrollbar flex gap-2 overflow-x-auto px-1 pb-1"
-                aria-label="Pathway categories"
-            >
-                <Link
-                    :href="tabHref('')"
-                    preserve-scroll
-                    :class="tab(!records.category)"
-                    >All</Link
-                >
-                <Link
-                    v-for="c in records.categories"
-                    :key="c.slug"
-                    :href="tabHref(c.slug)"
-                    preserve-scroll
-                    :class="tab(records.category?.slug === c.slug)"
-                    >{{ c.name }}</Link
-                >
-            </nav>
-
             <p
                 v-if="records.items.length === 0"
-                class="mt-10 rounded-[16px] bg-site-sand px-6 py-10 text-center text-[15px] text-site-muted"
+                class="rounded-[16px] bg-site-sand px-6 py-10 text-center text-[15px] text-site-muted"
             >
                 {{
                     data.empty_text ||
@@ -162,7 +134,7 @@ const tab = (active: boolean) =>
 
             <div
                 v-else
-                class="mt-8 grid gap-6 max-sm:mt-6 max-sm:gap-4 sm:grid-cols-2 lg:grid-cols-3"
+                class="grid gap-6 max-sm:gap-4 sm:grid-cols-2 lg:grid-cols-3"
             >
                 <article
                     v-for="post in records.items"
