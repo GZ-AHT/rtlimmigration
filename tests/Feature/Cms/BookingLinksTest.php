@@ -34,3 +34,10 @@ it('moves existing Book a consultation buttons from the contact page to the book
 it('uses the booking popup for the footer button by default', function () {
     $this->get('/student-visa')->assertInertia(fn ($page) => $page->where('site.footer.cta_button.url', '#book-consultation'));
 });
+
+it('shows the footer highlight banner with its default text', function () {
+    $this->get('/student-visa')->assertInertia(fn ($page) => $page
+        ->where('site.footer.show_banner', true)
+        ->where('site.footer.banner_title', 'Your bridge to study, work and life abroad.')
+        ->where('siteMedia.footer_banner', null));
+});
