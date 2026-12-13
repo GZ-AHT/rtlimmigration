@@ -935,3 +935,97 @@
         font-size: 16px;
     }
 }
+
+/*
+ * Section headings on the public website: a red label pill, a large heading and
+ * a short red bar under it. Unlayered, so the sizes are the same everywhere.
+ */
+.site-eyebrow {
+    width: fit-content;
+    max-width: 100%;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    border-radius: 999px;
+    padding: 8px 18px;
+    background: linear-gradient(100deg, var(--color-site-red), #ff5a5f);
+    box-shadow: 0 8px 20px -8px var(--color-site-red);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.3;
+    letter-spacing: 0.08em;
+    text-align: left;
+    text-transform: uppercase;
+}
+
+.site-eyebrow::before {
+    content: '';
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: 0 0 0 4px rgb(255 255 255 / 25%);
+}
+
+.site-title {
+    font-size: clamp(34px, 4.4vw, 58px);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+}
+
+/* The label is inline, so the heading sets the gap below it. */
+.site-eyebrow + .site-title {
+    margin-top: 18px;
+}
+
+.site-title::after {
+    content: '';
+    display: block;
+    width: 88px;
+    height: 6px;
+    margin-top: 18px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--color-site-red) 60%, #ff9a7a);
+}
+
+.text-center .site-title::after,
+.site-title.text-center::after {
+    margin-inline: auto;
+}
+
+@media (width < 48rem) {
+    .max-md\:text-center .site-title::after {
+        margin-inline: auto;
+    }
+}
+
+/* On a red band the label and the bar turn white. */
+.site-on-red .site-eyebrow {
+    background: #fff;
+    box-shadow: none;
+    color: var(--color-site-red);
+}
+
+.site-on-red .site-eyebrow::before {
+    background: var(--color-site-red);
+    box-shadow: none;
+}
+
+.site-on-red .site-title::after {
+    background: #fff;
+}
+
+#site-root p.site-lead.site-lead {
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+@media (width >= 40rem) {
+    #site-root p.site-lead.site-lead {
+        font-size: 19px;
+    }
+}

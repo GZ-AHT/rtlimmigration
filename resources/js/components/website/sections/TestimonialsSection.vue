@@ -94,11 +94,7 @@ function step(by: number): void {
         class="site-container grid gap-10 lg:grid-cols-[475px_1fr] lg:gap-[65px]"
     >
         <div class="lg:pt-[25px]">
-            <SectionHeading
-                :eyebrow="data.eyebrow"
-                :title="data.title"
-                class="[&_h2]:sm:text-[44px] [&_h2]:sm:leading-[49px]"
-            />
+            <SectionHeading :eyebrow="data.eyebrow" :title="data.title" />
             <p
                 v-if="data.description"
                 class="mt-6 max-w-[450px] text-[16px] leading-[25.6px] whitespace-pre-line text-site-muted"

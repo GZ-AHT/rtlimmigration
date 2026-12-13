@@ -35,15 +35,12 @@ const poster = computed(
             v-if="data.eyebrow || data.title || data.description"
             class="mx-auto mb-8 max-w-[720px] text-center max-sm:mb-5"
         >
-            <p
-                v-if="data.eyebrow"
-                class="text-[11px] leading-4 font-semibold tracking-[1.2px] text-site-red uppercase"
-            >
+            <p v-if="data.eyebrow" class="site-eyebrow">
                 {{ data.eyebrow }}
             </p>
             <h2
                 v-if="data.title"
-                class="mt-3 text-[32px] leading-[1.1] font-bold tracking-[-0.03em] whitespace-pre-line text-site-ink sm:text-[48px]"
+                class="site-title mt-3 whitespace-pre-line text-site-ink"
             >
                 {{ data.title }}
             </h2>

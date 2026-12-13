@@ -97,7 +97,7 @@ it('renders the homepage from its sections with live records and menus', functio
     $this->get('/')->assertOk()->assertInertia(fn (AssertableInertia $page) => $page
         ->component('website/Page')
         ->where('sections.0.type', 'hero')
-        ->where('sections.0.data.title', 'Your future.')
+        ->where('sections.0.data.title', 'Study abroad.')
         ->has('sections.0.records.countries', 7)
         ->has('sections.0.records.levels', count(StudyLevel::cases()))
         ->where('sections.0.data.image.alt', 'Student outside a modern campus building')
@@ -436,11 +436,11 @@ it('seeds the full-width banner hidden and shows only the chosen design', functi
 
     $this->get('/')->assertInertia(fn (AssertableInertia $page) => $page
         ->where('sections.0.type', 'hero_cover')
-        ->where('sections.0.data.title_accent', 'Without borders.')
+        ->where('sections.0.data.title_accent', 'We help you.')
         ->where('sections.0.data.overlay', 'gradient')
         ->has('sections.0.records.countries')
         ->where('sections.2.type', 'pathways'));
-    expect(homeSections()[0]['data']['title'])->toBe('Your future.');
+    expect(homeSections()[0]['data']['title'])->toBe('Study abroad.');
 });
 
 it('shows one banner even if both designs are switched on', function () {
@@ -621,6 +621,8 @@ it('adds the partner section to an existing homepage once, ready to edit', funct
 
     $migration->up();
     $migration->up();
+    // Later migration that rewords the headings, as on a real install.
+    (require database_path('migrations/2026_12_14_100500_use_plain_headings_on_home.php'))->up();
 
     $sections = $home->fresh()->sections;
     $added = $sections[count($sections) - 1];
@@ -639,4 +641,50 @@ it('adds the partner section to an existing homepage once, ready to edit', funct
         ->where("sections.{$last}.type", 'partner')
         ->where("sections.{$last}.data.button.url", '/become-a-partner')
         ->where("sections.{$last}.data.image.alt", 'Students studying, advising and graduating abroad'));
+});
+
+it('gives the homepage plain headings without replacing edited ones', function () {
+    $home = Page::where('system_key', 'home')->firstOrFail();
+    $sections = $home->sections;
+
+    foreach ($sections as &$section) {
+        if ($section['type'] === 'faq') {
+            $section['data']['eyebrow'] = 'HERE TO HELP';
+            $section['data']['title'] = "Big questions.\r\nClear answers.";
+        }
+        if ($section['type'] === 'blog') {
+            $section['data']['title'] = 'My own heading';
+        }
+    }
+    unset($section);
+    $home->update(['sections' => $sections]);
+
+    (require database_path('migrations/2026_12_14_100500_use_plain_headings_on_home.php'))->up();
+
+    $data = collect($home->fresh()->sections)->keyBy('type');
+
+    expect($data['faq']['data'])->toMatchArray(['eyebrow' => 'FAQ', 'title' => 'Common questions'])
+        ->and($data['blog']['data']['title'])->toBe('My own heading');
+});
+
+it('lists universities beside the homepage figures', function () {
+    $stats = fn () => collect($this->get('/')->viewData('page')['props']['sections'])->firstWhere('type', 'stats');
+
+    University::create(['name' => 'Maple University', 'slug' => 'maple', 'country_id' => Country::where('iso2', 'CA')->value('id'), 'is_active' => true]);
+
+    expect($stats()['records']['universities'][0]['name'])->toBe('Maple University');
+
+    // A list typed into the section takes over.
+    $home = Page::where('system_key', 'home')->firstOrFail();
+    $sections = $home->sections;
+    foreach ($sections as &$section) {
+        if ($section['type'] === 'stats') {
+            $section['data']['universities'] = [['logo' => null, 'name' => 'Cedar College']];
+        }
+    }
+    unset($section);
+    $home->update(['sections' => $sections]);
+
+    expect($stats()['records'])->toBeNull()
+        ->and($stats()['data']['universities'][0]['name'])->toBe('Cedar College');
 });

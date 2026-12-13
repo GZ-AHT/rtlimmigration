@@ -37,15 +37,10 @@ defineProps<{
             class="grid items-start gap-10 lg:grid-cols-[minmax(0,564px)_608px] lg:justify-between"
         >
             <div class="max-lg:order-2 lg:pt-1">
-                <p
-                    v-if="data.eyebrow"
-                    class="text-[11px] leading-4 font-semibold tracking-[1.2px] text-site-red uppercase"
-                >
+                <p v-if="data.eyebrow" class="site-eyebrow">
                     {{ data.eyebrow }}
                 </p>
-                <h2
-                    class="mt-4 text-[40px] leading-[1.05] font-bold tracking-[-0.04em] whitespace-pre-line text-site-ink sm:text-[62px] sm:leading-[63px] sm:tracking-[-2.4px]"
-                >
+                <h2 class="site-title mt-4 whitespace-pre-line text-site-ink">
                     {{ data.title }}
                 </h2>
                 <p

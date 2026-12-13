@@ -93,14 +93,10 @@ const describedBy = (key: keyof typeof form.errors, id: string) =>
         <div
             class="rounded-[20px] border border-site-line bg-white px-5 py-6 sm:px-6 sm:pt-6.5 sm:pb-9.5"
         >
-            <p
-                class="text-[11px] leading-[16.5px] font-semibold tracking-wide text-site-red uppercase"
-            >
+            <p class="site-eyebrow">
                 {{ data.eyebrow }}
             </p>
-            <h2
-                class="mt-2.5 text-[28px] leading-tight font-bold sm:text-[36px] sm:leading-[43.7px]"
-            >
+            <h2 class="site-title mt-2.5">
                 {{ data.title }}
             </h2>
             <p

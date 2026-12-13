@@ -6,8 +6,9 @@ import { useSite } from '@/composables/useSite';
 /**
  * Figma wordmark: "RTL" plus the two-line tagline. An uploaded logo
  * (Site settings → Logo & branding) replaces it; the light logo is used on
- * dark backgrounds such as the footer. With `sized`, the uploaded logo takes
- * the width and height chosen there; `imgClass` caps it to fit its bar.
+ * dark backgrounds such as the footer. With `sized`, the logo takes the
+ * header size chosen there, or the footer size when `dark`; `imgClass` caps
+ * it to fit its bar.
  * A mobile logo, when uploaded, takes over on phones (under 640px).
  */
 const props = withDefaults(
@@ -20,12 +21,15 @@ const { site, text, media } = useSite();
 // 0 or blank means automatic; with neither set the logo stays 44px high.
 const size = computed(() => {
     const branding = (site.value.branding ?? {}) as Record<string, unknown>;
-    const width = props.sized ? Number(branding.logo_width) || 0 : 0;
-    const height = props.sized ? Number(branding.logo_height) || 0 : 0;
+    const prefix = props.dark ? 'logo_footer' : 'logo';
+    const width = props.sized ? Number(branding[`${prefix}_width`]) || 0 : 0;
+    const height = props.sized ? Number(branding[`${prefix}_height`]) || 0 : 0;
 
     return {
         width: width ? `${width}px` : 'auto',
         height: height ? `${height}px` : width ? 'auto' : '2.75rem',
+        // The written footer wordmark is 66px tall; a chosen height scales it.
+        zoom: height ? height / 66 : 1,
     };
 });
 const name = computed(() => text('general', 'site_name') || 'RTL');
@@ -64,12 +68,12 @@ const mark = computed(() => name.value.split(/\s+/)[0]);
             :alt="name"
             :width="image.width ?? undefined"
             :height="image.height ?? undefined"
-            :style="size"
+            :style="{ width: size.width, height: size.height }"
             class="object-contain object-left max-sm:object-center"
             :class="[imgClass, mobile && 'max-sm:hidden']"
         />
         <template v-else-if="dark">
-            <span class="flex flex-col">
+            <span class="flex flex-col" :style="{ zoom: size.zoom }">
                 <span class="text-[41px] leading-[45px] font-bold text-white">{{
                     mark
                 }}</span>

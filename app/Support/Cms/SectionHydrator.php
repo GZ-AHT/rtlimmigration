@@ -169,6 +169,9 @@ class SectionHydrator
                 ->when(! $full, fn (Builder $q) => $q->where('is_featured', true)->limit($limit))
                 ->orderBy('sort_order')->orderByDesc('id')->get()->map(fn (Testimonial $t) => self::testimonial($t))->values()],
             'pathway_posts' => $this->pathwayListing(),
+            // The university side of the figures: the section's own list wins.
+            'stats' => $data['uni_title'] !== '' && $data['universities'] === [] ? ['universities' => University::query()->active()->with(['logo', 'banner', 'country:id,name'])
+                ->orderByDesc('is_featured')->orderBy('sort_order')->orderBy('name')->limit(8)->get()->map(fn (University $u) => self::university($u))->values()] : null,
             'blog' => $full ? $this->blogListing() : ['items' => BlogPost::query()->live()->with(['featuredImage', 'category:id,name,slug', 'tags:id,name'])
                 ->when($data['category'] !== '', fn (Builder $q) => $q->whereHas('category', fn (Builder $c) => $c->where('slug', $data['category'])))
                 ->orderByDesc('is_featured')->orderByDesc('published_at')->limit($limit)->get()->map(fn (BlogPost $p) => self::post($p))->values()],

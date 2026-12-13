@@ -95,8 +95,16 @@ class SectionTypes
                 ]]],
             ],
             'stats' => [
-                'label' => 'Statistics', 'icon' => 'monitoring', 'description' => 'Key figures in a row.',
+                'label' => 'Statistics', 'icon' => 'monitoring', 'description' => 'Key figures in a row, or in two rows beside a list of universities.',
+                'dynamic' => 'With a university heading and no universities added here: active universities from University Management',
                 'fields' => [
+                    'uni_eyebrow' => ['type' => 'text', 'label' => 'Universities: small heading', 'max' => 80],
+                    'uni_title' => ['type' => 'textarea', 'label' => 'Universities: heading (blank hides the university side)', 'max' => 160, 'rows' => 2],
+                    'uni_description' => ['type' => 'textarea', 'label' => 'Universities: introduction', 'max' => 400],
+                    'universities' => ['type' => 'repeater', 'label' => 'Universities', 'max' => 8, 'fields' => [
+                        'logo' => ['type' => 'image', 'label' => 'Logo'],
+                        'name' => ['type' => 'text', 'label' => 'Name', 'max' => 80],
+                    ]],
                     'items' => ['type' => 'repeater', 'label' => 'Figures', 'max' => 6, 'fields' => [
                         'value' => ['type' => 'text', 'label' => 'Figure', 'max' => 20],
                         'label' => ['type' => 'text', 'label' => 'Label', 'max' => 60],

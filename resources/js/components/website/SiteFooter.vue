@@ -3,20 +3,18 @@ import { computed } from 'vue';
 import AppIcon from '@/components/panel/AppIcon.vue';
 import ArrowLink from '@/components/website/ArrowLink.vue';
 import NewsletterForm from '@/components/website/NewsletterForm.vue';
-import SiteButton from '@/components/website/SiteButton.vue';
 import SocialIcons from '@/components/website/SocialIcons.vue';
 import SiteLink from '@/components/website/SiteLink.vue';
 import SiteLogo from '@/components/website/SiteLogo.vue';
 import { useSite } from '@/composables/useSite';
 
 /**
- * Website footer: a red invitation card, the phone, email and address as
- * cards, then the wordmark and link columns over a navy background. Text
+ * Website footer: the phone, email and address as cards, then the wordmark
+ * and link columns over a navy background. Text
  * from Site settings → General and Footer; links from Website CMS → Menus.
  */
-const { text, flag, link, menu, media, whatsappUrl } = useSite();
+const { text, flag, menu, media } = useSite();
 
-const ctaButton = computed(() => link('footer', 'cta_button'));
 const copyright = computed(() =>
     text('general', 'copyright').replace(
         '{year}',
@@ -74,51 +72,10 @@ const columns = computed(() => [
         </div>
 
         <div class="mx-auto max-w-360 px-4 sm:px-6 lg:px-24">
-            <!-- Consultation invitation -->
-            <div
-                v-if="text('footer', 'cta_title')"
-                class="relative mt-10 flex flex-col gap-6 overflow-hidden rounded-[24px] bg-gradient-to-br from-site-red to-site-red-dark px-6 py-8 shadow-[0_24px_60px_rgba(215,25,32,0.35)] sm:px-10 lg:mt-14 lg:flex-row lg:items-center lg:justify-between lg:py-10"
-            >
-                <div
-                    class="pointer-events-none absolute -top-24 -right-16 size-72 rounded-full border-[40px] border-white/10"
-                    aria-hidden="true"
-                />
-                <div class="relative">
-                    <p
-                        class="text-[24px] leading-[1.2] font-bold tracking-[-0.02em] sm:text-[34px]"
-                    >
-                        {{ text('footer', 'cta_title') }}
-                    </p>
-                    <p
-                        v-if="text('footer', 'cta_text')"
-                        class="mt-3 text-[15px] leading-6 text-white/90 sm:text-[16px]"
-                    >
-                        {{ text('footer', 'cta_text') }}
-                    </p>
-                </div>
-                <div class="relative flex shrink-0 flex-col gap-3 sm:flex-row">
-                    <SiteButton
-                        v-if="ctaButton"
-                        :href="ctaButton.url"
-                        variant="light"
-                        size="lg"
-                        >{{ ctaButton.label }}</SiteButton
-                    >
-                    <a
-                        v-if="whatsappUrl"
-                        :href="whatsappUrl"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="inline-flex h-[54px] items-center justify-center rounded-site-btn border border-white/60 px-7 text-[15px] font-semibold transition-colors hover:bg-white hover:text-site-red-deep focus-visible:ring-4 focus-visible:ring-white/40 focus-visible:outline-none"
-                        >WhatsApp us</a
-                    >
-                </div>
-            </div>
-
             <!-- How to reach us -->
             <ul
                 v-if="contacts.length"
-                class="mt-6 grid gap-3 sm:gap-4 md:grid-cols-3"
+                class="mt-10 grid gap-3 sm:gap-4 md:grid-cols-3 lg:mt-14"
             >
                 <li v-for="c in contacts" :key="c.label">
                     <component
@@ -150,7 +107,7 @@ const columns = computed(() => [
                 class="grid grid-cols-2 gap-x-6 gap-y-10 pt-12 pb-10 lg:grid-cols-[1.6fr_1fr_1fr] lg:pt-14"
             >
                 <div class="col-span-2 lg:col-span-1 lg:pr-16">
-                    <SiteLogo dark />
+                    <SiteLogo dark sized img-class="max-w-full" />
                     <p
                         v-if="text('footer', 'description')"
                         class="mt-5 max-w-100 text-[15px] leading-7 whitespace-pre-line text-site-soft-gray"
