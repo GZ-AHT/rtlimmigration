@@ -9,7 +9,7 @@ export type MediaItem = {
     height: number | null;
     name: string;
     size: number;
-    kind?: 'image' | 'video';
+    kind?: 'image' | 'video' | 'document';
     used_in?: string[];
     mime?: string;
 };

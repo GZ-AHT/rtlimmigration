@@ -7,8 +7,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * An uploaded website image (REQ §21, §23.4). Kept on the public disk so
- * pages can show it directly; only raster images are accepted (no SVG).
+ * An uploaded website file (REQ §21, §23.4): a raster image (no SVG), a video
+ * or a PDF. Kept on the public disk so pages can show or link it directly.
  *
  * @property int $id
  * @property string $disk
@@ -44,12 +44,21 @@ class Media extends Model
         return str_starts_with($this->mime_type, 'video/');
     }
 
+    public function kind(): string
+    {
+        return match (true) {
+            $this->isVideo() => 'video',
+            $this->mime_type === 'application/pdf' => 'document',
+            default => 'image',
+        };
+    }
+
     /** @return array{id: int, url: string, alt: string|null, width: int|null, height: int|null, name: string, size: int, kind: string, mime: string} */
     public function present(): array
     {
         return [
             'id' => $this->id,
-            'kind' => $this->isVideo() ? 'video' : 'image',
+            'kind' => $this->kind(),
             'mime' => $this->mime_type,
             'url' => $this->url(),
             'alt' => $this->alt,
