@@ -99,3 +99,17 @@ it('lets a website manager add, edit and delete articles', function () {
 it('keeps the article manager away from people without website access', function () {
     $this->actingAs($this->userWithRole(Role::Student))->get(route('admin.cms.pathway-posts.index'))->assertForbidden();
 });
+
+it('points the seeded finder tabs at the Pathways page and keeps a chosen link', function () {
+    $home = Page::create([
+        'title' => 'Home', 'slug' => 'home', 'system_key' => 'home', 'status' => PublishStatus::Published, 'visibility' => 'public', 'published_at' => now(),
+        'sections' => [['id' => 'h1', 'type' => 'hero_cover', 'enabled' => true, 'data' => ['finder_tabs' => [
+            ['label' => 'Schooling visa', 'url' => '/schooling-visa'],
+            ['label' => 'Visitor visa', 'url' => '/my-own-page'],
+        ]]]],
+    ]);
+
+    (require database_path('migrations/2026_12_14_100200_point_finder_tabs_at_pathways.php'))->up();
+
+    expect(array_column($home->fresh()->sections[0]['data']['finder_tabs'], 'url'))->toBe(['', '/my-own-page']);
+});
