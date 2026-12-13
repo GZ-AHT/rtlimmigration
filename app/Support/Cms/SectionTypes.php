@@ -52,7 +52,7 @@ class SectionTypes
             'height_mobile' => ['type' => 'select', 'label' => 'Banner height on phones (under 640px)', 'options' => ['auto' => 'Fit the content', 'compact' => 'Compact', 'standard' => 'Standard', 'tall' => 'Tall', 'screen' => 'Fill the screen'], 'default' => 'auto'],
             'mobile_video' => ['type' => 'toggle', 'label' => 'Play the video on phones too (off: phones show the image, which saves data)', 'default' => false],
             'show_finder' => ['type' => 'toggle', 'label' => 'Show the pathway finder', 'default' => true],
-            'finder_tabs' => ['type' => 'repeater', 'label' => 'Pathway finder tabs (a tab without a link searches universities and courses)', 'max' => 5, 'fields' => [
+            'finder_tabs' => ['type' => 'repeater', 'label' => 'Pathway finder tabs (a tab without a link searches the Pathways page)', 'max' => 5, 'fields' => [
                 'label' => ['type' => 'text', 'label' => 'Tab name', 'max' => 40],
                 'url' => ['type' => 'text', 'label' => 'Link (leave blank for the course search)', 'max' => 255],
             ]],

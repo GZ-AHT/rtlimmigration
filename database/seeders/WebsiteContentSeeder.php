@@ -324,9 +324,9 @@ class WebsiteContentSeeder extends Seeder
                 'show_finder' => true,
                 'finder_tabs' => [
                     ['label' => 'Student visa', 'url' => ''],
-                    ['label' => 'Schooling visa', 'url' => '/schooling-visa'],
-                    ['label' => 'Visitor visa', 'url' => '/visitor-visa'],
-                    ['label' => 'Skilled migration', 'url' => '/skilled-migration'],
+                    ['label' => 'Schooling visa', 'url' => ''],
+                    ['label' => 'Visitor visa', 'url' => ''],
+                    ['label' => 'Skilled migration', 'url' => ''],
                 ],
                 'finder_help' => $this->link('Need help?', '/contact'),
             ], ['background' => 'sand']),
@@ -489,9 +489,9 @@ class WebsiteContentSeeder extends Seeder
             'show_finder' => true,
             'finder_tabs' => [
                 ['label' => 'Student visa', 'url' => ''],
-                ['label' => 'Schooling visa', 'url' => '/schooling-visa'],
-                ['label' => 'Visitor visa', 'url' => '/visitor-visa'],
-                ['label' => 'Skilled migration', 'url' => '/skilled-migration'],
+                ['label' => 'Schooling visa', 'url' => ''],
+                ['label' => 'Visitor visa', 'url' => ''],
+                ['label' => 'Skilled migration', 'url' => ''],
             ],
             'finder_help' => $this->link('Need help?', '/contact'),
         ], ['spacing' => 'none']);

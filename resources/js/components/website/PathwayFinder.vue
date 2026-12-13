@@ -11,8 +11,8 @@ import type { LinkValue, Option } from '@/types/website';
  * "Find your pathway" (roadmap Q8), shared by both homepage banners.
  * card: Figma homepage "Hero and service finder" (node 12:32).
  * bar:  the full-width banner design ("Hero and service finder.png").
- * A tab without a link searches universities and courses; a tab with a
- * link opens that page.
+ * A tab without a link searches the Pathways page in its category; a tab
+ * with a link opens that page.
  */
 const props = withDefaults(
     defineProps<{
@@ -31,9 +31,18 @@ const tab = ref(0);
 const country = ref('');
 const level = ref('');
 const activeTab = computed(() => list.value[tab.value] ?? list.value[0]);
+const category = computed(() =>
+    activeTab.value.label
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, ''),
+);
+// Skilled migration is not about studying, so it only asks where to go.
+const needsLevel = computed(
+    () => !activeTab.value.url && category.value !== 'skilled-migration',
+);
 const filterCount = computed(
-    () =>
-        (country.value ? 1 : 0) + (!activeTab.value.url && level.value ? 1 : 0),
+    () => (country.value ? 1 : 0) + (needsLevel.value && level.value ? 1 : 0),
 );
 const tabList = ref<HTMLElement | null>(null);
 
@@ -56,7 +65,7 @@ const bar = computed(() => props.variant === 'bar');
 const BAR_WIDTHS = ['lg:min-w-[219px]', 'lg:min-w-[198px]', 'lg:min-w-[174px]'];
 
 const ready = computed(
-    () => !!country.value && (!!activeTab.value.url || !!level.value),
+    () => !!country.value && (!needsLevel.value || !!level.value),
 );
 
 function find(): void {
@@ -72,20 +81,13 @@ function find(): void {
         query.country = country.value;
     }
 
-    if (!activeTab.value.url && level.value) {
+    if (needsLevel.value && level.value) {
         query.level = level.value;
     }
 
     // The tab is the pathway category (Student visa, Schooling visa…) on the Pathways page.
-    if (!activeTab.value.url) {
-        const category = activeTab.value.label
-            .toLowerCase()
-            .replace(/[^a-z0-9]+/g, '-')
-            .replace(/^-|-$/g, '');
-
-        if (category) {
-            query.category = category;
-        }
+    if (!activeTab.value.url && category.value) {
+        query.category = category.value;
     }
 
     if (/^https?:\/\//i.test(target)) {
@@ -200,7 +202,7 @@ const selectBox = computed(() =>
                     class="relative max-lg:min-w-0 max-lg:rounded-lg max-lg:bg-site-sand/60 max-lg:px-3 max-lg:py-3 lg:border-r lg:border-site-tab-line"
                     :class="[
                         bar ? 'lg:pt-px lg:pb-[3px]' : 'lg:pt-[10px] lg:pr-6',
-                        activeTab.url && 'max-lg:col-span-2',
+                        !needsLevel && 'max-lg:col-span-2',
                     ]"
                 >
                     <label for="finder-country" :class="fieldLabel"
@@ -220,7 +222,7 @@ const selectBox = computed(() =>
                     </div>
                 </div>
                 <div
-                    v-if="!activeTab.url"
+                    v-if="needsLevel"
                     class="relative max-lg:min-w-0 max-lg:rounded-lg max-lg:bg-site-sand/60 max-lg:px-3 max-lg:py-3"
                     :class="
                         bar
