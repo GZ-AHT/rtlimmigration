@@ -385,7 +385,10 @@ class SectionHydrator
             ->orderByDesc('is_featured')->orderBy('sort_order')->orderByDesc('id')
             ->paginate(9)->withQueryString();
 
+        $chosen = $country > 0 ? Country::destinations()->whereKey($country)->first(['id', 'name', 'iso2']) : null;
+
         return [
+            'destination' => $chosen ? ['name' => $chosen->name, 'iso2' => strtolower($chosen->iso2)] : null,
             'items' => collect($posts->items())->map(fn (PathwayPost $p) => self::pathway($p))->values(),
             'pagination' => self::pagination($posts),
             'categories' => collect(PathwayPost::CATEGORIES)->map(fn (string $label, string $slug) => ['name' => $label, 'slug' => $slug])->values(),

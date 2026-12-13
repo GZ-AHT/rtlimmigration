@@ -57,6 +57,7 @@ it('keeps articles for everyone when a destination or level is chosen', function
 
     $this->get('/pathways?country='.$canada->id.'&level=bachelor')
         ->assertInertia(fn (Assert $page) => $page
+            ->where('sections.0.records.destination', ['name' => 'Canada', 'iso2' => 'ca'])
             ->has('sections.0.records.items', 2)
             ->where('sections.0.records.items.0.title', fn ($t) => in_array($t, ['For all', 'Canada only'], true)));
 });
