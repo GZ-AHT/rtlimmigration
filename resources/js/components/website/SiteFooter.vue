@@ -172,6 +172,39 @@ const columns = computed(() => [
                 </div>
             </div>
 
+            <!-- Highlight banner: logo, photo and a line about RTL. -->
+            <div
+                v-if="flag('footer', 'show_banner', true)"
+                class="mx-auto mb-10 grid max-w-[960px] overflow-hidden rounded-[20px] border-t-4 border-site-red bg-white text-site-ink shadow-[0_18px_44px_rgba(0,0,0,0.3)] md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]"
+            >
+                <img
+                    :src="
+                        media?.footer_banner?.url ??
+                        '/images/site/about-team.jpg'
+                    "
+                    :alt="media?.footer_banner?.alt ?? ''"
+                    loading="lazy"
+                    class="h-44 w-full object-cover object-right md:h-full md:min-h-60"
+                />
+                <div
+                    class="flex flex-col items-center justify-center px-6 py-7 text-center sm:px-10"
+                >
+                    <SiteLogo />
+                    <p
+                        v-if="text('footer', 'banner_title')"
+                        class="mt-4 text-[20px] leading-snug font-bold sm:text-[24px]"
+                    >
+                        {{ text('footer', 'banner_title') }}
+                    </p>
+                    <p
+                        v-if="text('footer', 'banner_text')"
+                        class="mt-2 max-w-[420px] text-[14px] leading-6 text-site-muted"
+                    >
+                        {{ text('footer', 'banner_text') }}
+                    </p>
+                </div>
+            </div>
+
             <div
                 v-if="flag('footer', 'show_newsletter')"
                 class="border-t border-[#3c3e43] py-8"
