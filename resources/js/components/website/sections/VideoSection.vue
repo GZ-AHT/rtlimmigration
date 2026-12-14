@@ -28,6 +28,7 @@ defineProps<{
         reassurance: string;
         steps: { title: string; text: string }[];
     };
+    dark?: boolean;
 }>();
 </script>
 
@@ -40,12 +41,16 @@ defineProps<{
                 <p v-if="data.eyebrow" class="site-eyebrow">
                     {{ data.eyebrow }}
                 </p>
-                <h2 class="site-title mt-4 whitespace-pre-line text-site-ink">
+                <h2
+                    class="site-title mt-4 whitespace-pre-line"
+                    :class="dark ? 'text-white' : 'text-site-ink'"
+                >
                     {{ data.title }}
                 </h2>
                 <p
                     v-if="data.description"
-                    class="mt-8 max-w-[515px] text-[16px] leading-6 text-site-muted max-sm:mt-4 max-sm:line-clamp-3 max-sm:text-[15px]"
+                    class="mt-8 max-w-[515px] text-[16px] leading-6 max-sm:mt-4 max-sm:line-clamp-3 max-sm:text-[15px]"
+                    :class="dark ? 'text-site-on-dark' : 'text-site-muted'"
                 >
                     {{ data.description }}
                 </p>
@@ -62,7 +67,8 @@ defineProps<{
                 </button>
                 <p
                     v-if="data.detail"
-                    class="mt-[19px] text-[12px] leading-[17px] font-medium text-site-muted"
+                    class="mt-[19px] text-[12px] leading-[17px] font-medium"
+                    :class="dark ? 'text-site-on-dark' : 'text-site-muted'"
                 >
                     {{ data.detail }}
                 </p>

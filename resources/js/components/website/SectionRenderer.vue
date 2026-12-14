@@ -168,6 +168,42 @@ function isShown(section: PublicSection): boolean {
     );
 }
 
+function bgImage(section: PublicSection): SiteImage | null {
+    return section.settings.bg_image ?? null;
+}
+
+function hasSectionBackdrop(section: PublicSection): boolean {
+    return Boolean(bgImage(section) || section.settings.overlay_color);
+}
+
+function bgOverlayStyle(section: PublicSection): Record<string, string> | null {
+    if (!hasSectionBackdrop(section)) {
+        return null;
+    }
+
+    const alpha =
+        Math.min(
+            100,
+            Math.max(0, Number(section.settings.overlay_opacity ?? 55)),
+        ) / 100;
+
+    if (section.settings.overlay_color) {
+        return {
+            backgroundColor: section.settings.overlay_color,
+            opacity: String(alpha),
+        };
+    }
+
+    if (bgImage(section)) {
+        return {
+            backgroundColor: section.settings.color || '#111317',
+            opacity: String(alpha),
+        };
+    }
+
+    return null;
+}
+
 /**
  * The video consultation section sits on sand between white and sand
  * neighbours: when the section above is white, its top 140px fades from
@@ -180,6 +216,7 @@ function fadesFromAbove(index: number): boolean {
     return (
         section.type === 'video' &&
         !section.settings.color &&
+        !hasSectionBackdrop(section) &&
         section.settings.background === 'sand' &&
         !!above &&
         (above.settings.background ?? 'white') === 'white'
@@ -195,6 +232,21 @@ const BG_CSS: Record<string, string> = {
 };
 
 function isBgDark(section: PublicSection): boolean {
+    if (section.settings.overlay_color) {
+        const opacity = Number(section.settings.overlay_opacity ?? 55);
+
+        if (opacity >= 25) {
+            return isDarkHex(section.settings.overlay_color);
+        }
+    }
+
+    if (bgImage(section)) {
+        return section.settings.color
+            ? isDarkHex(section.settings.color)
+            : section.settings.background === 'navy' ||
+                  Number(section.settings.overlay_opacity ?? 55) >= 25;
+    }
+
     if (section.settings.color) {
         return isDarkHex(section.settings.color);
     }
@@ -242,7 +294,11 @@ function bannerDark(section: PublicSection): boolean {
 }
 
 function bannerWash(section: PublicSection): boolean {
-    if (bannerImage(section) || section.settings.color) {
+    if (
+        bannerImage(section) ||
+        hasSectionBackdrop(section) ||
+        section.settings.color
+    ) {
         return false;
     }
 
@@ -267,7 +323,9 @@ function classes(section: PublicSection, index: number): string[] {
             : '',
         padding(section),
         s.hide_on_mobile ? 'hidden md:block' : '',
-        BANNER_BACKDROP.includes(section.type) ? 'relative isolate' : '',
+        BANNER_BACKDROP.includes(section.type) || hasSectionBackdrop(section)
+            ? 'relative isolate'
+            : '',
         // The text band draws its own background layers behind the words.
         section.type === 'text_band' ? 'relative isolate' : '',
         'scroll-mt-28',
@@ -296,6 +354,23 @@ function classes(section: PublicSection, index: number): string[] {
             :data-section-index="index"
             class="overflow-x-clip"
         >
+            <img
+                v-if="bgImage(section)"
+                :src="bgImage(section)!.url"
+                :alt="bgImage(section)!.alt || ''"
+                :width="bgImage(section)!.width ?? undefined"
+                :height="bgImage(section)!.height ?? undefined"
+                loading="lazy"
+                decoding="async"
+                class="pointer-events-none absolute inset-0 -z-20 size-full object-cover"
+                aria-hidden="true"
+            />
+            <div
+                v-if="bgOverlayStyle(section)"
+                class="pointer-events-none absolute inset-0 -z-10"
+                :style="bgOverlayStyle(section)!"
+                aria-hidden="true"
+            />
             <PageBannerBackdrop
                 v-if="BANNER_BACKDROP.includes(section.type)"
                 :dark="bannerDark(section)"
@@ -316,7 +391,9 @@ function classes(section: PublicSection, index: number): string[] {
                 v-bind="
                     section.type === 'features'
                         ? { background: section.settings.background }
-                        : {}
+                        : section.type === 'cta'
+                          ? { customBg: hasSectionBackdrop(section) }
+                          : {}
                 "
             />
         </section>

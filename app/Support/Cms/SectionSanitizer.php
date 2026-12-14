@@ -61,19 +61,29 @@ class SectionSanitizer
     }
 
     /**
-     * The custom colour and width, kept only when a valid one is chosen.
+     * The custom colour, width, background image and overlay, kept only when a valid one is chosen.
      *
      * @param  array<mixed>  $settings
-     * @return array{color?: string, width?: string}
+     * @return array{color?: string, width?: string, bg_image?: int, overlay_color?: string, overlay_opacity?: int}
      */
     private function appearance(array $settings): array
     {
         $color = (string) ($settings['color'] ?? '');
         $width = (string) ($settings['width'] ?? '');
+        $bgImage = $settings['bg_image'] ?? null;
+        $overlayColor = (string) ($settings['overlay_color'] ?? '');
+        $overlayOpacity = $settings['overlay_opacity'] ?? null;
+
+        $hasBgImage = is_numeric($bgImage) && ($this->knownMedia[(int) $bgImage] ?? null) === 'image';
+        $hasOverlayColor = (bool) preg_match('/^#[0-9a-fA-F]{6}$/', $overlayColor);
+        $opacity = is_numeric($overlayOpacity) ? max(0, min(100, (int) $overlayOpacity)) : null;
 
         return [
             ...(preg_match('/^#[0-9a-fA-F]{6}$/', $color) ? ['color' => strtolower($color)] : []),
             ...($width !== '' && array_key_exists($width, SectionTypes::WIDTHS) ? ['width' => $width] : []),
+            ...($hasBgImage ? ['bg_image' => (int) $bgImage] : []),
+            ...($hasOverlayColor ? ['overlay_color' => strtolower($overlayColor)] : []),
+            ...($opacity !== null && ($hasBgImage || $hasOverlayColor) ? ['overlay_opacity' => $opacity] : []),
         ];
     }
 

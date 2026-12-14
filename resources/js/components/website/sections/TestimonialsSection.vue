@@ -21,6 +21,7 @@ const props = defineProps<{
         all: boolean;
     };
     records: { items: TestimonialCard[] } | null;
+    dark?: boolean;
 }>();
 
 const items = computed(() => props.records?.items ?? []);
@@ -40,8 +41,13 @@ function step(by: number): void {
             :eyebrow="data.eyebrow"
             :title="data.title"
             :description="data.description"
+            :dark="dark"
         />
-        <p v-if="!items.length" class="mt-10 text-site-muted">
+        <p
+            v-if="!items.length"
+            class="mt-10"
+            :class="dark ? 'text-site-on-dark' : 'text-site-muted'"
+        >
             Student reviews will appear here soon.
         </p>
         <ul
@@ -94,16 +100,22 @@ function step(by: number): void {
         class="site-container grid gap-10 lg:grid-cols-[475px_1fr] lg:gap-[65px]"
     >
         <div class="lg:pt-[25px]">
-            <SectionHeading :eyebrow="data.eyebrow" :title="data.title" />
+            <SectionHeading
+                :eyebrow="data.eyebrow"
+                :title="data.title"
+                :dark="dark"
+            />
             <p
                 v-if="data.description"
-                class="mt-6 max-w-[450px] text-[16px] leading-[25.6px] whitespace-pre-line text-site-muted"
+                class="mt-6 max-w-[450px] text-[16px] leading-[25.6px] whitespace-pre-line"
+                :class="dark ? 'text-site-on-dark' : 'text-site-muted'"
             >
                 {{ data.description }}
             </p>
             <ArrowLink
                 v-if="data.link.url"
                 :href="data.link.url"
+                :tone="dark ? 'white' : 'red'"
                 class="mt-9 text-[15px] max-sm:mt-5"
                 >{{ data.link.label }}</ArrowLink
             >

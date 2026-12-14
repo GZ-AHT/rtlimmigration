@@ -32,8 +32,8 @@ class MediaController extends Controller
 
     public const VIDEO_MIMES = ['mp4', 'webm'];
 
-    /** Brochures, forms and guides, shared by their link. */
-    public const PDF_MAX_KB = 20480;
+    /** Brochures, forms and guides, shared by their link (300 MB). */
+    public const PDF_MAX_KB = 307200;
 
     public function index(Request $request): Response|JsonResponse
     {

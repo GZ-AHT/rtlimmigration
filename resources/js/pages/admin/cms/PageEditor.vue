@@ -3,6 +3,7 @@ import AppDatePicker from '@/components/AppDatePicker.vue';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { computed, nextTick, reactive, ref, watch } from 'vue';
 import BannerDesignPicker from '@/components/cms/BannerDesignPicker.vue';
+import ImageField from '@/components/cms/ImageField.vue';
 import SchemaFields from '@/components/cms/SchemaFields.vue';
 import SeoPanel from '@/components/cms/SeoPanel.vue';
 import SortableList from '@/components/cms/SortableList.vue';
@@ -175,6 +176,24 @@ function duplicate(index: number): void {
     const copy = clone(sections.value[index]);
     copy.id = newId();
     sections.value.splice(index + 1, 0, copy);
+}
+
+function sectionBgImage(section: PageSection): MediaItem | null {
+    const id = section.settings.bg_image;
+
+    return typeof id === 'number' ? (mediaMap[id] ?? null) : null;
+}
+
+function setSectionBgImage(section: PageSection, item: MediaItem | null): void {
+    if (item) {
+        mediaMap[item.id] = item;
+    }
+
+    section.settings.bg_image = item?.id ?? null;
+
+    if (item && section.settings.overlay_opacity === undefined) {
+        section.settings.overlay_opacity = 55;
+    }
 }
 
 function remove(index: number): void {
@@ -536,6 +555,131 @@ function doRestore(): void {
                                                 >
                                                     Clear
                                                 </button>
+                                            </div>
+                                        </FormField>
+                                        <div class="sm:col-span-2">
+                                            <ImageField
+                                                label="Background image"
+                                                hint="Optional full-bleed background image for this section."
+                                                :model-value="
+                                                    sectionBgImage(item)
+                                                "
+                                                @update:model-value="
+                                                    (v) =>
+                                                        setSectionBgImage(
+                                                            item,
+                                                            v,
+                                                        )
+                                                "
+                                            />
+                                        </div>
+                                        <FormField
+                                            v-slot="{ id }"
+                                            label="Overlay colour"
+                                            hint="Transparent colour layer over the background image."
+                                        >
+                                            <div
+                                                class="flex items-center gap-2"
+                                            >
+                                                <input
+                                                    type="color"
+                                                    class="h-9 w-12 shrink-0 cursor-pointer rounded border border-input bg-background"
+                                                    aria-label="Pick an overlay colour"
+                                                    :value="
+                                                        item.settings
+                                                            .overlay_color ||
+                                                        '#191b20'
+                                                    "
+                                                    @input="
+                                                        item.settings.overlay_color =
+                                                            (
+                                                                $event.target as HTMLInputElement
+                                                            ).value
+                                                    "
+                                                />
+                                                <Input
+                                                    :id="id"
+                                                    :model-value="
+                                                        item.settings
+                                                            .overlay_color ?? ''
+                                                    "
+                                                    class="max-w-32 font-mono"
+                                                    maxlength="7"
+                                                    placeholder="#191b20"
+                                                    @update:model-value="
+                                                        (v) =>
+                                                            (item.settings.overlay_color =
+                                                                String(v))
+                                                    "
+                                                />
+                                                <button
+                                                    v-if="
+                                                        item.settings
+                                                            .overlay_color
+                                                    "
+                                                    type="button"
+                                                    class="cursor-pointer text-[12px] font-semibold text-muted-foreground hover:text-foreground"
+                                                    @click="
+                                                        item.settings.overlay_color =
+                                                            ''
+                                                    "
+                                                >
+                                                    Clear
+                                                </button>
+                                            </div>
+                                        </FormField>
+                                        <FormField
+                                            v-slot="{ id }"
+                                            label="Overlay opacity (%)"
+                                            hint="0% is fully transparent; 100% is solid colour."
+                                        >
+                                            <div
+                                                class="flex items-center gap-3"
+                                            >
+                                                <input
+                                                    :id="id"
+                                                    type="range"
+                                                    min="0"
+                                                    max="100"
+                                                    class="h-2 flex-1 cursor-pointer accent-primary"
+                                                    :value="
+                                                        item.settings
+                                                            .overlay_opacity ??
+                                                        55
+                                                    "
+                                                    @input="
+                                                        item.settings.overlay_opacity =
+                                                            Number(
+                                                                (
+                                                                    $event.target as HTMLInputElement
+                                                                ).value,
+                                                            )
+                                                    "
+                                                />
+                                                <Input
+                                                    type="number"
+                                                    min="0"
+                                                    max="100"
+                                                    class="w-20 font-mono"
+                                                    :model-value="
+                                                        item.settings
+                                                            .overlay_opacity ??
+                                                        55
+                                                    "
+                                                    @update:model-value="
+                                                        (v) =>
+                                                            (item.settings.overlay_opacity =
+                                                                Math.max(
+                                                                    0,
+                                                                    Math.min(
+                                                                        100,
+                                                                        Number(
+                                                                            v,
+                                                                        ) || 0,
+                                                                    ),
+                                                                ))
+                                                    "
+                                                />
                                             </div>
                                         </FormField>
                                         <FormField

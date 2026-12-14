@@ -34,6 +34,7 @@ const props = defineProps<{
         levels?: Option[];
         filters?: { country: string; level: string; q: string };
     } | null;
+    dark?: boolean;
 }>();
 
 const filters = reactive({
@@ -69,10 +70,12 @@ const field =
                 :eyebrow="data.eyebrow"
                 :title="data.title"
                 :description="data.description"
+                :dark="dark"
             />
             <ArrowLink
                 v-if="data.link.url && !data.all"
                 :href="data.link.url"
+                :tone="dark ? 'white' : 'red'"
                 class="shrink-0 text-[13px] lg:mb-[5px]"
                 >{{ data.link.label }}</ArrowLink
             >

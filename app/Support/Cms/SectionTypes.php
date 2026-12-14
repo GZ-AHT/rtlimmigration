@@ -172,6 +172,8 @@ class SectionTypes
                     'limit' => $limit(3, 9),
                     'category' => ['type' => 'text', 'label' => 'Only this category (its slug, e.g. study-destinations; blank for all)', 'max' => 120],
                     'all' => ['type' => 'toggle', 'label' => 'Full blog listing with categories, search and pages (for the blog page)', 'default' => false],
+                    'excerpt_limit' => ['type' => 'number', 'label' => 'Card description length (characters)', 'min' => 30, 'max' => 400, 'default' => 105, 'hint' => 'How many characters of each post excerpt to display on the blog cards.'],
+                    'featured_excerpt_limit' => ['type' => 'number', 'label' => 'Full listing: featured description length (characters)', 'min' => 40, 'max' => 500, 'default' => 145],
                     'featured_label' => ['type' => 'text', 'label' => 'Full listing: label on the featured article', 'max' => 40],
                     'featured_note' => ['type' => 'text', 'label' => 'Full listing: small print on the featured article', 'max' => 140],
                     'featured_button' => ['type' => 'text', 'label' => 'Full listing: featured article button', 'max' => 40],
@@ -479,6 +481,10 @@ class SectionTypes
 
             if ($type !== null && is_array($section['data'] ?? null)) {
                 $walk($type['fields'], $section['data']);
+            }
+
+            if (is_array($section['settings'] ?? null) && is_numeric($section['settings']['bg_image'] ?? null)) {
+                $ids[] = (int) $section['settings']['bg_image'];
             }
         }
 

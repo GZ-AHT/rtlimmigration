@@ -13,6 +13,7 @@ import SiteArrow from '@/components/website/SiteArrow.vue';
 const props = defineProps<{
     data: { eyebrow: string; title: string; description: string; all: boolean };
     records: { groups: FaqGroup[] } | null;
+    dark?: boolean;
 }>();
 
 const groups = computed(() => props.records?.groups ?? []);
@@ -62,10 +63,15 @@ function pad(n: number): string {
         class="site-container grid gap-8 max-lg:grid-cols-[minmax(0,1fr)] lg:grid-cols-[363px_805px] lg:justify-between"
     >
         <div class="lg:pt-1">
-            <SectionHeading :eyebrow="data.eyebrow" :title="data.title" />
+            <SectionHeading
+                :eyebrow="data.eyebrow"
+                :title="data.title"
+                :dark="dark"
+            />
             <p
                 v-if="data.description"
-                class="mt-[21px] text-[15px] leading-[21.75px] text-site-muted"
+                class="mt-[21px] text-[15px] leading-[21.75px]"
+                :class="dark ? 'text-site-on-dark' : 'text-site-muted'"
             >
                 {{ data.description }}
             </p>

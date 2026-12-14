@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import SiteImg from '@/components/website/SiteImg.vue';
+import { truncateChars } from '@/lib/format';
 import type { PostCard } from '@/types/website';
 import SiteArrow from '@/components/website/SiteArrow.vue';
 
 /** Figma "Latest insights" article card (node 12:171). */
-defineProps<{ post: PostCard }>();
+withDefaults(defineProps<{ post: PostCard; excerptLimit?: number }>(), {
+    excerptLimit: 95,
+});
 </script>
 
 <template>
@@ -51,10 +54,8 @@ defineProps<{ post: PostCard }>();
                 >
             </h3>
             <div class="mt-auto flex items-end justify-between gap-4 pt-4">
-                <p
-                    class="max-w-[262px] text-[13px] leading-5 text-site-muted max-sm:line-clamp-2"
-                >
-                    {{ post.excerpt }}
+                <p class="max-w-[262px] text-[13px] leading-5 text-site-muted">
+                    {{ truncateChars(post.excerpt, excerptLimit) }}
                 </p>
                 <span
                     aria-hidden="true"

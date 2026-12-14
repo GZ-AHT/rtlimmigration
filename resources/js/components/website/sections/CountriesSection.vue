@@ -16,6 +16,7 @@ defineProps<{
             universities: number;
         }[];
     } | null;
+    dark?: boolean;
 }>();
 </script>
 
@@ -25,6 +26,7 @@ defineProps<{
             :eyebrow="data.eyebrow"
             :title="data.title"
             :description="data.description"
+            :dark="dark"
         />
         <ul
             v-if="records?.items.length"
