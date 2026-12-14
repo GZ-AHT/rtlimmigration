@@ -53,6 +53,10 @@ class SectionHydrator
         $ids = [];
         foreach ($sections as $section) {
             $this->collectImages(SectionTypes::get($section['type'])['fields'], $section['data'], $ids);
+
+            if (is_numeric($section['settings']['bg_image'] ?? null)) {
+                $ids[] = (int) $section['settings']['bg_image'];
+            }
         }
         $this->media = Media::query()->whereKey(array_unique($ids))->get()->keyBy('id');
 
@@ -64,12 +68,19 @@ class SectionHydrator
             $data = $this->images(SectionTypes::get($type)['fields'], array_replace(SectionTypes::defaults($type), $section['data']));
             $full = (bool) ($data['all'] ?? false) && ! $listed;
             $listed = $listed || $full;
+            $settings = $section['settings'];
+
+            if (isset($settings['bg_image'])) {
+                $settings['bg_image'] = is_numeric($settings['bg_image'])
+                    ? self::image($this->media->get((int) $settings['bg_image']))
+                    : null;
+            }
 
             return [
                 'id' => $section['id'],
                 'type' => $type,
                 'data' => $data,
-                'settings' => $section['settings'],
+                'settings' => $settings,
                 'records' => $this->records($type, $data, $full),
             ];
         }, $sections);

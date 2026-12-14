@@ -85,6 +85,12 @@ export type PageSection = {
         background: string;
         /** Hex colour that replaces the background; blank uses the preset. */
         color?: string;
+        /** Optional media id for a section-wide background image. */
+        bg_image?: number | null;
+        /** Optional transparent overlay colour (#rrggbb) over the background image. */
+        overlay_color?: string;
+        /** Overlay strength (0–100%). */
+        overlay_opacity?: number;
         /** '', 'full' or 'container'. */
         width?: string;
         spacing: string;

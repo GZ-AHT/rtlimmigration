@@ -31,6 +31,9 @@ export type SiteMenus = Partial<
 export type SectionSettings = {
     background?: 'white' | 'surface' | 'sand' | 'blush' | 'navy';
     color?: string;
+    bg_image?: SiteImage | null;
+    overlay_color?: string;
+    overlay_opacity?: number;
     width?: '' | 'full' | 'container';
     spacing?: 'default' | 'compact' | 'joined' | 'none';
     anchor?: string;

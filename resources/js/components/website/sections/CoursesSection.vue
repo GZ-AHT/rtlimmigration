@@ -13,6 +13,7 @@ defineProps<{
         link: LinkValue;
     };
     records: { items: CourseCard[] } | null;
+    dark?: boolean;
 }>();
 </script>
 
@@ -25,10 +26,12 @@ defineProps<{
                 :eyebrow="data.eyebrow"
                 :title="data.title"
                 :description="data.description"
+                :dark="dark"
             />
             <ArrowLink
                 v-if="data.link.url"
                 :href="data.link.url"
+                :tone="dark ? 'white' : 'red'"
                 class="shrink-0 text-[13px] lg:mb-[5px]"
                 >{{ data.link.label }}</ArrowLink
             >

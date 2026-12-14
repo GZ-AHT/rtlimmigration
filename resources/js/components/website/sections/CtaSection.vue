@@ -16,16 +16,24 @@ const props = defineProps<{
         button: LinkValue;
         style?: 'red' | 'light';
     };
+    dark?: boolean;
+    customBg?: boolean;
 }>();
-const light = computed(() => props.data.style === 'light');
+const light = computed(() =>
+    props.customBg ? !props.dark : props.data.style === 'light',
+);
 </script>
 
 <template>
     <div
         :class="
-            light
-                ? 'border-t border-site-line bg-white'
-                : 'site-on-red bg-site-red'
+            customBg
+                ? light
+                    ? 'bg-transparent'
+                    : 'site-on-red bg-transparent'
+                : light
+                  ? 'border-t border-site-line bg-white'
+                  : 'site-on-red bg-site-red'
         "
     >
         <div

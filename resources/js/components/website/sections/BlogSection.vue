@@ -8,6 +8,7 @@ import SectionHeading from '@/components/website/SectionHeading.vue';
 import SiteArrow from '@/components/website/SiteArrow.vue';
 import SiteButton from '@/components/website/SiteButton.vue';
 import SiteImg from '@/components/website/SiteImg.vue';
+import { truncateChars } from '@/lib/format';
 import type { LinkValue, Pagination, PostCard as Post } from '@/types/website';
 
 /**
@@ -22,6 +23,8 @@ const props = defineProps<{
         description: string;
         link: LinkValue;
         all: boolean;
+        excerpt_limit?: number;
+        featured_excerpt_limit?: number;
         featured_label: string;
         featured_note: string;
         featured_button: string;
@@ -33,6 +36,7 @@ const props = defineProps<{
         categories?: { name: string; slug: string }[];
         filters?: { category: string; q: string };
     } | null;
+    dark?: boolean;
 }>();
 
 const search = ref(props.records?.filters?.q ?? '');
@@ -69,16 +73,18 @@ const pill = (active: boolean) =>
     <div v-if="data.all" class="site-container">
         <article
             v-if="records?.featured"
-            class="group relative grid overflow-hidden rounded-[12px] bg-site-ink lg:h-[406px] lg:grid-cols-[616px_1fr]"
+            class="group relative grid overflow-hidden rounded-[12px] bg-site-ink lg:min-h-[406px] lg:grid-cols-[minmax(0,616px)_1fr]"
         >
             <SiteImg
                 v-if="records.featured.image"
                 :image="records.featured.image"
                 eager
                 :alt="''"
-                class="block aspect-[16/10] size-full lg:aspect-auto"
+                class="block aspect-[16/10] size-full lg:aspect-auto lg:h-full"
             />
-            <div class="px-6 py-8 sm:px-10 lg:pt-[37px] lg:pb-0">
+            <div
+                class="flex flex-col justify-center px-6 py-8 sm:px-10 lg:px-11 lg:py-10"
+            >
                 <p
                     class="text-[11px] leading-[14px] font-semibold text-site-coral uppercase"
                 >
@@ -89,27 +95,36 @@ const pill = (active: boolean) =>
                     }}
                 </p>
                 <h2
-                    class="mt-6 max-w-[350px] text-[28px] leading-[1.2] font-bold text-white sm:text-[36px] sm:leading-[43px] lg:mt-[34px]"
+                    class="mt-5 max-w-[380px] text-[28px] leading-[1.2] font-bold text-white sm:text-[36px] sm:leading-[43px] lg:mt-6"
                 >
                     {{ records.featured.title }}
                 </h2>
                 <p
                     v-if="records.featured.excerpt"
-                    class="mt-5 max-w-[420px] text-[16px] leading-[23px] text-site-on-dark lg:mt-[29px]"
+                    class="mt-4 max-w-[440px] text-[16px] leading-[24px] text-site-on-dark lg:mt-5"
                 >
-                    {{ records.featured.excerpt }}
+                    {{
+                        truncateChars(
+                            records.featured.excerpt,
+                            data.featured_excerpt_limit || 145,
+                        )
+                    }}
                 </p>
                 <p
                     v-if="data.featured_note"
-                    class="mt-6 text-[12px] leading-4 text-white lg:mt-[33px]"
+                    class="mt-5 text-[12px] leading-4 text-white lg:mt-6"
                 >
                     {{ data.featured_note }}
                 </p>
-                <SiteButton
-                    :href="records.featured.url"
-                    class="mt-7 min-w-[212px] justify-start! lg:mt-[29px]"
-                    >{{ data.featured_button || 'Read the story' }}</SiteButton
-                >
+                <div class="mt-6 lg:mt-7">
+                    <SiteButton
+                        :href="records.featured.url"
+                        class="min-w-[212px] justify-start!"
+                        >{{
+                            data.featured_button || 'Read the story'
+                        }}</SiteButton
+                    >
+                </div>
             </div>
         </article>
 
@@ -179,7 +194,10 @@ const pill = (active: boolean) =>
             class="mt-8 grid gap-6 md:grid-cols-2 lg:mt-[36px] lg:grid-cols-3 lg:gap-y-[30px]"
         >
             <li v-for="post in records.items" :key="post.id">
-                <JournalCard :post="post" />
+                <JournalCard
+                    :post="post"
+                    :excerpt-limit="data.excerpt_limit || 105"
+                />
             </li>
         </ul>
 
@@ -246,10 +264,12 @@ const pill = (active: boolean) =>
                 :eyebrow="data.eyebrow"
                 :title="data.title"
                 :description="data.description"
+                :dark="dark"
             />
             <ArrowLink
                 v-if="data.link.url"
                 :href="data.link.url"
+                :tone="dark ? 'white' : 'red'"
                 class="shrink-0 text-[13px] lg:mb-[5px] lg:w-[175px]"
                 >{{ data.link.label }}</ArrowLink
             >
@@ -269,7 +289,10 @@ const pill = (active: boolean) =>
                 :key="post.id"
                 class="w-[78vw] max-w-[340px] shrink-0 snap-start sm:w-[60vw] md:w-auto md:max-w-none"
             >
-                <PostCard :post="post" />
+                <PostCard
+                    :post="post"
+                    :excerpt-limit="data.excerpt_limit || 95"
+                />
             </li>
         </ul>
     </div>

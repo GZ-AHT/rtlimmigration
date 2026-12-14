@@ -19,7 +19,7 @@ return new class extends Migration
             return;
         }
 
-        $sections = array_values($page->sections);
+        $sections = $page->sections;
         $banners = array_keys(array_filter($sections, fn (array $s) => in_array($s['type'], ['hero', 'hero_cover'], true)));
 
         array_splice($sections, $banners === [] ? 0 : max($banners) + 1, 0, [[

@@ -71,3 +71,22 @@ export function formatDateTime(value: string | null | undefined): string {
         minute: '2-digit',
     });
 }
+
+/** Shortens text to at most `limit` characters, breaking cleanly at a word boundary when possible. */
+export function truncateChars(
+    value: string | null | undefined,
+    limit = 110,
+): string {
+    const clean = String(value ?? '')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+    if (clean.length <= limit) {
+        return clean;
+    }
+
+    const slice = clean.slice(0, limit).trimEnd();
+    const space = slice.lastIndexOf(' ');
+
+    return `${(space > Math.floor(limit * 0.6) ? slice.slice(0, space) : slice).trimEnd()}…`;
+}

@@ -2,10 +2,13 @@
 import { Link } from '@inertiajs/vue3';
 import SiteArrow from '@/components/website/SiteArrow.vue';
 import SiteImg from '@/components/website/SiteImg.vue';
+import { truncateChars } from '@/lib/format';
 import type { PostCard } from '@/types/website';
 
 /** Figma Blog page article card: full-width photo, label, title, excerpt and "Read article". */
-defineProps<{ post: PostCard }>();
+withDefaults(defineProps<{ post: PostCard; excerptLimit?: number }>(), {
+    excerptLimit: 105,
+});
 </script>
 
 <template>
@@ -25,7 +28,7 @@ defineProps<{ post: PostCard }>();
         >
             RTL
         </div>
-        <div class="flex flex-1 flex-col px-[21px] pt-[22px] pb-[13px]">
+        <div class="flex flex-1 flex-col px-[22px] pt-[22px] pb-5">
             <p
                 class="text-[10px] leading-[13px] font-semibold whitespace-pre text-site-red uppercase"
             >
@@ -47,12 +50,13 @@ defineProps<{ post: PostCard }>();
                 >
             </h3>
             <p
-                class="mt-[13px] max-w-[270px] text-[14px] leading-[21px] text-site-muted"
+                v-if="post.excerpt"
+                class="mt-[13px] text-[14px] leading-[21px] text-site-muted"
             >
-                {{ post.excerpt }}
+                {{ truncateChars(post.excerpt, excerptLimit) }}
             </p>
             <p
-                class="mt-auto inline-flex items-center gap-2.5 pt-[23px] text-[14px] leading-5 font-semibold text-site-red"
+                class="mt-auto inline-flex items-center gap-2.5 pt-5 text-[14px] leading-5 font-semibold text-site-red"
                 aria-hidden="true"
             >
                 Read article

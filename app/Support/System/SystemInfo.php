@@ -44,6 +44,7 @@ class SystemInfo
                 'PHP form limit' => (string) ini_get('post_max_size'),
                 'Image limit' => (MediaController::MAX_KB / 1024).' MB',
                 'Video limit' => (MediaController::VIDEO_MAX_KB / 1024).' MB',
+                'PDF limit' => (MediaController::PDF_MAX_KB / 1024).' MB',
                 'Image types' => strtoupper(implode(', ', MediaController::MIMES)),
             ],
         ];
