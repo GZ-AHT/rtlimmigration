@@ -466,6 +466,9 @@ function doRestore(): void {
                                 />
                                 <details
                                     class="mt-4 rounded-md border border-border px-3 py-2"
+                                    :open="
+                                        item.type === 'page_intro' || undefined
+                                    "
                                 >
                                     <summary
                                         class="cursor-pointer text-[12px] font-semibold"

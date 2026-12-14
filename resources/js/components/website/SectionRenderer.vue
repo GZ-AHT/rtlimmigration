@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Component } from 'vue';
 import { youtubeId } from '@/lib/youtube';
+import { isDarkHex, overlayStyle } from './banner';
 import PageBannerBackdrop from './PageBannerBackdrop.vue';
 import AboutSection from './sections/AboutSection.vue';
 import BlogSection from './sections/BlogSection.vue';
@@ -36,7 +37,7 @@ import UniversitiesSection from './sections/UniversitiesSection.vue';
 import VideoPlayerSection from './sections/VideoPlayerSection.vue';
 import VideoSection from './sections/VideoSection.vue';
 import VisitSection from './sections/VisitSection.vue';
-import type { PublicSection } from '@/types/website';
+import type { PublicSection, SiteImage } from '@/types/website';
 
 /**
  * Renders a CMS page's sections (types from App\Support\Cms\SectionTypes)
@@ -185,6 +186,77 @@ function fadesFromAbove(index: number): boolean {
     );
 }
 
+const BG_CSS: Record<string, string> = {
+    white: '#ffffff',
+    surface: 'var(--color-site-surface)',
+    sand: 'var(--color-site-sand)',
+    blush: 'var(--color-site-blush-bg)',
+    navy: 'var(--color-site-navy)',
+};
+
+function isBgDark(section: PublicSection): boolean {
+    if (section.settings.color) {
+        return isDarkHex(section.settings.color);
+    }
+
+    return section.settings.background === 'navy';
+}
+
+function bannerImage(section: PublicSection): SiteImage | null {
+    return section.type === 'page_intro'
+        ? ((section.data.image as SiteImage | null) ?? null)
+        : null;
+}
+
+function bannerOverlay(section: PublicSection): Record<string, string> | null {
+    if (!bannerImage(section)) {
+        return null;
+    }
+
+    const bg = section.settings.background ?? 'white';
+
+    return overlayStyle(
+        {
+            overlay: String(section.data.overlay ?? 'gradient'),
+            overlay_opacity: Number(section.data.overlay_opacity ?? 65),
+        },
+        section.settings.color || BG_CSS[bg],
+    );
+}
+
+function bannerDark(section: PublicSection): boolean {
+    if (section.type === 'page_intro' && bannerImage(section)) {
+        const tone = String(section.data.text_tone ?? 'auto');
+
+        if (tone === 'light') return true;
+        if (tone === 'dark') return false;
+
+        const overlay = String(section.data.overlay ?? 'gradient');
+        if (overlay === 'light') return false;
+        if (overlay === 'section') return isBgDark(section);
+
+        return true;
+    }
+
+    return isBgDark(section);
+}
+
+function bannerWash(section: PublicSection): boolean {
+    if (bannerImage(section) || section.settings.color) {
+        return false;
+    }
+
+    const bg = section.settings.background ?? 'white';
+
+    return bg === 'blush' || bg === 'navy';
+}
+
+function bannerAnimation(section: PublicSection): boolean {
+    return section.type === 'page_intro'
+        ? section.data.show_animation !== false
+        : true;
+}
+
 function classes(section: PublicSection, index: number): string[] {
     const s = section.settings;
 
@@ -226,13 +298,21 @@ function classes(section: PublicSection, index: number): string[] {
         >
             <PageBannerBackdrop
                 v-if="BANNER_BACKDROP.includes(section.type)"
-                :dark="section.settings.background === 'navy'"
+                :dark="bannerDark(section)"
+                :wash="bannerWash(section)"
+                :image="bannerImage(section)"
+                :overlay="bannerOverlay(section)"
+                :animation="bannerAnimation(section)"
             />
             <component
                 :is="components[section.type]"
                 :data="section.data"
                 :records="section.records"
-                :dark="section.settings.background === 'navy'"
+                :dark="
+                    BANNER_BACKDROP.includes(section.type)
+                        ? bannerDark(section)
+                        : isBgDark(section)
+                "
                 v-bind="
                     section.type === 'features'
                         ? { background: section.settings.background }

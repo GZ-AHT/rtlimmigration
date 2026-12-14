@@ -305,7 +305,7 @@ class SectionTypes
                 ],
             ],
             'page_intro' => [
-                'label' => 'Simple page header', 'icon' => 'short_text', 'description' => 'Breadcrumb, large heading and introduction, with an optional note on the right (Blog page).',
+                'label' => 'Simple page header', 'icon' => 'short_text', 'description' => 'Breadcrumb, large heading and introduction, with an optional background image, custom colour and note on the right.',
                 'fields' => [
                     ...$heading,
                     'parent' => ['type' => 'link', 'label' => 'Breadcrumb: page above this one (optional, e.g. Partners)'],
@@ -313,6 +313,11 @@ class SectionTypes
                     'aside_eyebrow' => ['type' => 'text', 'label' => 'Or a panel on the right: small heading', 'max' => 60],
                     'aside_title' => ['type' => 'textarea', 'label' => 'Panel on the right: heading', 'max' => 120, 'rows' => 2],
                     'aside_text' => ['type' => 'textarea', 'label' => 'Panel on the right: text', 'max' => 240],
+                    'image' => ['type' => 'image', 'label' => 'Banner background image (optional; keeps the SVG animation over it)'],
+                    'overlay' => ['type' => 'select', 'label' => 'Image overlay', 'options' => ['gradient' => 'Dark, fading to the right (white text)', 'solid' => 'Dark, even (white text)', 'brand' => 'Brand colour (white text)', 'section' => 'Section background colour tint', 'light' => 'Light frosted wash (dark text)', 'none' => 'None'], 'default' => 'gradient'],
+                    'overlay_opacity' => ['type' => 'number', 'label' => 'Overlay strength (%)', 'min' => 0, 'max' => 90, 'default' => 65],
+                    'text_tone' => ['type' => 'select', 'label' => 'Text colour (with background image)', 'options' => ['auto' => 'Automatic (from overlay & colour)', 'light' => 'White', 'dark' => 'Dark'], 'default' => 'auto'],
+                    'show_animation' => ['type' => 'toggle', 'label' => 'Show the SVG flight-path animation', 'default' => true],
                 ],
             ],
             'page_hero' => [

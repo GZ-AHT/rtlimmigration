@@ -32,6 +32,7 @@ defineProps<{
             external: boolean;
         }[];
     } | null;
+    dark?: boolean;
 }>();
 
 const pageTitle = inject<string>('pageTitle', '');
@@ -51,43 +52,57 @@ function cardIcon(label: string): string {
             <div>
                 <nav aria-label="Breadcrumb">
                     <ol
-                        class="flex gap-2 text-[12px] leading-4.5 text-site-muted"
+                        class="flex gap-2 text-[12px] leading-4.5"
+                        :class="dark ? 'text-white/75' : 'text-site-muted'"
                     >
                         <li>
-                            <Link href="/" class="hover:text-site-red"
+                            <Link
+                                href="/"
+                                :class="
+                                    dark
+                                        ? 'hover:text-white'
+                                        : 'hover:text-site-red'
+                                "
                                 >Home</Link
                             >
                         </li>
                         <li aria-hidden="true">/</li>
-                        <li aria-current="page">{{ pageTitle }}</li>
+                        <li aria-current="page" :class="dark && 'text-white'">
+                            {{ pageTitle }}
+                        </li>
                     </ol>
                 </nav>
                 <p
                     v-if="data.eyebrow"
-                    class="mt-9.5 text-[13px] leading-4 font-semibold tracking-[1.6px] text-site-red uppercase"
+                    class="mt-9.5 text-[13px] leading-4 font-semibold tracking-[1.6px] uppercase"
+                    :class="dark ? 'text-site-coral' : 'text-site-red'"
                 >
                     {{ data.eyebrow }}
                 </p>
                 <h1
-                    class="mt-5 text-[48px] leading-[1.07] font-bold tracking-[-0.03em] whitespace-pre-line text-site-ink sm:text-[60px] lg:mt-3 lg:text-[72px] lg:leading-18.5 lg:tracking-[-1.5px]"
+                    class="mt-5 text-[48px] leading-[1.07] font-bold tracking-[-0.03em] whitespace-pre-line sm:text-[60px] lg:mt-3 lg:text-[72px] lg:leading-18.5 lg:tracking-[-1.5px]"
+                    :class="dark ? 'text-white' : 'text-site-ink'"
                 >
                     {{ data.title
                     }}<template v-if="data.title_accent"
                         >{{ '\n'
-                        }}<span class="text-site-red">{{
-                            data.title_accent
-                        }}</span></template
+                        }}<span
+                            :class="dark ? 'text-site-coral' : 'text-site-red'"
+                            >{{ data.title_accent }}</span
+                        ></template
                     >
                 </h1>
                 <p
                     v-if="data.description"
-                    class="mt-6 max-w-130 text-[17px] leading-6.25 whitespace-pre-line text-site-muted lg:mt-5"
+                    class="mt-6 max-w-130 text-[17px] leading-6.25 whitespace-pre-line lg:mt-5"
+                    :class="dark ? 'text-white/85' : 'text-site-muted'"
                 >
                     {{ data.description }}
                 </p>
                 <p
                     v-if="data.tags"
-                    class="mt-8 text-[10px] leading-3.5 font-semibold text-site-red uppercase lg:mt-11"
+                    class="mt-8 text-[10px] leading-3.5 font-semibold uppercase lg:mt-11"
+                    :class="dark ? 'text-site-coral' : 'text-site-red'"
                 >
                     {{ data.tags }}
                 </p>

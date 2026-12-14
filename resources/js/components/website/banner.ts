@@ -11,7 +11,7 @@ export type BannerData = {
     media_type: 'image' | 'video';
     image: SiteImage | null;
     video: { url: string; mime: string } | null;
-    overlay: 'gradient' | 'solid' | 'brand' | 'none';
+    overlay: 'gradient' | 'solid' | 'brand' | 'light' | 'section' | 'none';
     overlay_opacity: number;
     text_align: 'left' | 'center';
     height: 'standard' | 'compact' | 'tall' | 'screen';
@@ -25,11 +25,27 @@ export type BannerData = {
     finder_help: LinkValue;
 };
 
+/** Returns true when a #rrggbb hex colour is perceptually dark (WCAG luminance < 0.45). */
+export function isDarkHex(hex?: string | null): boolean {
+    if (!hex || !/^#[0-9a-f]{6}$/i.test(hex)) {
+        return false;
+    }
+
+    const r = parseInt(hex.slice(1, 3), 16) / 255;
+    const g = parseInt(hex.slice(3, 5), 16) / 255;
+    const b = parseInt(hex.slice(5, 7), 16) / 255;
+    const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+
+    return lum < 0.45;
+}
+
 /** CSS background for the banner overlay (the colour layer over the photo or video). */
 export function overlayStyle(
-    data: Pick<BannerData, 'overlay' | 'overlay_opacity'>,
+    data: { overlay?: string; overlay_opacity?: number },
+    sectionColor?: string,
 ): Record<string, string> | null {
-    const a = Math.min(90, Math.max(0, data.overlay_opacity)) / 100;
+    const a =
+        Math.min(90, Math.max(0, Number(data.overlay_opacity ?? 0))) / 100;
 
     switch (data.overlay) {
         case 'gradient':
@@ -41,6 +57,13 @@ export function overlayStyle(
             return { background: `rgb(17 19 23 / ${a})` };
         case 'brand':
             return { background: 'var(--color-site-red)', opacity: String(a) };
+        case 'light':
+            return { background: `rgb(255 255 255 / ${a})` };
+        case 'section':
+            return {
+                background: sectionColor || 'var(--color-site-blush-bg)',
+                opacity: String(a),
+            };
         default:
             return null;
     }
