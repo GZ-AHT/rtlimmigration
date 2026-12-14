@@ -10,7 +10,9 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -130,9 +132,103 @@ class MediaController extends Controller
     {
         Gate::authorize('media.manage');
 
-        $media->update($request->validate(['alt' => ['nullable', 'string', 'max:255']]));
+        $data = $request->validate([
+            'alt' => ['nullable', 'string', 'max:255'],
+            'name' => ['sometimes', 'required', 'string', 'max:180'],
+            'rename_file' => ['sometimes', 'boolean'],
+        ]);
+
+        $updates = [];
+
+        if (array_key_exists('alt', $data)) {
+            $updates['alt'] = $data['alt'];
+        }
+
+        if (array_key_exists('name', $data)) {
+            [$originalName, $stem, $ext] = $this->normalizeFileName($media, (string) $data['name']);
+            $updates['original_name'] = $originalName;
+
+            if ($request->boolean('rename_file')) {
+                $newPath = $this->renameStoredFile($media, $stem, $ext);
+
+                if ($newPath !== null) {
+                    $updates['path'] = $newPath;
+                }
+            }
+        }
+
+        if ($updates !== []) {
+            $media->update($updates);
+        }
 
         return $request->wantsJson() ? response()->json($media->present()) : back();
+    }
+
+    /**
+     * Keep the real file extension intact when renaming so a PDF or image
+     * never loses or changes its extension by mistake.
+     *
+     * @return array{0: string, 1: string, 2: string} [full original_name, clean stem, lowercase extension]
+     */
+    private function normalizeFileName(Media $media, string $rawName): array
+    {
+        $ext = strtolower(pathinfo($media->path, PATHINFO_EXTENSION));
+
+        if ($ext === '') {
+            $ext = strtolower(pathinfo($media->original_name, PATHINFO_EXTENSION));
+        }
+
+        $clean = trim(str_replace(['\\', '/', "\0", "\r", "\n"], ' ', $rawName));
+        $suffix = $ext !== '' ? '.'.$ext : '';
+
+        $stem = ($suffix !== '' && str_ends_with(strtolower($clean), strtolower($suffix)))
+            ? substr($clean, 0, -strlen($suffix))
+            : $clean;
+
+        $stem = trim($stem, " \t\n\r\0\x0B.");
+
+        if ($stem === '') {
+            throw ValidationException::withMessages(['name' => __('Please enter a valid file name.')]);
+        }
+
+        $maxStemLength = max(1, 180 - strlen($suffix));
+        $stem = rtrim(Str::limit($stem, $maxStemLength, ''), ' .');
+
+        if ($stem === '') {
+            throw ValidationException::withMessages(['name' => __('Please enter a valid file name.')]);
+        }
+
+        return [$stem.$suffix, $stem, $ext];
+    }
+
+    private function renameStoredFile(Media $media, string $stem, string $ext): ?string
+    {
+        $disk = Storage::disk($media->disk);
+
+        if (! $disk->exists($media->path)) {
+            return null;
+        }
+
+        $dir = pathinfo($media->path, PATHINFO_DIRNAME);
+        $dir = ($dir === '' || $dir === '.') ? 'media/'.now()->format('Y/m') : $dir;
+
+        $slug = Str::slug($stem) ?: 'file-'.$media->id;
+        $slug = Str::limit($slug, 120, '');
+        $dotExt = $ext !== '' ? '.'.$ext : '';
+        $candidate = "{$dir}/{$slug}{$dotExt}";
+
+        if ($candidate === $media->path) {
+            return $candidate;
+        }
+
+        $counter = 2;
+
+        while ($disk->exists($candidate)) {
+            $candidate = "{$dir}/{$slug}-{$counter}{$dotExt}";
+            $counter++;
+        }
+
+        return $disk->move($media->path, $candidate) ? $candidate : null;
     }
 
     /**
