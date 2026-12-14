@@ -18,6 +18,36 @@ defineProps<{
     };
     dark?: boolean;
 }>();
+
+const ICON_RULES: [string[], string][] = [
+    [['team', 'experienc', 'expert', 'staff', 'advisor'], 'groups'],
+    [['support', 'step', 'guid', 'help', 'assist'], 'support_agent'],
+    [['grow', 'collaborat', 'scale', 'future'], 'trending_up'],
+    [['partner', 'refer', 'network', 'connect'], 'handshake'],
+    [['commission', 'earn', 'reward', 'pay', 'fee'], 'payments'],
+    [['global', 'world', 'universit', 'countr'], 'public'],
+    [['fast', 'quick', 'easy', 'simple'], 'bolt'],
+    [['trust', 'verif', 'certif', 'qualit'], 'verified'],
+];
+
+const FALLBACK_ICONS = [
+    'groups',
+    'support_agent',
+    'trending_up',
+    'handshake',
+    'public',
+    'verified',
+];
+
+/** Picks a distinct contextual icon for each benefit point, with per-row fallback. */
+function benefitIcon(text: string, index: number): string {
+    const lower = text.toLowerCase();
+    const matched = ICON_RULES.find(([keys]) =>
+        keys.some((k) => lower.includes(k)),
+    );
+
+    return matched ? matched[1] : FALLBACK_ICONS[index % FALLBACK_ICONS.length];
+}
 </script>
 
 <template>
@@ -90,10 +120,18 @@ defineProps<{
                         "
                     >
                         <span
-                            class="grid size-8 shrink-0 place-items-center rounded-[10px] bg-site-red text-white shadow-[0_6px_14px_-4px_rgba(215,25,32,0.45)] transition-transform duration-200 group-hover/item:scale-105"
+                            class="grid size-9 shrink-0 place-items-center rounded-[10px] ring-1 transition-all duration-200 group-hover/item:scale-105 group-hover/item:bg-site-red group-hover/item:text-white group-hover/item:ring-site-red"
+                            :class="
+                                dark
+                                    ? 'bg-site-red/20 text-site-coral ring-site-red/30'
+                                    : 'bg-site-red/10 text-site-red ring-site-red/15'
+                            "
                             aria-hidden="true"
                         >
-                            <AppIcon name="check" :size="18" />
+                            <AppIcon
+                                :name="benefitIcon(benefit.text, i)"
+                                :size="20"
+                            />
                         </span>
                         <span class="min-w-0 break-words">{{
                             benefit.text
