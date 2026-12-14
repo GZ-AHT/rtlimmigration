@@ -16,7 +16,7 @@ const props = defineProps<{
     submission: {
         id: number;
         name: string;
-        email: string;
+        email: string | null;
         phone: string;
         country: string;
         title: string;
@@ -198,10 +198,12 @@ defineOptions({
                         <dt class="text-muted-foreground">Email</dt>
                         <dd>
                             <a
+                                v-if="submission.email"
                                 :href="`mailto:${submission.email}`"
                                 class="text-primary hover:underline"
                                 >{{ submission.email }}</a
                             >
+                            <span v-else class="text-muted-foreground">—</span>
                         </dd>
                     </div>
                     <div>

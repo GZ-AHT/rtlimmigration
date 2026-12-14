@@ -20,7 +20,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $assessment_title
  * @property int|null $lead_id
  * @property string $name
- * @property string $email
+ * @property string|null $email
  * @property string $phone
  * @property string $status
  * @property bool $is_preview

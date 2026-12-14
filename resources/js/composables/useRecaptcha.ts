@@ -1,4 +1,5 @@
 import { usePage } from '@inertiajs/vue3';
+import { onMounted } from 'vue';
 
 type Grecaptcha = {
     ready: (cb: () => void) => void;
@@ -11,17 +12,48 @@ declare global {
     }
 }
 
+let loadedKey: string | null = null;
 let loading: Promise<void> | null = null;
 
 function load(siteKey: string): Promise<void> {
-    loading ??= new Promise((resolve, reject) => {
+    if (loading && loadedKey === siteKey) {
+        return loading;
+    }
+
+    loadedKey = siteKey;
+    loading = new Promise((resolve, reject) => {
+        if (window.grecaptcha?.ready) {
+            window.grecaptcha.ready(() => resolve());
+
+            return;
+        }
+
+        const timer = window.setTimeout(() => {
+            loading = null;
+            reject(new Error('reCAPTCHA load timed out'));
+        }, 6000);
+
+        const done = (fn: () => void) => {
+            window.clearTimeout(timer);
+            fn();
+        };
+
         const script = document.createElement('script');
         script.src = `https://www.google.com/recaptcha/api.js?render=${encodeURIComponent(siteKey)}`;
         script.async = true;
-        script.onload = () => window.grecaptcha?.ready(() => resolve());
+        script.onload = () => {
+            if (!window.grecaptcha?.ready) {
+                loading = null;
+                done(() => reject(new Error('reCAPTCHA unavailable')));
+
+                return;
+            }
+
+            window.grecaptcha.ready(() => done(resolve));
+        };
         script.onerror = () => {
             loading = null;
-            reject(new Error('reCAPTCHA failed to load'));
+            done(() => reject(new Error('reCAPTCHA failed to load')));
         };
         document.head.appendChild(script);
     });
@@ -31,37 +63,61 @@ function load(siteKey: string): Promise<void> {
 
 /**
  * Google reCAPTCHA v3 for website forms (System → Settings → Integrations).
- * `token(action)` resolves to a token to send as `recaptcha_token`, or an
- * empty string when reCAPTCHA is off or couldn't load; the server decides
- * what to do with a missing token.
+ * Preloads on mount so Google can collect normal interaction signals while the
+ * visitor completes the form, and resolves `token(action)` on submit.
  */
 export function useRecaptcha() {
     const page = usePage();
 
-    async function token(action: string): Promise<string> {
+    function siteKey(): string | null {
         const integrations = (
             page.props.site as Record<string, Record<string, unknown>>
         )?.integrations;
-        const siteKey = integrations?.recaptcha_site_key;
+        const key = integrations?.recaptcha_site_key;
 
         if (
             integrations?.recaptcha_enabled !== true ||
-            typeof siteKey !== 'string' ||
-            !siteKey
+            typeof key !== 'string' ||
+            !key
         ) {
+            return null;
+        }
+
+        return key;
+    }
+
+    function preload(): void {
+        const key = siteKey();
+
+        if (key) {
+            void load(key).catch(() => undefined);
+        }
+    }
+
+    onMounted(preload);
+
+    async function token(action: string): Promise<string> {
+        const key = siteKey();
+
+        if (!key) {
             return '';
         }
 
         try {
-            await load(siteKey);
+            await load(key);
 
             return (
-                (await window.grecaptcha?.execute(siteKey, { action })) ?? ''
+                (await Promise.race([
+                    window.grecaptcha?.execute(key, { action }) ?? '',
+                    new Promise<string>((resolve) =>
+                        window.setTimeout(() => resolve(''), 6000),
+                    ),
+                ])) ?? ''
             );
         } catch {
             return '';
         }
     }
 
-    return { token };
+    return { token, preload };
 }

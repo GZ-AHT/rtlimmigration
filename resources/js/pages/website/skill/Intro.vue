@@ -31,6 +31,7 @@ const props = defineProps<{
 }>();
 
 const starting = ref(false);
+const submitting = ref(false);
 const form = useForm({
     name: '',
     email: '',
@@ -44,8 +45,20 @@ const switchTo = ref(props.assessment.slug);
 const switchQuery = ref('');
 
 async function begin(): Promise<void> {
-    form.recaptcha_token = await token('assessment');
-    form.submit(start(props.assessment.slug), { preserveScroll: true });
+    if (submitting.value || form.processing) return;
+    submitting.value = true;
+
+    try {
+        form.recaptcha_token = await token('assessment');
+        form.submit(start(props.assessment.slug), {
+            preserveScroll: true,
+            onFinish: () => {
+                submitting.value = false;
+            },
+        });
+    } catch {
+        submitting.value = false;
+    }
 }
 
 function change(): void {
@@ -279,7 +292,7 @@ const err = (k: string) =>
                             </FormField>
                             <FormField
                                 id="sa-email"
-                                label="Email address *"
+                                label="Email address (optional)"
                                 :error="err('email')"
                             >
                                 <input
@@ -341,15 +354,18 @@ const err = (k: string) =>
                         </p>
                         <button
                             type="submit"
-                            :disabled="form.processing"
+                            :disabled="submitting || form.processing"
                             class="mt-5 flex h-[54px] w-full items-center justify-center gap-2.5 rounded-site-btn bg-site-red text-[15px] font-semibold hover:bg-site-red-dark disabled:opacity-60"
                         >
                             {{
-                                form.processing
+                                submitting || form.processing
                                     ? 'Starting…'
                                     : 'Begin the questions'
                             }}
-                            <SiteArrow v-if="!form.processing" glyph="→" />
+                            <SiteArrow
+                                v-if="!submitting && !form.processing"
+                                glyph="→"
+                            />
                         </button>
                         <RecaptchaNotice class="mt-3" dark />
                     </form>
