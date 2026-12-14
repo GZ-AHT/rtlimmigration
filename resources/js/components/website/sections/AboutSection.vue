@@ -22,12 +22,12 @@ defineProps<{
 
 <template>
     <div
-        class="site-container grid items-center gap-10 max-sm:gap-6 lg:grid-cols-[588px_1fr] lg:gap-[76px]"
+        class="site-container grid items-center gap-10 max-sm:gap-6 lg:grid-cols-[minmax(0,540px)_1fr] lg:gap-12 xl:grid-cols-[minmax(0,660px)_1fr] xl:gap-[68px]"
     >
         <div v-if="data.image" class="relative" data-fx="photo" data-tilt="8">
             <SiteImg
                 :image="data.image"
-                class="relative aspect-[588/496] w-full rounded-[24px] max-sm:aspect-[4/3]"
+                class="relative aspect-[11/10] w-full rounded-[24px] max-sm:aspect-square lg:min-h-[540px] xl:min-h-[600px]"
             />
             <div
                 v-if="data.caption || data.caption_eyebrow"

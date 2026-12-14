@@ -63,12 +63,6 @@ function benefitIcon(text: string, index: number): string {
                     'grid lg:grid-cols-[minmax(0,460px)_minmax(0,1fr)] xl:grid-cols-[minmax(0,500px)_minmax(0,1fr)]',
             ]"
         >
-            <!-- Top brand accent line -->
-            <div
-                class="pointer-events-none absolute inset-x-0 top-0 z-10 h-1 bg-gradient-to-r from-site-red via-[#ff5a5f] to-site-red-dark"
-                aria-hidden="true"
-            />
-
             <!-- Framed photo column -->
             <div
                 v-if="data.image"
