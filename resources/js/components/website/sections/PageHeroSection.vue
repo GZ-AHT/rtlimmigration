@@ -20,6 +20,7 @@ defineProps<{
         footnote: string;
         image: SiteImage | null;
     };
+    dark?: boolean;
 }>();
 
 const pageTitle = inject<string>('pageTitle', '');
@@ -38,44 +39,58 @@ const pageTitle = inject<string>('pageTitle', '');
             <div>
                 <nav aria-label="Breadcrumb">
                     <ol
-                        class="flex gap-3 text-[11px] leading-[17px] font-semibold text-site-muted uppercase"
+                        class="flex gap-3 text-[11px] leading-[17px] font-semibold uppercase"
+                        :class="dark ? 'text-white/75' : 'text-site-muted'"
                     >
                         <li>
-                            <Link href="/" class="hover:text-site-red"
+                            <Link
+                                href="/"
+                                :class="
+                                    dark
+                                        ? 'hover:text-white'
+                                        : 'hover:text-site-red'
+                                "
                                 >Home</Link
                             >
                         </li>
                         <li aria-hidden="true">/</li>
-                        <li aria-current="page">{{ pageTitle }}</li>
+                        <li aria-current="page" :class="dark && 'text-white'">
+                            {{ pageTitle }}
+                        </li>
                     </ol>
                 </nav>
                 <p
                     v-if="data.eyebrow"
-                    class="mt-8 text-[11px] leading-[17px] font-semibold text-site-red uppercase lg:mt-[34px]"
+                    class="mt-8 text-[11px] leading-[17px] font-semibold uppercase lg:mt-[34px]"
+                    :class="dark ? 'text-site-coral' : 'text-site-red'"
                 >
                     {{ data.eyebrow }}
                 </p>
                 <h1
-                    class="mt-4 text-[40px] leading-[1.1] font-bold tracking-[-0.03em] whitespace-pre-line text-site-ink sm:text-[52px] lg:mt-[22px] lg:text-[64px] lg:leading-[70px]"
+                    class="mt-4 text-[40px] leading-[1.1] font-bold tracking-[-0.03em] whitespace-pre-line sm:text-[52px] lg:mt-[22px] lg:text-[64px] lg:leading-[70px]"
+                    :class="dark ? 'text-white' : 'text-site-ink'"
                 >
                     {{ data.title }}
                 </h1>
                 <p
                     v-if="data.description"
-                    class="mt-6 max-w-[670px] text-[17px] leading-[1.6] text-site-muted sm:text-[20px] sm:leading-[30px] lg:mt-[33px]"
+                    class="mt-6 max-w-[670px] text-[17px] leading-[1.6] sm:text-[20px] sm:leading-[30px] lg:mt-[33px]"
+                    :class="dark ? 'text-white/85' : 'text-site-muted'"
                 >
                     {{ data.description }}
                 </p>
                 <SiteButton
                     v-if="data.button.url"
                     :href="data.button.url"
+                    :variant="dark ? 'light' : 'primary'"
                     :arrow="data.button.url.startsWith('#') ? '↓' : '↗'"
                     class="mt-9 h-[52px] min-w-[208px] rounded-site-btn lg:mt-[46px]"
                     >{{ data.button.label }}</SiteButton
                 >
                 <p
                     v-if="data.footnote"
-                    class="mt-8 text-[10px] leading-[15px] font-semibold text-site-muted uppercase lg:mt-[35px]"
+                    class="mt-8 text-[10px] leading-[15px] font-semibold uppercase lg:mt-[35px]"
+                    :class="dark ? 'text-white/75' : 'text-site-muted'"
                 >
                     {{ data.footnote }}
                 </p>

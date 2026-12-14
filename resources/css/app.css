@@ -708,6 +708,11 @@
     );
 }
 
+/* Lets custom section colours, presets and banner photos show through. */
+.page-banner.page-banner--plain {
+    background: transparent;
+}
+
 .page-banner__glow {
     position: absolute;
     border-radius: 9999px;
@@ -781,6 +786,10 @@
     stroke-linecap: round;
     stroke-dasharray: 1 11;
     animation: page-banner-route 22s linear infinite;
+}
+
+.page-banner--dark .page-banner__route {
+    stroke-opacity: 0.78;
 }
 
 .page-banner__pin-dot {
