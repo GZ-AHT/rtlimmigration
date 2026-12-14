@@ -44,7 +44,10 @@ const { upload } = useMediaLibrary();
 const uploading = ref(false);
 const progress = ref({ name: '', percent: 0, current: 0, total: 0 });
 const selected = ref<MediaItem | null>(null);
+const name = ref('');
 const alt = ref('');
+const renameFile = ref(false);
+const saving = ref(false);
 const deleting = ref(false);
 
 async function uploadAll(files: File[]): Promise<void> {
@@ -96,18 +99,43 @@ async function copyLink(): Promise<void> {
 
 function pick(item: MediaItem): void {
     selected.value = item;
+    name.value = item.name;
     alt.value = item.alt ?? '';
+    renameFile.value = false;
 }
 
-function saveAlt(): void {
-    if (!selected.value) return;
+function saveDetails(): void {
+    if (!selected.value || saving.value) return;
+    const targetId = selected.value.id;
+    saving.value = true;
     router.patch(
-        update(selected.value.id).url,
-        { alt: alt.value },
+        update(targetId).url,
+        {
+            name: name.value,
+            alt: alt.value,
+            rename_file: renameFile.value,
+        },
         {
             preserveScroll: true,
             only: ['media'],
-            onSuccess: () => toast.success('Description saved.'),
+            onSuccess: () => {
+                const updated = props.media.data.find((m) => m.id === targetId);
+                if (updated) {
+                    selected.value = updated;
+                    name.value = updated.name;
+                    alt.value = updated.alt ?? '';
+                }
+                renameFile.value = false;
+                toast.success('File details saved.');
+            },
+            onError: (errors) => {
+                toast.error(
+                    errors.name ?? errors.alt ?? 'Could not save changes.',
+                );
+            },
+            onFinish: () => {
+                saving.value = false;
+            },
         },
     );
 }
@@ -351,6 +379,33 @@ const kb = (b: number) =>
                 </div>
                 <template v-if="canManage">
                     <label class="flex flex-col gap-1.5">
+                        <span class="font-semibold">File name</span>
+                        <Input
+                            v-model="name"
+                            maxlength="180"
+                            placeholder="e.g. study-guide.pdf"
+                        />
+                    </label>
+                    <label
+                        class="flex items-start gap-2 text-[12px] text-muted-foreground"
+                    >
+                        <Checkbox
+                            :model-value="renameFile"
+                            class="mt-0.5"
+                            @update:model-value="
+                                (v) => (renameFile = v === true)
+                            "
+                        />
+                        <span>
+                            Update file link URL too
+                            <span class="block text-[11px] opacity-80">
+                                Changes the File link to match the new name.
+                                Leave unchecked if the old link is already used
+                                elsewhere.
+                            </span>
+                        </span>
+                    </label>
+                    <label class="flex flex-col gap-1.5">
                         <span class="font-semibold">{{
                             selected.kind === 'document'
                                 ? 'Description'
@@ -369,10 +424,11 @@ const kb = (b: number) =>
                     <div class="flex justify-between">
                         <button
                             type="button"
-                            class="tiny-action"
-                            @click="saveAlt"
+                            class="tiny-action disabled:opacity-50"
+                            :disabled="saving"
+                            @click="saveDetails"
                         >
-                            Save description
+                            {{ saving ? 'Saving…' : 'Save changes' }}
                         </button>
                         <button
                             type="button"
