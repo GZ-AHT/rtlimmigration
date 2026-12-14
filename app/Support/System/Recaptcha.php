@@ -23,6 +23,8 @@ class Recaptcha
     public static function passes(?string $token, ?string $ip): bool
     {
         if (blank($token)) {
+            Log::warning('reCAPTCHA rejected submission: empty token', ['ip' => $ip]);
+
             return false;
         }
 
@@ -44,6 +46,28 @@ class Recaptcha
             return true;
         }
 
-        return $response->json('success') === true && (float) $response->json('score', 0) >= self::MIN_SCORE;
+        $success = $response->json('success') === true;
+        $score = (float) $response->json('score', 0);
+
+        if (! $success) {
+            Log::warning('reCAPTCHA rejected submission by Google', [
+                'ip' => $ip,
+                'error_codes' => $response->json('error-codes', []),
+            ]);
+
+            return false;
+        }
+
+        if ($score < self::MIN_SCORE) {
+            Log::warning('reCAPTCHA rejected submission due to low score', [
+                'ip' => $ip,
+                'score' => $score,
+                'action' => $response->json('action'),
+            ]);
+
+            return false;
+        }
+
+        return true;
     }
 }

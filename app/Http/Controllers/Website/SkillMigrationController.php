@@ -80,7 +80,7 @@ class SkillMigrationController extends Controller
 
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
-            'email' => ['required', 'email', 'max:255'],
+            'email' => ['nullable', 'email', 'max:255'],
             'phone' => ['required', 'string', 'max:32', 'regex:/^[0-9+()\-\s]{6,32}$/'],
             'consent' => ['accepted'],
         ], [
@@ -96,6 +96,7 @@ class SkillMigrationController extends Controller
 
         $submission = SkillAssessmentSubmission::create([
             ...$data,
+            'email' => $data['email'] ?? null,
             'token' => Str::random(48),
             'skill_assessment_id' => $assessment->id,
             'country_id' => $assessment->country_id,

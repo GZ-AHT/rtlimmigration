@@ -333,3 +333,35 @@ it('adds the skill migration search to an existing Skilled migration page once',
     $types = array_column($page->fresh()->sections, 'type');
     expect(array_keys($types, 'skill_search'))->toBe([1]);
 });
+
+it('allows starting and completing an assessment without an email address', function () {
+    Notification::fake();
+    miniAssessment();
+
+    $this->post(route('skill-migration.start', 'testland'), [
+        'name' => 'Tanvir',
+        'email' => 'not-an-email',
+        'phone' => '+8801625010631',
+        'consent' => true,
+    ])->assertSessionHasErrors('email');
+
+    $this->post(route('skill-migration.start', 'testland'), [
+        'name' => 'Tanvir',
+        'email' => '',
+        'phone' => '+8801625010631',
+        'consent' => true,
+    ])->assertRedirect();
+
+    $submission = SkillAssessmentSubmission::latest('id')->first();
+    expect($submission)->not->toBeNull()
+        ->and($submission->email)->toBeNull();
+
+    $this->post(route('skill-migration.submit', $submission->token), [
+        'answers' => answersFor($submission, ['Q one' => 'High', 'Q two' => 'Some']),
+    ])->assertRedirect(route('skill-migration.result', $submission->token));
+
+    $lead = Lead::find($submission->fresh()->lead_id);
+    expect($lead)->not->toBeNull()
+        ->and($lead->email)->toBeNull()
+        ->and($lead->phone)->toBe('+8801625010631');
+});

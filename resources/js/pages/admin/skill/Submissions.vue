@@ -110,9 +110,11 @@ const columns: TableColumn<Row>[] = [
                     class="block font-semibold text-foreground hover:underline"
                     >{{ row.name }}</Link
                 >
-                <span class="block text-[11px] text-muted-foreground">{{
-                    row.email
-                }}</span>
+                <span
+                    v-if="row.email"
+                    class="block text-[11px] text-muted-foreground"
+                    >{{ row.email }}</span
+                >
             </template>
             <template #cell-score="{ row }">
                 <template v-if="row.status === 'completed'">
