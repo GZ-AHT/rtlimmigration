@@ -488,7 +488,7 @@
     }
 
     & :where(table) {
-        @apply my-6 w-full border-collapse overflow-hidden rounded-[12px] border border-site-line text-left text-[14px] leading-6 sm:text-[15px];
+        @apply my-6 w-full border-collapse border border-site-line bg-white text-left text-[14px] leading-6 sm:text-[15px];
     }
 
     @media (max-width: 639px) {
@@ -499,24 +499,16 @@
         }
     }
 
-    & :where(thead) {
-        @apply bg-site-sand;
-    }
-
     & :where(th) {
-        @apply border-b border-site-line px-4 py-3 text-[12px] font-bold tracking-wider text-site-ink uppercase;
+        @apply border border-site-line bg-site-sand px-4 py-3 text-[12px] font-bold tracking-wider text-site-ink uppercase;
     }
 
     & :where(td) {
-        @apply border-b border-site-line/70 px-4 py-3 align-top text-site-muted;
+        @apply border border-site-line px-4 py-3 align-top text-site-muted;
     }
 
-    & :where(tbody tr:last-child td) {
-        @apply border-b-0;
-    }
-
-    & :where(tbody tr:nth-child(even)) {
-        @apply bg-site-surface/40;
+    & :where(tbody tr:nth-child(even) td) {
+        @apply bg-site-surface/50;
     }
 
     & :where(th p, td p) {
