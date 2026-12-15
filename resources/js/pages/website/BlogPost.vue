@@ -173,9 +173,7 @@ async function submit(): Promise<void> {
     <article ref="articleRef">
         <!-- Editorial header -->
         <header class="border-b border-site-line bg-site-blush-bg">
-            <div
-                class="site-container max-w-[1160px]! pt-7 pb-10 lg:pt-11 lg:pb-12"
-            >
+            <div class="site-container pt-7 pb-10 lg:pt-12 lg:pb-14">
                 <div
                     v-if="post.preview"
                     class="mb-6 rounded-[12px] bg-site-ink px-4 py-2.5 text-[13px] font-medium text-white"
@@ -248,165 +246,131 @@ async function submit(): Promise<void> {
                 </div>
 
                 <h1
-                    class="mt-5 max-w-[920px] text-[28px] leading-[1.15] font-bold tracking-[-0.03em] break-words text-site-ink sm:text-[40px] sm:leading-[1.12] md:text-[48px] md:leading-[1.1]"
+                    class="mt-5 max-w-[980px] text-[28px] leading-[1.15] font-bold tracking-[-0.03em] break-words text-site-ink sm:text-[42px] sm:leading-[1.12] md:text-[52px] md:leading-[1.08]"
                 >
                     {{ post.title }}
                 </h1>
 
                 <p
                     v-if="post.excerpt"
-                    class="mt-5 max-w-[780px] text-[16px] leading-[1.65] text-site-muted sm:text-[19px]"
+                    class="mt-5 max-w-[820px] text-[16px] leading-[1.65] text-site-muted sm:text-[19px]"
                 >
                     {{ post.excerpt }}
                 </p>
 
-                <!-- Author + inline share bar -->
+                <!-- Author bar -->
                 <div
-                    class="mt-7 flex flex-col gap-5 border-t border-site-line/80 pt-6 sm:flex-row sm:items-center sm:justify-between"
+                    class="mt-7 flex items-center gap-3.5 border-t border-site-line/80 pt-6"
                 >
-                    <div class="flex items-center gap-3.5">
-                        <SiteImg
-                            v-if="post.author?.avatar"
-                            :image="post.author.avatar"
-                            :alt="post.author.name"
-                            class="size-11 shrink-0 rounded-full object-cover ring-2 ring-white"
-                        />
-                        <div
-                            v-else-if="post.author"
-                            class="grid size-11 shrink-0 place-items-center rounded-full bg-site-red text-[13px] font-bold text-white ring-2 ring-white"
-                            aria-hidden="true"
-                        >
-                            {{ initials(post.author.name) }}
-                        </div>
-                        <div class="min-w-0">
-                            <p
-                                v-if="post.author"
-                                class="text-[14px] font-semibold text-site-ink"
-                            >
-                                {{ post.author.name }}
-                                <span
-                                    v-if="post.author.job_title"
-                                    class="font-normal text-site-muted"
-                                >
-                                    · {{ post.author.job_title }}
-                                </span>
-                            </p>
-                            <p class="text-[12px] text-site-muted">
-                                <time
-                                    v-if="post.date"
-                                    :datetime="post.iso_date ?? undefined"
-                                    >Published {{ post.date }}</time
-                                >
-                                <span v-else>RTL Editorial</span>
-                            </p>
-                        </div>
-                    </div>
-
-                    <ShareButtons
-                        :title="post.title"
-                        heading="Share"
-                        variant="inline"
+                    <SiteImg
+                        v-if="post.author?.avatar"
+                        :image="post.author.avatar"
+                        :alt="post.author.name"
+                        class="size-11 shrink-0 rounded-full object-cover ring-2 ring-white"
                     />
+                    <div
+                        v-else-if="post.author"
+                        class="grid size-11 shrink-0 place-items-center rounded-full bg-site-red text-[13px] font-bold text-white ring-2 ring-white"
+                        aria-hidden="true"
+                    >
+                        {{ initials(post.author.name) }}
+                    </div>
+                    <div class="min-w-0">
+                        <p
+                            v-if="post.author"
+                            class="text-[14px] font-semibold text-site-ink"
+                        >
+                            {{ post.author.name }}
+                            <span
+                                v-if="post.author.job_title"
+                                class="font-normal text-site-muted"
+                            >
+                                · {{ post.author.job_title }}
+                            </span>
+                        </p>
+                        <p class="text-[12px] text-site-muted">
+                            <time
+                                v-if="post.date"
+                                :datetime="post.iso_date ?? undefined"
+                                >Published {{ post.date }}</time
+                            >
+                            <span v-else>RTL Editorial</span>
+                        </p>
+                    </div>
                 </div>
             </div>
         </header>
 
-        <!-- Featured image -->
-        <div
-            v-if="post.image"
-            class="site-container max-w-[1160px]! pt-8 lg:pt-10"
-        >
+        <!-- Featured banner image -->
+        <div v-if="post.image" class="site-container pt-8 lg:pt-10">
             <div
                 class="overflow-hidden rounded-[18px] bg-site-sand shadow-[0_18px_45px_-24px_rgba(15,23,42,0.28)] sm:rounded-[24px]"
             >
                 <SiteImg
                     :image="post.image"
                     eager
-                    class="aspect-[16/9] max-h-[520px] w-full object-cover"
+                    class="aspect-[16/9] max-h-[600px] w-full object-cover sm:aspect-[16/8]"
                 />
             </div>
         </div>
 
         <!-- Article body & sticky sidebar -->
-        <div class="site-container max-w-[1160px]!">
+        <div class="site-container">
             <div
-                class="grid gap-10 py-10 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-12 lg:py-14"
+                class="grid gap-10 py-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-14 lg:py-14"
             >
                 <div class="min-w-0">
                     <!-- eslint-disable-next-line vue/no-v-html -- sanitised server-side by App\Support\Content\RichText -->
                     <div
-                        class="site-prose max-w-[760px]"
+                        class="site-prose max-w-[820px]"
                         v-html="post.content"
                     />
 
-                    <!-- Category, tags & share footer -->
+                    <!-- Category & tags footer -->
                     <div
-                        class="mt-12 rounded-[20px] border border-site-line bg-site-surface/60 p-6 sm:p-7"
+                        v-if="post.category || tagItems.length"
+                        class="mt-12 flex flex-col gap-4 rounded-[20px] border border-site-line bg-site-surface/60 p-6 sm:p-7"
                     >
                         <div
-                            v-if="post.category || tagItems.length"
-                            class="flex flex-col gap-4 border-b border-site-line pb-5"
+                            v-if="post.category"
+                            class="flex flex-wrap items-center gap-2"
                         >
-                            <div
-                                v-if="post.category"
-                                class="flex flex-wrap items-center gap-2"
+                            <span
+                                class="text-[11px] font-bold tracking-wider text-site-muted uppercase"
+                                >Category:</span
                             >
-                                <span
-                                    class="text-[11px] font-bold tracking-wider text-site-muted uppercase"
-                                    >Category:</span
-                                >
-                                <Link
-                                    :href="`/blog?category=${post.category.slug}`"
-                                    class="inline-flex items-center rounded-full bg-site-red/10 px-3 py-1 text-[12px] font-semibold text-site-red transition-colors hover:bg-site-red hover:text-white"
-                                >
-                                    {{ post.category.name }}
-                                </Link>
-                            </div>
-                            <div
-                                v-if="tagItems.length"
-                                class="flex flex-wrap items-center gap-2"
+                            <Link
+                                :href="`/blog?category=${post.category.slug}`"
+                                class="inline-flex items-center rounded-full bg-site-red/10 px-3 py-1 text-[12px] font-semibold text-site-red transition-colors hover:bg-site-red hover:text-white"
                             >
-                                <span
-                                    class="text-[11px] font-bold tracking-wider text-site-muted uppercase"
-                                    >Tags:</span
-                                >
-                                <ul
-                                    class="flex flex-wrap gap-2"
-                                    aria-label="Tags"
-                                >
-                                    <li v-for="tag in tagItems" :key="tag.name">
-                                        <Link
-                                            v-if="tag.slug"
-                                            :href="`/blog?tag=${tag.slug}`"
-                                            class="inline-flex items-center rounded-full border border-site-line bg-white px-3 py-1 text-[12px] font-medium text-site-ink transition-colors hover:border-site-red hover:text-site-red"
-                                        >
-                                            #{{ tag.name }}
-                                        </Link>
-                                        <span
-                                            v-else
-                                            class="inline-flex items-center rounded-full border border-site-line bg-white px-3 py-1 text-[12px] font-medium text-site-ink"
-                                        >
-                                            #{{ tag.name }}
-                                        </span>
-                                    </li>
-                                </ul>
-                            </div>
+                                {{ post.category.name }}
+                            </Link>
                         </div>
-
                         <div
-                            class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
-                            :class="
-                                post.category || tagItems.length ? 'pt-5' : ''
-                            "
+                            v-if="tagItems.length"
+                            class="flex flex-wrap items-center gap-2"
                         >
-                            <p class="text-[14px] font-semibold text-site-ink">
-                                Found this guide helpful? Share it with others.
-                            </p>
-                            <ShareButtons
-                                :title="post.title"
-                                heading="Share"
-                                variant="inline"
-                            />
+                            <span
+                                class="text-[11px] font-bold tracking-wider text-site-muted uppercase"
+                                >Tags:</span
+                            >
+                            <ul class="flex flex-wrap gap-2" aria-label="Tags">
+                                <li v-for="tag in tagItems" :key="tag.name">
+                                    <Link
+                                        v-if="tag.slug"
+                                        :href="`/blog?tag=${tag.slug}`"
+                                        class="inline-flex items-center rounded-full border border-site-line bg-white px-3 py-1 text-[12px] font-medium text-site-ink transition-colors hover:border-site-red hover:text-site-red"
+                                    >
+                                        #{{ tag.name }}
+                                    </Link>
+                                    <span
+                                        v-else
+                                        class="inline-flex items-center rounded-full border border-site-line bg-white px-3 py-1 text-[12px] font-medium text-site-ink"
+                                    >
+                                        #{{ tag.name }}
+                                    </span>
+                                </li>
+                            </ul>
                         </div>
                     </div>
 
@@ -529,7 +493,7 @@ async function submit(): Promise<void> {
         class="bg-site-sand py-14 lg:py-[64px]"
         aria-labelledby="comments-heading"
     >
-        <div class="site-container max-w-[1000px]!">
+        <div class="site-container">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <h2
                     id="comments-heading"
