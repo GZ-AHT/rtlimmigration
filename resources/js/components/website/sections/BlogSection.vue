@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Link, router } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { Link, router, usePage } from '@inertiajs/vue3';
+import { computed, ref, watch } from 'vue';
 import ArrowLink from '@/components/website/ArrowLink.vue';
 import JournalCard from '@/components/website/JournalCard.vue';
 import PostCard from '@/components/website/PostCard.vue';
@@ -34,26 +34,41 @@ const props = defineProps<{
         featured?: Post | null;
         pagination?: Pagination;
         categories?: { name: string; slug: string }[];
-        filters?: { category: string; q: string };
+        tag_name?: string | null;
+        filters?: { category: string; tag?: string; q: string };
     } | null;
     dark?: boolean;
 }>();
 
+const page = usePage();
+const basePath = computed(() => page.url.split('?')[0] || '/blog');
 const search = ref(props.records?.filters?.q ?? '');
 
-function filter(category: string | null): void {
+watch(
+    () => props.records?.filters?.q,
+    (value) => {
+        search.value = value ?? '';
+    },
+);
+
+function filter(category: string | null, clearTag = false): void {
     const query: Record<string, string> = {};
     const cat = category ?? props.records?.filters?.category ?? '';
+    const tag = clearTag ? '' : (props.records?.filters?.tag ?? '');
 
     if (cat) {
         query.category = cat;
+    }
+
+    if (tag) {
+        query.tag = tag;
     }
 
     if (search.value.trim()) {
         query.q = search.value.trim();
     }
 
-    router.get(window.location.pathname, query, {
+    router.get(basePath.value, query, {
         preserveScroll: true,
         preserveState: true,
     });
@@ -61,7 +76,7 @@ function filter(category: string | null): void {
 
 const pill = (active: boolean) =>
     [
-        'inline-flex h-10 items-center rounded-full border px-4 text-[13px] font-medium transition-colors',
+        'inline-flex h-10 cursor-pointer items-center rounded-full border px-4 text-[13px] font-medium transition-colors',
         active
             ? 'border-site-red bg-site-red text-white'
             : 'border-site-line bg-white text-site-ink hover:border-site-ink',
@@ -147,23 +162,36 @@ const pill = (active: boolean) =>
                     type="search"
                     placeholder="Search articles…"
                     class="h-11 w-full rounded-[4px] border border-site-line bg-white px-[15px] text-[14px] text-site-ink outline-none placeholder:text-site-muted focus:border-site-red focus:ring-3 focus:ring-site-red/15"
+                    @search="filter(null)"
                 />
             </form>
         </div>
 
         <ul
-            v-if="records?.categories?.length"
+            v-if="records?.categories?.length || records?.filters?.tag"
             class="-mx-4 mt-6 no-scrollbar flex gap-2.5 overflow-x-auto px-4 pb-2 sm:mx-0 sm:flex-wrap sm:px-0 sm:pb-0 lg:mt-5.5"
             aria-label="Categories"
         >
             <li class="shrink-0">
                 <Link
-                    href="?"
+                    :href="basePath"
                     preserve-scroll
-                    :class="pill(!records.filters?.category)"
-                    :aria-current="
-                        !records.filters?.category ? 'true' : undefined
+                    preserve-state
+                    :class="
+                        pill(
+                            !records.filters?.category &&
+                                !records.filters?.tag &&
+                                !records.filters?.q,
+                        )
                     "
+                    :aria-current="
+                        !records.filters?.category &&
+                        !records.filters?.tag &&
+                        !records.filters?.q
+                            ? 'true'
+                            : undefined
+                    "
+                    @click="search = ''"
                     >All articles</Link
                 >
             </li>
@@ -172,9 +200,18 @@ const pill = (active: boolean) =>
                     type="button"
                     :class="pill(records.filters?.category === c.slug)"
                     :aria-pressed="records.filters?.category === c.slug"
-                    @click="filter(c.slug)"
+                    @click="filter(c.slug, true)"
                 >
                     {{ c.name }}
+                </button>
+            </li>
+            <li v-if="records.filters?.tag" class="shrink-0">
+                <button
+                    type="button"
+                    :class="pill(true)"
+                    @click="filter(null, true)"
+                >
+                    #{{ records.tag_name ?? records.filters.tag }} ×
                 </button>
             </li>
         </ul>
@@ -184,7 +221,9 @@ const pill = (active: boolean) =>
             class="mt-10 rounded-[8px] border border-site-line p-8 text-site-muted"
         >
             {{
-                records?.filters?.q || records?.filters?.category
+                records?.filters?.q ||
+                records?.filters?.category ||
+                records?.filters?.tag
                     ? 'No articles match your search.'
                     : 'New articles are on their way.'
             }}

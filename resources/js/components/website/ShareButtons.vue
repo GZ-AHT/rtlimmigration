@@ -4,7 +4,17 @@ import { computed, onMounted, ref } from 'vue';
 import AppIcon from '@/components/panel/AppIcon.vue';
 
 /** "Share this page": the networks visitors use, plus copy link. */
-const props = defineProps<{ title: string }>();
+const props = withDefaults(
+    defineProps<{
+        title: string;
+        heading?: string;
+        variant?: 'card' | 'inline';
+    }>(),
+    {
+        heading: 'Share this page',
+        variant: 'card',
+    },
+);
 
 const page = usePage();
 const origin = ref('');
@@ -56,14 +66,38 @@ async function copy(): Promise<void> {
     window.setTimeout(() => (copied.value = false), 2000);
 }
 
-const round =
-    'flex size-11 cursor-pointer items-center justify-center rounded-full border border-site-line bg-white text-site-ink transition-colors hover:border-site-red hover:bg-site-red hover:text-white focus-visible:ring-4 focus-visible:ring-site-red/30 focus-visible:outline-none';
+const round = computed(() =>
+    [
+        'flex cursor-pointer items-center justify-center rounded-full border border-site-line bg-white text-site-ink transition-colors hover:border-site-red hover:bg-site-red hover:text-white focus-visible:ring-4 focus-visible:ring-site-red/30 focus-visible:outline-none',
+        props.variant === 'inline' ? 'size-9' : 'size-11',
+    ].join(' '),
+);
 </script>
 
 <template>
-    <div class="rounded-[16px] border border-site-line p-6">
-        <p class="text-[16px] font-semibold text-site-ink">Share this page</p>
-        <ul class="mt-4 flex flex-wrap gap-2.5">
+    <div
+        :class="
+            variant === 'card'
+                ? 'rounded-[20px] border border-site-line bg-white p-6'
+                : 'flex flex-wrap items-center gap-3'
+        "
+    >
+        <p
+            :class="
+                variant === 'card'
+                    ? 'text-[16px] font-semibold text-site-ink'
+                    : 'text-[12px] font-semibold tracking-wider text-site-muted uppercase'
+            "
+        >
+            {{ heading }}
+        </p>
+        <ul
+            :class="
+                variant === 'card'
+                    ? 'mt-4 flex flex-wrap gap-2.5'
+                    : 'flex flex-wrap items-center gap-2'
+            "
+        >
             <li v-for="n in networks" :key="n.label">
                 <a
                     :href="n.href"
@@ -91,10 +125,15 @@ const round =
                     title="Copy link"
                     @click="copy"
                 >
-                    <AppIcon :name="copied ? 'check' : 'link'" :size="18" />
+                    <AppIcon :name="copied ? 'check' : 'link'" :size="17" />
                 </button>
             </li>
         </ul>
+        <span
+            v-if="copied && variant === 'inline'"
+            class="text-[12px] font-medium text-site-red"
+            >Link copied</span
+        >
         <p class="sr-only" role="status">{{ copied ? 'Link copied' : '' }}</p>
     </div>
 </template>
