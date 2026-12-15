@@ -50,12 +50,12 @@ async function submit(): Promise<void> {
     </p>
     <form
         v-else-if="combined"
-        class="w-full"
+        class="w-full min-w-0"
         novalidate
         @submit.prevent="submit"
     >
         <div
-            class="flex h-[58px] items-center gap-2 rounded-[4px] border border-site-line bg-white p-[5px] focus-within:border-site-red focus-within:ring-3 focus-within:ring-site-red/15"
+            class="flex h-[58px] w-full max-w-full min-w-0 items-center gap-1.5 rounded-[4px] border border-site-line bg-white p-[5px] focus-within:border-site-red focus-within:ring-3 focus-within:ring-site-red/15 sm:gap-2"
             :class="form.errors.email && 'border-site-red'"
         >
             <label :for="`newsletter-${source}`" class="sr-only"
@@ -68,7 +68,7 @@ async function submit(): Promise<void> {
                 autocomplete="email"
                 required
                 placeholder="Your email address"
-                class="h-full min-w-0 flex-1 bg-transparent px-[13px] text-[14px] text-site-ink outline-none placeholder:text-site-muted"
+                class="h-full w-0 min-w-0 flex-1 bg-transparent px-2.5 text-[14px] text-site-ink outline-none placeholder:text-site-muted sm:px-[13px]"
                 :aria-invalid="!!form.errors.email || undefined"
                 :aria-describedby="
                     form.errors.email ? `newsletter-${source}-err` : undefined
@@ -85,7 +85,7 @@ async function submit(): Promise<void> {
             <button
                 type="submit"
                 :disabled="form.processing"
-                class="inline-flex h-[46px] shrink-0 items-center gap-2.5 rounded-site-btn bg-site-red px-5 text-[14px] font-semibold text-white hover:bg-site-red-dark disabled:opacity-60 sm:w-[160px]"
+                class="inline-flex h-[46px] shrink-0 items-center justify-center gap-2 rounded-site-btn bg-site-red px-3.5 text-[14px] font-semibold whitespace-nowrap text-white hover:bg-site-red-dark disabled:opacity-60 sm:w-[160px] sm:gap-2.5 sm:px-5"
             >
                 {{ form.processing ? 'Subscribing…' : button }}
                 <SiteArrow v-if="!form.processing" />
@@ -106,7 +106,7 @@ async function submit(): Promise<void> {
         novalidate
         @submit.prevent="submit"
     >
-        <div class="flex-1">
+        <div class="min-w-0 flex-1">
             <label :for="`newsletter-${source}`" class="sr-only"
                 >Email address</label
             >
