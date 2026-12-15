@@ -133,6 +133,19 @@ class SiteSettings
                     'show_whatsapp' => ['type' => 'toggle', 'label' => 'Show the WhatsApp button (phones and desktop)'],
                     'show_book' => ['type' => 'toggle', 'label' => 'Show the Book now button (phones)'],
                     'show_chat' => ['type' => 'toggle', 'label' => 'Show the Live chat button (phones and desktop)'],
+                    'chat_launcher_mode' => [
+                        'type' => 'select',
+                        'label' => 'Live chat button style',
+                        'options' => [
+                            'popup' => 'Open greeting message popup (dismisses to icon)',
+                            'icon' => 'Show only icon (compact circle)',
+                            'expanded' => 'Expanded pill button ("Live chat")',
+                        ],
+                        'hint' => 'Controls how the floating Live chat button looks before a visitor opens the chat window.',
+                    ],
+                    'chat_greeting_title' => ['type' => 'text', 'label' => 'Live chat popup heading', 'max' => 80, 'hint' => 'Shown inside the open greeting popup above the launcher.'],
+                    'chat_greeting_message' => ['type' => 'textarea', 'label' => 'Live chat popup message', 'max' => 240],
+                    'chat_greeting_button' => ['type' => 'text', 'label' => 'Live chat popup button text', 'max' => 40],
                     'button_style' => ['type' => 'select', 'label' => 'Button corners', 'options' => ['rounded' => 'Rounded (25px, default)', 'pill' => 'Pill', 'square' => 'Square']],
                 ],
             ],
@@ -173,7 +186,12 @@ class SiteSettings
             'seo.default_title' => 'RTL Bangladesh | Immigration & Visa Advisory',
             'seo.publisher' => 'RTBL Group',
             'theme.admin_mode' => 'system', 'theme.mobile_contact' => 'bottom',
-            'theme.show_call' => true, 'theme.show_whatsapp' => true, 'theme.show_book' => true, 'theme.show_chat' => true, 'theme.button_style' => 'rounded',
+            'theme.show_call' => true, 'theme.show_whatsapp' => true, 'theme.show_book' => true, 'theme.show_chat' => true,
+            'theme.chat_launcher_mode' => 'popup',
+            'theme.chat_greeting_title' => 'Hi there! 👋',
+            'theme.chat_greeting_message' => "We're here to help you with your study abroad and visa journey.",
+            'theme.chat_greeting_button' => 'Start Chat',
+            'theme.button_style' => 'rounded',
         ];
     }
 

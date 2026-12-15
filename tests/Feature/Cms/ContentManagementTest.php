@@ -371,9 +371,24 @@ it('saves the header logo size and keeps it within the header', function () {
 it('lets an admin hide individual website contact buttons', function () {
     $this->actingAs($this->admin)->put(route('admin.cms.settings.update', 'theme'), [
         'show_call' => false, 'show_whatsapp' => true, 'show_book' => false, 'show_chat' => true,
+        'chat_launcher_mode' => 'icon',
+        'chat_greeting_title' => 'Hello!',
+        'chat_greeting_message' => 'Ask our advisers anything.',
+        'chat_greeting_button' => 'Chat now',
     ])->assertSessionHasNoErrors();
 
-    expect(app(SettingsRepository::class)->public()['theme'])->toMatchArray(['show_call' => false, 'show_book' => false, 'show_whatsapp' => true]);
+    expect(app(SettingsRepository::class)->public()['theme'])->toMatchArray([
+        'show_call' => false,
+        'show_book' => false,
+        'show_whatsapp' => true,
+        'chat_launcher_mode' => 'icon',
+        'chat_greeting_title' => 'Hello!',
+        'chat_greeting_button' => 'Chat now',
+    ]);
+
+    $this->actingAs($this->admin)->put(route('admin.cms.settings.update', 'theme'), [
+        'chat_launcher_mode' => 'invalid',
+    ])->assertSessionHasErrors('chat_launcher_mode');
 });
 
 it('lets an admin choose how the phone header behaves while scrolling', function () {
