@@ -66,27 +66,29 @@ const any = computed(
     >
         <!-- With buttons on the right, phones get it at the top of that stack instead. -->
         <BackToTop :class="side && any && 'max-sm:hidden'" />
-        <a
-            v-if="whatsapp"
-            :href="whatsapp"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="pointer-events-auto flex size-12 items-center justify-center gap-3 rounded-full border border-[#25d366] bg-[#25d366] shadow-[0_12px_30px_rgba(0,0,0,0.12)] transition-transform hover:scale-105 active:scale-95 max-sm:hidden sm:h-13 sm:w-[178px] sm:justify-start sm:px-4"
-            aria-label="Chat on WhatsApp (opens WhatsApp)"
-        >
-            <span class="grid size-6 shrink-0 place-items-center">
-                <img
-                    src="/images/site/whatsapp.svg"
-                    alt=""
-                    width="24"
-                    height="24"
-                />
-            </span>
-            <span class="hidden font-semibold text-white sm:inline"
-                >WhatsApp</span
+        <div class="flex items-end gap-3">
+            <a
+                v-if="whatsapp"
+                :href="whatsapp"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="pointer-events-auto flex size-12 items-center justify-center gap-3 rounded-full border border-[#25d366] bg-[#25d366] shadow-[0_12px_30px_rgba(0,0,0,0.12)] transition-transform hover:scale-105 active:scale-95 max-sm:hidden sm:h-13 sm:w-[178px] sm:justify-start sm:px-4"
+                aria-label="Chat on WhatsApp (opens WhatsApp)"
             >
-        </a>
-        <ChatLauncher v-if="chat" class="pointer-events-auto" />
+                <span class="grid size-6 shrink-0 place-items-center">
+                    <img
+                        src="/images/site/whatsapp.svg"
+                        alt=""
+                        width="24"
+                        height="24"
+                    />
+                </span>
+                <span class="hidden font-semibold text-white sm:inline"
+                    >WhatsApp</span
+                >
+            </a>
+            <ChatLauncher v-if="chat" class="pointer-events-auto" />
+        </div>
     </div>
 
     <!-- Phones only: the quickest ways to reach an adviser, one tap each. -->
