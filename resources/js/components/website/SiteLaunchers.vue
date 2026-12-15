@@ -72,20 +72,16 @@ const any = computed(
                 :href="whatsapp"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="pointer-events-auto flex size-12 items-center justify-center gap-3 rounded-full border border-[#25d366] bg-[#25d366] shadow-[0_12px_30px_rgba(0,0,0,0.12)] transition-transform hover:scale-105 active:scale-95 max-sm:hidden sm:h-13 sm:w-[178px] sm:justify-start sm:px-4"
+                class="pointer-events-auto grid size-[54px] place-items-center rounded-full border border-[#25d366] bg-[#25d366] shadow-[0_12px_30px_rgba(37,211,102,0.3)] transition-transform hover:scale-105 active:scale-95 max-sm:hidden"
                 aria-label="Chat on WhatsApp (opens WhatsApp)"
+                title="WhatsApp"
             >
-                <span class="grid size-6 shrink-0 place-items-center">
-                    <img
-                        src="/images/site/whatsapp.svg"
-                        alt=""
-                        width="24"
-                        height="24"
-                    />
-                </span>
-                <span class="hidden font-semibold text-white sm:inline"
-                    >WhatsApp</span
-                >
+                <img
+                    src="/images/site/whatsapp.svg"
+                    alt=""
+                    width="26"
+                    height="26"
+                />
             </a>
             <ChatLauncher v-if="chat" class="pointer-events-auto" />
         </div>
