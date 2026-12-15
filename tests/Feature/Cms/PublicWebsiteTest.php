@@ -8,6 +8,7 @@ use App\Enums\VisaKind;
 use App\Models\BlogCategory;
 use App\Models\BlogComment;
 use App\Models\BlogPost;
+use App\Models\BlogTag;
 use App\Models\Country;
 use App\Models\Course;
 use App\Models\Media;
@@ -244,6 +245,11 @@ it('lists posts with category and search filters', function () {
     $this->get('/blog?q=denmark')->assertInertia(fn (AssertableInertia $page) => $page
         ->has('sections.1.records.items', 1)
         ->where('sections.1.records.pagination.total', 1));
+
+    $tag = BlogTag::first();
+    $this->get('/blog?tag='.$tag->slug)->assertInertia(fn (AssertableInertia $page) => $page
+        ->where('sections.1.records.filters.tag', $tag->slug)
+        ->where('sections.1.records.tag_name', $tag->name));
 });
 
 it('shows a published article, counts one view per visit and hides drafts', function () {
@@ -252,6 +258,8 @@ it('shows a published article, counts one view per visit and hides drafts', func
     $this->get('/blog/'.$post->slug)->assertOk()->assertInertia(fn (AssertableInertia $page) => $page
         ->component('website/BlogPost')
         ->where('post.title', 'Study in Armenia from Bangladesh')
+        ->has('post.tag_links')
+        ->has('categories')
         ->where('seo.type', 'article')
         ->has('related', 3)
         ->where('related.0.label', fn (string $label) => in_array($label, ['Denmark', 'New Zealand'], true)));

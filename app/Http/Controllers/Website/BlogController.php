@@ -4,12 +4,14 @@ namespace App\Http\Controllers\Website;
 
 use App\Enums\CommentStatus;
 use App\Http\Controllers\Controller;
+use App\Models\BlogCategory;
 use App\Models\BlogComment;
 use App\Models\BlogPost;
 use App\Models\BlogTag;
 use App\Models\User;
 use App\Support\Cms\SectionHydrator;
 use App\Support\Cms\WebsiteSeo;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -47,6 +49,10 @@ class BlogController extends Controller
                 ...SectionHydrator::post($post),
                 'content' => $post->content,
                 'tags' => $post->tags->map(fn (BlogTag $t) => $t->name)->values(),
+                'tag_links' => $post->tags->map(fn (BlogTag $t) => ['name' => $t->name, 'slug' => $t->slug])->values(),
+                'updated_date' => $post->updated_at && $post->published_at && $post->updated_at->gt($post->published_at->copy()->addDay())
+                    ? $post->updated_at->format('d M Y')
+                    : null,
                 'author' => $post->author ? [
                     'name' => $profile?->display_name ?: $post->author->name,
                     'job_title' => $profile?->job_title,
@@ -56,6 +62,19 @@ class BlogController extends Controller
                 'allow_comments' => $post->allow_comments,
                 'preview' => $preview,
             ],
+            'categories' => BlogCategory::query()
+                ->where('is_active', true)
+                ->whereHas('posts', fn (Builder $q) => $q->live())
+                ->withCount(['posts' => fn ($q) => $q->live()])
+                ->orderBy('sort_order')
+                ->orderBy('name')
+                ->get(['id', 'name', 'slug'])
+                ->map(fn (BlogCategory $c) => [
+                    'name' => $c->name,
+                    'slug' => $c->slug,
+                    'count' => (int) $c->posts_count,
+                ])
+                ->values(),
             'comments' => $post->comments()->where('status', CommentStatus::Approved)->whereNull('parent_id')
                 ->with(['replies' => fn ($q) => $q->where('status', CommentStatus::Approved)->oldest()])
                 ->oldest()->limit(100)->get()

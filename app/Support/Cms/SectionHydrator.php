@@ -7,6 +7,7 @@ use App\Enums\StudyLevel;
 use App\Http\Controllers\Website\SkillMigrationController;
 use App\Models\BlogCategory;
 use App\Models\BlogPost;
+use App\Models\BlogTag;
 use App\Models\Country;
 use App\Models\Course;
 use App\Models\Faq;
@@ -351,8 +352,9 @@ class SectionHydrator
     private function blogListing(): array
     {
         $category = Str::limit((string) $this->request->query('category', ''), 120, '');
+        $tag = Str::limit((string) $this->request->query('tag', ''), 120, '');
         $search = Str::limit(trim((string) $this->request->query('q', '')), 100, '');
-        $filtered = $category !== '' || $search !== '';
+        $filtered = $category !== '' || $tag !== '' || $search !== '';
         $with = ['featuredImage', 'category:id,name,slug', 'tags:id,name'];
 
         // The newest featured article leads the unfiltered first page, and isn't repeated below it.
@@ -364,6 +366,7 @@ class SectionHydrator
         $posts = BlogPost::query()->live()->with($with)
             ->when(! $filtered && $featuredId, fn (Builder $q) => $q->whereKeyNot($featuredId))
             ->when($category !== '', fn (Builder $q) => $q->whereHas('category', fn (Builder $c) => $c->where('slug', $category)))
+            ->when($tag !== '', fn (Builder $q) => $q->whereHas('tags', fn (Builder $t) => $t->where('slug', $tag)))
             ->when($search !== '', fn (Builder $q) => $q->where(fn (Builder $w) => $w->where('title', 'like', '%'.self::like($search).'%')->orWhere('excerpt', 'like', '%'.self::like($search).'%')))
             ->orderByDesc('published_at')->orderByDesc('id')
             ->paginate(9)->withQueryString();
@@ -374,7 +377,8 @@ class SectionHydrator
             'pagination' => self::pagination($posts),
             'categories' => BlogCategory::query()->where('is_active', true)->whereHas('posts', fn (Builder $q) => $q->live())
                 ->orderBy('sort_order')->orderBy('name')->get(['name', 'slug']),
-            'filters' => ['category' => $category, 'q' => $search],
+            'tag_name' => $tag !== '' ? BlogTag::query()->where('slug', $tag)->value('name') : null,
+            'filters' => ['category' => $category, 'tag' => $tag, 'q' => $search],
         ];
     }
 
