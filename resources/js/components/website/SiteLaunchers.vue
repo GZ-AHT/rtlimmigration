@@ -64,27 +64,25 @@ const any = computed(
             'max-sm:bottom-[calc(6.25rem+env(safe-area-inset-bottom))]'
         "
     >
-        <!-- With buttons on the right, phones get it at the top of that stack instead. -->
+        <!-- Vertical stack: 1. Live chat, 2. WhatsApp, 3. Go to top. -->
+        <ChatLauncher v-if="chat" class="pointer-events-auto" />
+        <a
+            v-if="whatsapp"
+            :href="whatsapp"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="pointer-events-auto grid size-[54px] place-items-center rounded-full border border-[#25d366] bg-[#25d366] shadow-[0_12px_30px_rgba(37,211,102,0.3)] transition-transform hover:scale-105 active:scale-95 max-sm:hidden"
+            aria-label="Chat on WhatsApp (opens WhatsApp)"
+            title="WhatsApp"
+        >
+            <img
+                src="/images/site/whatsapp.svg"
+                alt=""
+                width="26"
+                height="26"
+            />
+        </a>
         <BackToTop :class="side && any && 'max-sm:hidden'" />
-        <div class="flex items-end gap-3">
-            <a
-                v-if="whatsapp"
-                :href="whatsapp"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="pointer-events-auto grid size-[54px] place-items-center rounded-full border border-[#25d366] bg-[#25d366] shadow-[0_12px_30px_rgba(37,211,102,0.3)] transition-transform hover:scale-105 active:scale-95 max-sm:hidden"
-                aria-label="Chat on WhatsApp (opens WhatsApp)"
-                title="WhatsApp"
-            >
-                <img
-                    src="/images/site/whatsapp.svg"
-                    alt=""
-                    width="26"
-                    height="26"
-                />
-            </a>
-            <ChatLauncher v-if="chat" class="pointer-events-auto" />
-        </div>
     </div>
 
     <!-- Phones only: the quickest ways to reach an adviser, one tap each. -->
@@ -94,15 +92,16 @@ const any = computed(
         aria-label="Quick contact"
         class="pointer-events-none fixed right-3 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-30 flex flex-col items-center gap-2.5 sm:hidden"
     >
-        <BackToTop />
-        <a
-            v-if="phone"
-            :href="`tel:${phone}`"
+        <button
+            v-if="chatAvailable"
+            type="button"
             :class="[ROUND, ROUND_LIGHT]"
-            aria-label="Call us"
+            aria-label="Open live chat"
+            aria-controls="chat-popup"
+            @click="openGuestChat"
         >
-            <AppIcon name="call" :size="22" />
-        </a>
+            <AppIcon name="chat_bubble" :size="22" />
+        </button>
         <a
             v-if="whatsapp"
             :href="whatsapp"
@@ -118,6 +117,14 @@ const any = computed(
                 height="26"
             />
         </a>
+        <a
+            v-if="phone"
+            :href="`tel:${phone}`"
+            :class="[ROUND, ROUND_LIGHT]"
+            aria-label="Call us"
+        >
+            <AppIcon name="call" :size="22" />
+        </a>
         <button
             v-if="book"
             type="button"
@@ -128,16 +135,7 @@ const any = computed(
         >
             <AppIcon name="event_available" :size="22" />
         </button>
-        <button
-            v-if="chatAvailable"
-            type="button"
-            :class="[ROUND, ROUND_LIGHT]"
-            aria-label="Open live chat"
-            aria-controls="chat-popup"
-            @click="openGuestChat"
-        >
-            <AppIcon name="chat_bubble" :size="22" />
-        </button>
+        <BackToTop />
     </nav>
 
     <!-- Design 2 (default): a rounded bar along the bottom. -->
