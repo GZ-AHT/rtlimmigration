@@ -16,9 +16,9 @@ defineProps<{
 
 <template>
     <div
-        class="site-container grid gap-8 lg:grid-cols-[minmax(0,1fr)_520px] lg:items-start lg:gap-10"
+        class="site-container grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_520px] lg:items-start lg:gap-10"
     >
-        <div>
+        <div class="min-w-0">
             <p v-if="data.eyebrow" class="site-eyebrow">
                 {{ data.eyebrow }}
             </p>
@@ -36,7 +36,7 @@ defineProps<{
                 {{ data.description }}
             </p>
         </div>
-        <div class="lg:pt-[29px]">
+        <div class="min-w-0 lg:pt-[29px]">
             <NewsletterForm
                 :dark="dark"
                 :button="data.button || 'Subscribe'"

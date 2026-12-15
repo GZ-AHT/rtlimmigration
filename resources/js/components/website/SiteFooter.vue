@@ -163,9 +163,9 @@ const columns = computed(() => [
                 <NewsletterForm dark source="footer" />
             </div>
 
-            <!-- The extra space below keeps the floating buttons off these links. -->
+            <!-- The extra space keeps the floating buttons off these links. -->
             <div
-                class="flex flex-col gap-4 border-t border-white/10 py-6 text-[14px] leading-[1.5] text-site-soft-gray sm:pb-24 lg:flex-row lg:items-center lg:justify-between"
+                class="flex flex-col gap-4 border-t border-white/10 py-6 text-[14px] leading-[1.5] text-site-soft-gray max-sm:pr-16 sm:pb-24 sm:max-lg:pr-20 lg:flex-row lg:items-center lg:justify-between"
             >
                 <p>{{ copyright }}</p>
                 <div
@@ -181,7 +181,7 @@ const columns = computed(() => [
                         loading="lazy"
                     />
                 </div>
-                <ul class="flex flex-wrap gap-x-7.5 gap-y-2">
+                <ul class="flex flex-wrap gap-x-5 gap-y-2 sm:gap-x-7.5">
                     <li v-for="item in menu('footer_legal')" :key="item.label">
                         <SiteLink
                             :href="item.href"
