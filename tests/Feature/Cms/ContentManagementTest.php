@@ -71,7 +71,7 @@ it('creates a post with clean HTML, tags, reading time and SEO', function () {
 
     $this->actingAs($this->admin)->post(route('admin.blog.posts.store'), [
         'title' => 'Study in Canada',
-        'content' => '<p>Hello <script>alert(1)</script><a href="javascript:alert(1)">x</a> <a href="https://rtl.test">y</a></p>'.str_repeat('<p>word word word word</p>', 120),
+        'content' => '<p>Hello <script>alert(1)</script><a href="javascript:alert(1)">x</a> <a href="https://rtl.test">y</a></p><table><thead><tr><th onclick="alert(1)">Fee</th><th>Amount</th></tr></thead><tbody><tr><td>Tuition</td><td>$1,500</td></tr></tbody></table>'.str_repeat('<p>word word word word</p>', 120),
         'featured_image_id' => $image->id,
         'tags' => ['Canada', 'canada', 'Visas'],
         'status' => 'published',
@@ -80,7 +80,7 @@ it('creates a post with clean HTML, tags, reading time and SEO', function () {
 
     $post = BlogPost::sole();
     expect($post->slug)->toBe('study-in-canada')
-        ->and($post->content)->not->toContain('<script')->not->toContain('javascript:')->toContain('rel="noopener noreferrer"')
+        ->and($post->content)->not->toContain('<script')->not->toContain('javascript:')->not->toContain('onclick')->toContain('rel="noopener noreferrer"')->toContain('<table>')->toContain('<td>Tuition</td>')
         ->and($post->excerpt)->not->toBeEmpty()
         ->and($post->reading_minutes)->toBe(3)
         ->and($post->isLive())->toBeTrue()

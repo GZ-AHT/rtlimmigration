@@ -17,6 +17,7 @@
         "@lucide/vue": "^1.17.0",
         "@primeuix/themes": "2.0.3",
         "@tiptap/extension-image": "^3.34.0",
+        "@tiptap/extension-table": "3.34.0",
         "@tiptap/pm": "^3.34.0",
         "@tiptap/starter-kit": "^3.34.0",
         "@tiptap/vue-3": "^3.34.0",
