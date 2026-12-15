@@ -10,7 +10,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -52,7 +51,7 @@ class MediaController extends Controller
             ->when($missingAlt, fn (Builder $q) => $q->where('mime_type', 'like', 'image/%')->where(fn (Builder $q) => $q->whereNull('alt')->orWhere('alt', '')))
             ->when($kind === 'image', fn (Builder $q) => $q->where('mime_type', 'like', 'image/%'))
             ->when($kind === 'document', fn (Builder $q) => $q->where('mime_type', 'application/pdf'))
-            ->when($search !== '', fn (Builder $q) => $q->where(fn (Builder $q) => $q->where('original_name', 'like', '%'.addcslashes($search, '%_\\').'%')->orWhere('alt', 'like', '%'.addcslashes($search, '%_\\').'%')))
+            ->when($search !== '', fn (Builder $q) => $q->where(fn (Builder $q) => $q->where('original_name', 'like', '%'.addcslashes($search, '%_\\').'%')->orWhere('slug', 'like', '%'.addcslashes($search, '%_\\').'%')->orWhere('alt', 'like', '%'.addcslashes($search, '%_\\').'%')))
             ->latest('id')
             ->paginate($request->wantsJson() ? 24 : 36)
             ->withQueryString();
@@ -107,10 +106,13 @@ class MediaController extends Controller
         $size = $isVideo || $isPdf ? [null, null] : (@getimagesize($file->getRealPath()) ?: [null, null]);
         $path = $file->storeAs('media/'.now()->format('Y/m'), Str::random(32).'.'.$file->extension(), 'public');
 
+        $originalName = Str::limit(basename($file->getClientOriginalName()), 180, '');
+
         $media = Media::create([
             'disk' => 'public',
             'path' => (string) $path,
-            'original_name' => Str::limit(basename($file->getClientOriginalName()), 180, ''),
+            'original_name' => $originalName,
+            'slug' => Media::makeUniqueSlug($originalName, (string) $path),
             'mime_type' => (string) $file->getMimeType(),
             'size' => (int) $file->getSize(),
             'width' => $size[0],
@@ -145,15 +147,11 @@ class MediaController extends Controller
         }
 
         if (array_key_exists('name', $data)) {
-            [$originalName, $stem, $ext] = $this->normalizeFileName($media, (string) $data['name']);
+            $originalName = $this->normalizeFileName($media, (string) $data['name']);
             $updates['original_name'] = $originalName;
 
             if ($request->boolean('rename_file')) {
-                $newPath = $this->renameStoredFile($media, $stem, $ext);
-
-                if ($newPath !== null) {
-                    $updates['path'] = $newPath;
-                }
+                $updates['slug'] = Media::makeUniqueSlug($originalName, $media->path, $media->id);
             }
         }
 
@@ -167,10 +165,8 @@ class MediaController extends Controller
     /**
      * Keep the real file extension intact when renaming so a PDF or image
      * never loses or changes its extension by mistake.
-     *
-     * @return array{0: string, 1: string, 2: string} [full original_name, clean stem, lowercase extension]
      */
-    private function normalizeFileName(Media $media, string $rawName): array
+    private function normalizeFileName(Media $media, string $rawName): string
     {
         $ext = strtolower(pathinfo($media->path, PATHINFO_EXTENSION));
 
@@ -198,37 +194,7 @@ class MediaController extends Controller
             throw ValidationException::withMessages(['name' => __('Please enter a valid file name.')]);
         }
 
-        return [$stem.$suffix, $stem, $ext];
-    }
-
-    private function renameStoredFile(Media $media, string $stem, string $ext): ?string
-    {
-        $disk = Storage::disk($media->disk);
-
-        if (! $disk->exists($media->path)) {
-            return null;
-        }
-
-        $dir = pathinfo($media->path, PATHINFO_DIRNAME);
-        $dir = ($dir === '' || $dir === '.') ? 'media/'.now()->format('Y/m') : $dir;
-
-        $slug = Str::slug($stem) ?: 'file-'.$media->id;
-        $slug = Str::limit($slug, 120, '');
-        $dotExt = $ext !== '' ? '.'.$ext : '';
-        $candidate = "{$dir}/{$slug}{$dotExt}";
-
-        if ($candidate === $media->path) {
-            return $candidate;
-        }
-
-        $counter = 2;
-
-        while ($disk->exists($candidate)) {
-            $candidate = "{$dir}/{$slug}-{$counter}{$dotExt}";
-            $counter++;
-        }
-
-        return $disk->move($media->path, $candidate) ? $candidate : null;
+        return $stem.$suffix;
     }
 
     /**

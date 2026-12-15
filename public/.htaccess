@@ -5,6 +5,9 @@
 
     RewriteEngine On
 
+    # Route /storage/media/* through Laravel instead of serving directly from public/storage
+    RewriteRule ^storage/media(?:/|$) index.php [L]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

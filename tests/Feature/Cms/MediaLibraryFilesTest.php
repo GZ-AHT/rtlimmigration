@@ -54,6 +54,10 @@ it('renames a PDF display name while preserving its extension and link', functio
     $this->postJson(route('admin.media.store'), ['file' => realPdf('scan_01.pdf')])->assertCreated();
     $media = Media::sole();
     $originalPath = $media->path;
+    $originalUrl = $media->url();
+
+    expect($originalUrl)->toEndWith('/media/scan-01.pdf')
+        ->and($originalUrl)->not->toContain('/storage/media/');
 
     $this->patchJson(route('admin.media.update', $media), [
         'name' => 'Australia Visa Guide 2026',
@@ -61,14 +65,14 @@ it('renames a PDF display name while preserving its extension and link', functio
     ])->assertOk()->assertJson([
         'name' => 'Australia Visa Guide 2026.pdf',
         'alt' => 'Student checklist',
-        'url' => Storage::disk('public')->url($originalPath),
+        'url' => $originalUrl,
     ]);
 
     expect($media->fresh()->path)->toBe($originalPath);
     Storage::disk('public')->assertExists($originalPath);
 });
 
-it('updates the stored file URL when rename_file is checked and avoids collisions', function () {
+it('updates the clean media URL when rename_file is checked without changing storage path', function () {
     $this->postJson(route('admin.media.store'), ['file' => realPdf('first.pdf')])->assertCreated();
     $first = Media::latest('id')->first();
     $oldFirstPath = $first->path;
@@ -80,8 +84,9 @@ it('updates the stored file URL when rename_file is checked and avoids collision
 
     $first->refresh();
     expect($first->original_name)->toBe('Study Guide.pdf')
-        ->and($first->path)->toEndWith('/study-guide.pdf');
-    Storage::disk('public')->assertMissing($oldFirstPath);
+        ->and($first->slug)->toBe('study-guide.pdf')
+        ->and($first->url())->toEndWith('/media/study-guide.pdf')
+        ->and($first->path)->toBe($oldFirstPath);
     Storage::disk('public')->assertExists($first->path);
 
     $this->postJson(route('admin.media.store'), ['file' => realPdf('second.pdf')])->assertCreated();
@@ -94,8 +99,27 @@ it('updates the stored file URL when rename_file is checked and avoids collision
 
     $second->refresh();
     expect($second->original_name)->toBe('Study Guide.pdf')
-        ->and($second->path)->toEndWith('/study-guide-2.pdf');
+        ->and($second->slug)->toBe('study-guide-2.pdf')
+        ->and($second->url())->toEndWith('/media/study-guide-2.pdf');
     Storage::disk('public')->assertExists($second->path);
+});
+
+it('serves media via clean URLs and redirects legacy storage links without exposing direct paths', function () {
+    $this->postJson(route('admin.media.store'), ['file' => realPdf('Brochure 2026.pdf')])->assertCreated();
+    $media = Media::sole();
+
+    $response = $this->get('/media/'.$media->slug);
+    $response->assertOk()
+        ->assertHeader('Content-Type', 'application/pdf')
+        ->assertHeader('X-Content-Type-Options', 'nosniff');
+
+    $legacySubpath = substr($media->path, strlen('media/'));
+    $this->get('/storage/media/'.$legacySubpath)
+        ->assertRedirect($media->url())
+        ->assertStatus(301);
+
+    $this->get('/storage/media/2026/12/non-existent.pdf')->assertNotFound();
+    $this->get('/storage/media/../.env')->assertNotFound();
 });
 
 it('refuses an empty or extension-only media name on rename', function () {
