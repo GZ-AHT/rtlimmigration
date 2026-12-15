@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import Image from '@tiptap/extension-image';
+import { TableKit } from '@tiptap/extension-table';
 import StarterKit from '@tiptap/starter-kit';
 import { EditorContent, useEditor } from '@tiptap/vue-3';
 import { onBeforeUnmount, ref, watch } from 'vue';
@@ -32,6 +33,11 @@ const editor = useEditor({
             },
         }),
         Image,
+        TableKit.configure({
+            table: {
+                resizable: false,
+            },
+        }),
     ],
     editorProps: {
         attributes: {
@@ -178,6 +184,17 @@ const tools: (Tool | 'sep')[] = [
         label: 'Divider',
         run: () => editor.value?.chain().focus().setHorizontalRule().run(),
     },
+    {
+        icon: 'table_chart',
+        label: 'Insert table',
+        run: () =>
+            editor.value
+                ?.chain()
+                .focus()
+                .insertTable({ rows: 3, cols: 3, withHeaderRow: true })
+                .run(),
+        active: () => !!editor.value?.isActive('table'),
+    },
     'sep',
     {
         icon: 'undo',
@@ -225,6 +242,48 @@ const tools: (Tool | 'sep')[] = [
                     <AppIcon :name="tool.icon" :size="18" />
                 </button>
             </template>
+        </div>
+        <div
+            v-if="editor?.isActive('table')"
+            class="flex flex-wrap items-center gap-1 border-b border-border bg-muted/25 px-2 py-1 text-[11px] font-medium"
+            role="toolbar"
+            aria-label="Table controls"
+        >
+            <button
+                type="button"
+                class="rounded px-2 py-0.5 text-foreground hover:bg-muted"
+                @click="editor.chain().focus().addRowAfter().run()"
+            >
+                + Row
+            </button>
+            <button
+                type="button"
+                class="rounded px-2 py-0.5 text-foreground hover:bg-muted"
+                @click="editor.chain().focus().deleteRow().run()"
+            >
+                − Row
+            </button>
+            <button
+                type="button"
+                class="rounded px-2 py-0.5 text-foreground hover:bg-muted"
+                @click="editor.chain().focus().addColumnAfter().run()"
+            >
+                + Column
+            </button>
+            <button
+                type="button"
+                class="rounded px-2 py-0.5 text-foreground hover:bg-muted"
+                @click="editor.chain().focus().deleteColumn().run()"
+            >
+                − Column
+            </button>
+            <button
+                type="button"
+                class="rounded px-2 py-0.5 text-danger hover:bg-muted"
+                @click="editor.chain().focus().deleteTable().run()"
+            >
+                Delete table
+            </button>
         </div>
         <EditorContent
             :editor="editor"
@@ -278,6 +337,28 @@ const tools: (Tool | 'sep')[] = [
 }
 .rte-content hr {
     border-color: var(--color-border);
+}
+.rte-content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.75em 0;
+    table-layout: fixed;
+    overflow: hidden;
+}
+.rte-content th,
+.rte-content td {
+    min-width: 1em;
+    border: 1px solid var(--color-border);
+    padding: 0.45em 0.65em;
+    vertical-align: top;
+    text-align: left;
+}
+.rte-content th {
+    background-color: var(--color-muted);
+    font-weight: 600;
+}
+.rte-content .selectedCell {
+    background-color: color-mix(in srgb, var(--color-primary) 10%, transparent);
 }
 .rte-content p.is-editor-empty:first-child::before {
     content: 'Start writing…';

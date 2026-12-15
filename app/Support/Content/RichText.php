@@ -27,7 +27,7 @@ class RichText
     /** Plain text for excerpts and search, from stored HTML. */
     public static function text(?string $html, int $limit = 0): string
     {
-        $text = trim((string) preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags(str_replace(['</p>', '<br>', '</li>', '</h2>', '</h3>'], ' ', (string) $html)), ENT_QUOTES | ENT_HTML5)));
+        $text = trim((string) preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags(str_replace(['</p>', '<br>', '</li>', '</h2>', '</h3>', '</h4>', '</td>', '</th>', '</tr>'], ' ', (string) $html)), ENT_QUOTES | ENT_HTML5)));
 
         return $limit > 0 ? (string) str($text)->limit($limit) : $text;
     }
@@ -54,6 +54,16 @@ class RichText
                 ->allowElement('ol')
                 ->allowElement('li')
                 ->allowElement('hr')
+                ->allowElement('table')
+                ->allowElement('thead')
+                ->allowElement('tbody')
+                ->allowElement('tfoot')
+                ->allowElement('tr')
+                ->allowElement('th', ['colspan', 'rowspan', 'scope'])
+                ->allowElement('td', ['colspan', 'rowspan'])
+                ->allowElement('caption')
+                ->allowElement('colgroup')
+                ->allowElement('col', ['span'])
                 ->allowElement('a', ['href', 'title', 'target', 'rel'])
                 ->allowElement('img', ['src', 'alt', 'width', 'height'])
                 ->allowLinkSchemes(['https', 'http', 'mailto', 'tel'])
