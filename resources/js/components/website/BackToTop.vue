@@ -43,23 +43,26 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <button
-        type="button"
-        aria-label="Back to top"
-        :tabindex="visible ? 0 : -1"
-        :aria-hidden="!visible"
-        class="group grid size-12 shrink-0 cursor-pointer place-items-center rounded-full border border-site-red/20 bg-white text-site-red shadow-[0_8px_22px_rgba(15,23,42,0.18)] transition-[opacity,transform,background-color,color] duration-300 hover:bg-site-red hover:text-white focus-visible:ring-4 focus-visible:ring-site-red/30 focus-visible:outline-none active:scale-90 motion-reduce:transition-none"
-        :class="
-            visible
-                ? 'pointer-events-auto translate-y-0 opacity-100'
-                : 'pointer-events-none translate-y-3 opacity-0'
-        "
-        @click="toTop"
+    <Transition
+        enter-active-class="transition duration-300 ease-out motion-reduce:transition-none"
+        enter-from-class="translate-y-3 opacity-0"
+        enter-to-class="translate-y-0 opacity-100"
+        leave-active-class="transition duration-200 ease-in motion-reduce:transition-none"
+        leave-from-class="translate-y-0 opacity-100"
+        leave-to-class="translate-y-3 opacity-0"
     >
-        <AppIcon
-            name="keyboard_double_arrow_up"
-            :size="26"
-            class="transition-transform duration-300 group-hover:-translate-y-0.5 motion-reduce:transition-none"
-        />
-    </button>
+        <button
+            v-if="visible"
+            type="button"
+            aria-label="Back to top"
+            class="group pointer-events-auto grid size-12 shrink-0 cursor-pointer place-items-center rounded-full border border-site-red/20 bg-white text-site-red shadow-[0_8px_22px_rgba(15,23,42,0.18)] transition-[transform,background-color,color] duration-300 hover:bg-site-red hover:text-white focus-visible:ring-4 focus-visible:ring-site-red/30 focus-visible:outline-none active:scale-90 motion-reduce:transition-none sm:size-[54px]"
+            @click="toTop"
+        >
+            <AppIcon
+                name="keyboard_double_arrow_up"
+                :size="26"
+                class="transition-transform duration-300 group-hover:-translate-y-0.5 motion-reduce:transition-none"
+            />
+        </button>
+    </Transition>
 </template>

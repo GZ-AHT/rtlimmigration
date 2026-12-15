@@ -233,7 +233,7 @@ watch(enabled, (value) => {
             aria-modal="false"
             aria-labelledby="chat-popup-heading"
             tabindex="-1"
-            class="fixed inset-0 z-50 flex flex-col bg-white outline-none sm:absolute sm:inset-auto sm:right-0 sm:bottom-[68px] sm:max-h-[min(640px,calc(100vh-120px))] sm:w-[380px] sm:rounded-[18px] sm:border sm:border-site-line sm:shadow-2xl"
+            class="fixed inset-0 z-50 flex flex-col bg-white outline-none sm:absolute sm:inset-auto sm:right-[calc(100%+14px)] sm:bottom-0 sm:max-h-[min(620px,calc(100vh-176px))] sm:w-[380px] sm:rounded-[18px] sm:border sm:border-site-line sm:shadow-2xl"
         >
             <div
                 class="flex items-center justify-between gap-3 bg-site-red px-4 py-3 text-white sm:rounded-t-[18px]"
