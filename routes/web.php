@@ -15,6 +15,7 @@ use App\Http\Controllers\Website\BlogController;
 use App\Http\Controllers\Website\ConsultationController;
 use App\Http\Controllers\Website\EnquiryController;
 use App\Http\Controllers\Website\GuestChatController;
+use App\Http\Controllers\Website\MediaFileController;
 use App\Http\Controllers\Website\NewsletterController;
 use App\Http\Controllers\Website\PageController;
 use App\Http\Controllers\Website\PartnerApplicationController;
@@ -29,6 +30,9 @@ use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
+
+Route::get('media/{slug}', [MediaFileController::class, 'show'])->where('slug', '[A-Za-z0-9][A-Za-z0-9._-]*')->name('media.show');
+Route::get('storage/media/{path}', [MediaFileController::class, 'legacy'])->where('path', '.+')->name('media.legacy');
 
 // Public website (REQ §21, Figma RTLIMMIG). Pages are built in the CMS; a
 // catch-all for custom page slugs is registered last, at the end of this file.
