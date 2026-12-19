@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onClickOutside } from '@vueuse/core';
-import { computed, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { flag } from '@/lib/flag';
 
 /**
@@ -21,11 +21,13 @@ const props = withDefaults(
         placeholder?: string;
         id?: string;
         label?: string;
+        animateHint?: boolean;
     }>(),
     {
         placeholder: 'Search a country…',
         id: 'country-search',
         label: 'Destination country',
+        animateHint: true,
     },
 );
 const model = defineModel<string>({ default: '' });
@@ -36,6 +38,103 @@ const rootRef = ref<HTMLElement | null>(null);
 const inputRef = ref<HTMLInputElement | null>(null);
 const open = ref(false);
 const active = ref(0);
+const focused = ref(false);
+const mounted = ref(false);
+const reducedMotion = ref(false);
+const typedHint = ref('');
+
+let hintTimer: ReturnType<typeof setTimeout> | null = null;
+let phraseIndex = 0;
+let charIndex = 0;
+let deleting = false;
+
+const hints = computed(() => {
+    const sample =
+        props.countries.length >= 2
+            ? `Try "${props.countries[0].country}" or "${props.countries[1].country}"...`
+            : props.countries.length === 1
+              ? `Try "${props.countries[0].country}"...`
+              : 'Try Australia, Canada, or UK...';
+
+    return [
+        ...new Set(
+            [
+                'Type or select a destination...',
+                sample,
+                props.placeholder,
+            ].filter(Boolean),
+        ),
+    ];
+});
+
+const showAnimatedHint = computed(
+    () =>
+        mounted.value &&
+        props.animateHint &&
+        !reducedMotion.value &&
+        !focused.value &&
+        !query.value,
+);
+
+function stopTyping(): void {
+    if (hintTimer !== null) {
+        clearTimeout(hintTimer);
+        hintTimer = null;
+    }
+}
+
+function tickTyping(): void {
+    if (!showAnimatedHint.value || !hints.value.length) {
+        return;
+    }
+
+    const current = hints.value[phraseIndex % hints.value.length];
+    let delay = 55;
+
+    if (!deleting) {
+        charIndex = Math.min(charIndex + 1, current.length);
+        typedHint.value = current.slice(0, charIndex);
+
+        if (charIndex >= current.length) {
+            deleting = true;
+            delay = 1800;
+        }
+    } else {
+        charIndex = Math.max(charIndex - 1, 0);
+        typedHint.value = current.slice(0, charIndex);
+        delay = 26;
+
+        if (charIndex === 0) {
+            deleting = false;
+            phraseIndex = (phraseIndex + 1) % hints.value.length;
+            delay = 320;
+        }
+    }
+
+    hintTimer = setTimeout(tickTyping, delay);
+}
+
+watch(showAnimatedHint, (activeHint) => {
+    stopTyping();
+
+    if (activeHint) {
+        charIndex = 0;
+        deleting = false;
+        typedHint.value = '';
+        hintTimer = setTimeout(tickTyping, 280);
+    } else {
+        typedHint.value = '';
+    }
+});
+
+onMounted(() => {
+    reducedMotion.value =
+        typeof window !== 'undefined' &&
+        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    mounted.value = true;
+});
+
+onBeforeUnmount(stopTyping);
 const selected = computed(
     () => props.countries.find((c) => c.slug === model.value) ?? null,
 );
@@ -127,7 +226,7 @@ function key(event: KeyboardEvent): void {
             type="text"
             role="combobox"
             autocomplete="off"
-            :placeholder="placeholder"
+            :placeholder="showAnimatedHint ? '' : placeholder"
             :aria-expanded="open"
             :aria-controls="`${id}-list`"
             :aria-activedescendant="
@@ -142,9 +241,29 @@ function key(event: KeyboardEvent): void {
                 query ? 'pr-18' : 'pr-10',
             ]"
             @input="typed"
-            @focus="open = true"
+            @focus="
+                focused = true;
+                open = true;
+            "
+            @blur="focused = false"
             @keydown="key"
         />
+
+        <!-- Animated typewriter prompt so visitors know they can type or select -->
+        <div
+            v-if="showAnimatedHint"
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-y-0 right-10 left-3.5 flex items-center overflow-hidden select-none sm:right-11 sm:left-4"
+        >
+            <span
+                class="inline-flex max-w-full items-center text-base text-site-muted sm:text-[15px]"
+            >
+                <span class="truncate">{{ typedHint }}</span>
+                <span
+                    class="rtl-caret ml-0.5 inline-block h-[18px] w-[2px] shrink-0 rounded-full bg-site-red"
+                />
+            </span>
+        </div>
 
         <!-- Clear input button (shows whenever query is present) -->
         <button
@@ -248,3 +367,26 @@ function key(event: KeyboardEvent): void {
         </Transition>
     </div>
 </template>
+
+<style scoped>
+@keyframes rtl-caret-blink {
+    0%,
+    49% {
+        opacity: 1;
+    }
+    50%,
+    100% {
+        opacity: 0;
+    }
+}
+
+.rtl-caret {
+    animation: rtl-caret-blink 1s step-end infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rtl-caret {
+        animation: none;
+    }
+}
+</style>
