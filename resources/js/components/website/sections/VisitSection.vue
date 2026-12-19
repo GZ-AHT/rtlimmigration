@@ -24,8 +24,10 @@ defineProps<{
 
 <template>
     <div class="site-container">
-        <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_744px] lg:gap-10">
-            <div class="lg:pt-1">
+        <div
+            class="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:items-stretch lg:gap-10 xl:grid-cols-[minmax(0,1fr)_744px]"
+        >
+            <div class="min-w-0 lg:pt-1">
                 <p v-if="data.eyebrow" class="site-eyebrow">
                     {{ data.eyebrow }}
                 </p>
@@ -36,7 +38,7 @@ defineProps<{
                 </h2>
                 <p
                     v-if="records?.address"
-                    class="mt-5 inline-flex items-start gap-2 text-[17px] leading-6 font-semibold text-site-ink lg:mt-3.75"
+                    class="mt-5 inline-flex items-start gap-2.5 text-[17px] leading-6 font-semibold text-site-ink lg:mt-4.5"
                 >
                     <AppIcon
                         name="location_on"
@@ -47,13 +49,13 @@ defineProps<{
                 </p>
                 <p
                     v-if="data.note"
-                    class="mt-1.25 text-[14px] leading-5 text-site-muted"
+                    class="mt-1.5 text-[14px] leading-5 text-site-muted"
                 >
                     {{ data.note }}
                 </p>
             </div>
             <div
-                class="relative h-60 overflow-hidden rounded-2xl bg-site-line lg:h-50"
+                class="relative h-64 min-w-0 overflow-hidden rounded-[20px] border border-site-line bg-site-surface shadow-[0_14px_34px_rgba(15,23,42,0.08)] sm:h-80 lg:h-full lg:min-h-[300px]"
             >
                 <iframe
                     v-if="records?.embed"
@@ -68,7 +70,7 @@ defineProps<{
                     :href="records.map_url"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="absolute top-4 left-4 flex h-13 items-center gap-2.5 rounded-site-btn bg-white px-4 text-[15px] font-semibold text-site-red shadow-sm hover:underline sm:w-62"
+                    class="absolute top-3 left-3 flex h-11 items-center gap-2.5 rounded-site-btn border border-site-line/80 bg-white/95 px-4 text-[14px] font-semibold text-site-red shadow-[0_8px_20px_rgba(15,23,42,0.12)] backdrop-blur-sm transition hover:bg-white sm:top-4 sm:left-4 sm:h-12 sm:min-w-[232px] sm:text-[15px]"
                 >
                     <AppIcon
                         name="map"
@@ -83,7 +85,10 @@ defineProps<{
             </div>
         </div>
 
-        <div v-if="data.tips.length || data.tips_title" class="mt-8 lg:mt-3.75">
+        <div
+            v-if="data.tips.length || data.tips_title"
+            class="mt-8 border-t border-site-line/70 pt-7 lg:mt-9 lg:pt-8"
+        >
             <p
                 v-if="data.tips_title"
                 class="text-[11px] leading-3.5 font-semibold text-site-red uppercase"
