@@ -258,10 +258,18 @@ const err = (k: string) =>
                         </p>
                         <button
                             type="button"
-                            class="mt-6 flex h-[54px] w-full items-center justify-center gap-2.5 rounded-site-btn bg-site-red text-[15px] font-semibold hover:bg-site-red-dark"
+                            class="rtl-start-btn group relative mt-6 flex h-[54px] w-full cursor-pointer items-center justify-center gap-2.5 overflow-hidden rounded-site-btn bg-site-red text-[15px] font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:bg-site-red-dark focus-visible:ring-4 focus-visible:ring-site-red/40 focus-visible:outline-none active:scale-[0.98]"
                             @click="starting = true"
                         >
-                            Start Assessment <SiteArrow glyph="→" />
+                            <span
+                                class="rtl-start-sheen pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/30 to-transparent"
+                                aria-hidden="true"
+                            />
+                            <span class="relative z-10">Start Assessment</span>
+                            <SiteArrow
+                                glyph="→"
+                                class="rtl-start-arrow relative z-10 transition-transform duration-200 group-hover:translate-x-1"
+                            />
                         </button>
                     </template>
                     <form v-else novalidate @submit.prevent="begin">
@@ -374,3 +382,63 @@ const err = (k: string) =>
         </div>
     </section>
 </template>
+
+<style scoped>
+@keyframes rtl-start-glow {
+    0%,
+    100% {
+        box-shadow:
+            0 0 0 0 rgb(219 30 37 / 0.55),
+            0 10px 24px -8px rgb(219 30 37 / 0.55);
+    }
+    60% {
+        box-shadow:
+            0 0 0 10px rgb(219 30 37 / 0),
+            0 14px 30px -6px rgb(219 30 37 / 0.7);
+    }
+}
+
+@keyframes rtl-start-sheen {
+    0%,
+    55% {
+        transform: translateX(-140%) skewX(-12deg);
+    }
+    100% {
+        transform: translateX(440%) skewX(-12deg);
+    }
+}
+
+@keyframes rtl-start-arrow {
+    0%,
+    100% {
+        transform: translateX(0);
+    }
+    50% {
+        transform: translateX(4px);
+    }
+}
+
+.rtl-start-btn {
+    animation: rtl-start-glow 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.rtl-start-sheen {
+    animation: rtl-start-sheen 3.2s ease-in-out infinite;
+}
+
+.rtl-start-arrow {
+    animation: rtl-start-arrow 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rtl-start-btn,
+    .rtl-start-sheen,
+    .rtl-start-arrow {
+        animation: none;
+    }
+
+    .rtl-start-sheen {
+        display: none;
+    }
+}
+</style>
