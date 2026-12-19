@@ -125,6 +125,42 @@ it('lists posts by state and moves them to and from the trash', function () {
     expect(BlogPost::count())->toBe(2);
 });
 
+it('performs bulk publish, draft, feature, trash, restore and permanent delete on blog posts', function () {
+    $a = BlogPost::create(['title' => 'First', 'slug' => 'first', 'content' => '<p>1</p>', 'status' => PublishStatus::Draft]);
+    $b = BlogPost::create(['title' => 'Second', 'slug' => 'second', 'content' => '<p>2</p>', 'status' => PublishStatus::Draft]);
+    $writer = writer();
+
+    $this->actingAs($writer)
+        ->post(route('admin.blog.posts.bulk'), ['action' => 'publish', 'ids' => [$a->id, $b->id]])
+        ->assertForbidden();
+
+    $this->actingAs($this->admin)
+        ->post(route('admin.blog.posts.bulk'), ['action' => 'publish', 'ids' => [$a->id, $b->id]])
+        ->assertRedirect();
+    expect(BlogPost::live()->count())->toBe(2);
+
+    $this->post(route('admin.blog.posts.bulk'), ['action' => 'feature', 'ids' => [$a->id]])->assertRedirect();
+    expect($a->fresh()->is_featured)->toBeTrue()->and($b->fresh()->is_featured)->toBeFalse();
+
+    $this->post(route('admin.blog.posts.bulk'), ['action' => 'unfeature', 'ids' => [$a->id]])->assertRedirect();
+    expect($a->fresh()->is_featured)->toBeFalse();
+
+    $this->post(route('admin.blog.posts.bulk'), ['action' => 'draft', 'ids' => [$b->id]])->assertRedirect();
+    expect($b->fresh()->status)->toBe(PublishStatus::Draft);
+
+    $this->actingAs($writer)
+        ->post(route('admin.blog.posts.bulk'), ['action' => 'trash', 'ids' => [$a->id, $b->id]])
+        ->assertRedirect();
+    expect(BlogPost::count())->toBe(0)
+        ->and(BlogPost::onlyTrashed()->count())->toBe(2);
+
+    $this->post(route('admin.blog.posts.bulk'), ['action' => 'restore', 'ids' => [$a->id]])->assertRedirect();
+    expect(BlogPost::count())->toBe(1);
+
+    $this->post(route('admin.blog.posts.bulk'), ['action' => 'force_delete', 'ids' => [$b->id]])->assertRedirect();
+    expect(BlogPost::withTrashed()->count())->toBe(1);
+});
+
 it('moderates comments only with publish rights', function () {
     $post = BlogPost::create(['title' => 'A', 'slug' => 'a', 'content' => 'x', 'status' => PublishStatus::Published, 'published_at' => now()]);
     $comment = BlogComment::create(['blog_post_id' => $post->id, 'name' => 'Rafi', 'email' => 'r@example.com', 'body' => 'Thanks', 'status' => CommentStatus::Pending]);

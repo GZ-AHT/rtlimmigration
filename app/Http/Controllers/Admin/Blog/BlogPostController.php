@@ -151,6 +151,90 @@ class BlogPostController extends Controller
         return back();
     }
 
+    public function bulk(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'action' => ['required', Rule::in(['publish', 'draft', 'feature', 'unfeature', 'trash', 'restore', 'force_delete'])],
+            'ids' => ['required', 'array', 'min:1', 'max:200'],
+            'ids.*' => ['integer'],
+        ]);
+
+        $action = $data['action'];
+        $ids = $data['ids'];
+
+        if (in_array($action, ['publish', 'draft', 'feature', 'unfeature'], true)) {
+            Gate::authorize('blog.publish');
+        } else {
+            Gate::authorize('blog.manage');
+        }
+
+        $count = DB::transaction(function () use ($action, $ids): int {
+            if ($action === 'publish') {
+                $posts = BlogPost::query()->whereKey($ids)->get();
+                $now = now();
+                foreach ($posts as $post) {
+                    $post->status = PublishStatus::Published;
+                    $post->published_at ??= $now;
+                    $post->save();
+                }
+
+                return $posts->count();
+            }
+
+            if ($action === 'draft') {
+                return BlogPost::query()->whereKey($ids)->update([
+                    'status' => PublishStatus::Draft->value,
+                    'published_at' => null,
+                ]);
+            }
+
+            if ($action === 'feature' || $action === 'unfeature') {
+                return BlogPost::query()->whereKey($ids)->update([
+                    'is_featured' => $action === 'feature',
+                ]);
+            }
+
+            if ($action === 'trash') {
+                return BlogPost::query()->whereKey($ids)->get()->each->delete()->count();
+            }
+
+            if ($action === 'restore') {
+                return BlogPost::onlyTrashed()->whereKey($ids)->get()->each->restore()->count();
+            }
+
+            $trashed = BlogPost::onlyTrashed()->whereKey($ids)->get();
+            foreach ($trashed as $post) {
+                $post->seo()->delete();
+                $post->forceDelete();
+            }
+
+            return $trashed->count();
+        });
+
+        if (in_array($action, ['trash', 'restore', 'force_delete'], true) && $count > 0) {
+            $label = match ($action) {
+                'trash' => 'Blog posts moved to trash',
+                'restore' => 'Blog posts restored',
+                default => 'Blog posts permanently deleted',
+            };
+            activity('blog')->causedBy($request->user())->withProperties(['count' => $count, 'ids' => $ids])->log($label);
+        }
+
+        $message = match ($action) {
+            'publish' => trans_choice(':count post published.|:count posts published.', $count, ['count' => $count]),
+            'draft' => trans_choice(':count post moved to drafts.|:count posts moved to drafts.', $count, ['count' => $count]),
+            'feature' => trans_choice(':count post featured.|:count posts featured.', $count, ['count' => $count]),
+            'unfeature' => trans_choice(':count post unfeatured.|:count posts unfeatured.', $count, ['count' => $count]),
+            'trash' => trans_choice(':count post moved to trash.|:count posts moved to trash.', $count, ['count' => $count]),
+            'restore' => trans_choice(':count post restored.|:count posts restored.', $count, ['count' => $count]),
+            default => trans_choice(':count post permanently deleted.|:count posts permanently deleted.', $count, ['count' => $count]),
+        };
+
+        $this->toast(['type' => 'success', 'message' => $message]);
+
+        return back();
+    }
+
     /**
      * @param  Builder<BlogPost>  $query
      * @return Builder<BlogPost>

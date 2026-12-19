@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { toast } from 'vue-sonner';
 import AppIcon from '@/components/panel/AppIcon.vue';
+import ConfirmDialog from '@/components/panel/ConfirmDialog.vue';
 import DataTable from '@/components/panel/DataTable.vue';
 import PageHeader from '@/components/panel/PageHeader.vue';
 import PanelCard from '@/components/panel/PanelCard.vue';
@@ -12,9 +13,11 @@ import StatusBadge from '@/components/panel/StatusBadge.vue';
 import TablePagination from '@/components/panel/TablePagination.vue';
 import TableToolbar from '@/components/panel/TableToolbar.vue';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { useFilters } from '@/composables/useFilters';
 import { formatDate, relativeTime } from '@/lib/format';
 import {
+    bulk,
     create,
     edit,
     feature,
@@ -73,7 +76,10 @@ const tabs = computed(() =>
     ].map(([key, label]) => ({ key, label, count: props.counts[key] ?? 0 })),
 );
 
-const columns: TableColumn<PostRow>[] = [
+const canBulk = computed(() => props.can.manage || props.can.publish);
+
+const columns = computed<TableColumn<PostRow>[]>(() => [
+    ...(canBulk.value ? [{ key: 'select', label: '', class: 'w-10' }] : []),
     { key: 'title', label: 'Post' },
     { key: 'state', label: 'Status' },
     { key: 'author', label: 'Author', hideBelow: 'lg' },
@@ -83,10 +89,70 @@ const columns: TableColumn<PostRow>[] = [
         hideBelow: 'md',
         format: (r) => relativeTime(r.updated_at),
     },
-];
+]);
+
+type BulkAction =
+    | 'publish'
+    | 'draft'
+    | 'feature'
+    | 'unfeature'
+    | 'trash'
+    | 'restore'
+    | 'force_delete';
+
+const selected = ref<number[]>([]);
+const confirmAction = ref<'trash' | 'force_delete' | null>(null);
+const busy = ref(false);
+
+const pageIds = computed(() => props.posts.data.map((p) => p.id));
+const allSelected = computed(
+    () =>
+        pageIds.value.length > 0 &&
+        pageIds.value.every((id) => selected.value.includes(id)),
+);
+
+watch(pageIds, (ids) => {
+    selected.value = selected.value.filter((id) => ids.includes(id));
+});
+
+function toggle(id: number, on: boolean): void {
+    selected.value = on
+        ? [...new Set([...selected.value, id])]
+        : selected.value.filter((v) => v !== id);
+}
+
+function toggleAll(on: boolean): void {
+    selected.value = on ? [...pageIds.value] : [];
+}
 
 const onError = (e: Record<string, string>) =>
     toast.error(Object.values(e)[0] ?? 'Something went wrong.');
+
+function runBulk(action: BulkAction): void {
+    const ids = [...selected.value];
+    if (!ids.length || busy.value) {
+        return;
+    }
+
+    router.post(
+        bulk().url,
+        { action, ids },
+        {
+            preserveScroll: true,
+            onStart: () => (busy.value = true),
+            onSuccess: () => {
+                selected.value = selected.value.filter(
+                    (id) => !ids.includes(id),
+                );
+            },
+            onError,
+            onFinish: () => {
+                busy.value = false;
+                confirmAction.value = null;
+            },
+        },
+    );
+}
 </script>
 
 <template>
@@ -138,6 +204,105 @@ const onError = (e: Record<string, string>) =>
                 >
             </template>
         </TableToolbar>
+        <div
+            v-if="canBulk && posts.data.length"
+            class="flex flex-wrap items-center gap-2 border-b border-border px-[18px] py-2.5 text-[13px]"
+        >
+            <label class="flex cursor-pointer items-center gap-2">
+                <Checkbox
+                    :model-value="allSelected"
+                    aria-label="Select all posts on this page"
+                    @update:model-value="(v) => toggleAll(v === true)"
+                />
+                <span>{{
+                    selected.length
+                        ? `${selected.length} selected`
+                        : 'Select all'
+                }}</span>
+            </label>
+            <Button
+                v-if="selected.length"
+                variant="ghost"
+                size="sm"
+                :disabled="busy"
+                @click="toggleAll(false)"
+            >
+                Clear
+            </Button>
+            <div
+                v-if="selected.length"
+                class="flex flex-wrap items-center gap-1.5 sm:ml-auto"
+            >
+                <template v-if="tab === 'trash'">
+                    <Button
+                        v-if="can.manage"
+                        variant="outline"
+                        size="sm"
+                        :disabled="busy"
+                        @click="runBulk('restore')"
+                    >
+                        <AppIcon name="restore" :size="15" /> Restore
+                    </Button>
+                    <Button
+                        v-if="can.manage"
+                        variant="outline"
+                        size="sm"
+                        class="text-danger hover:text-danger"
+                        :disabled="busy"
+                        @click="confirmAction = 'force_delete'"
+                    >
+                        <AppIcon name="delete_forever" :size="15" /> Delete
+                        permanently
+                    </Button>
+                </template>
+                <template v-else>
+                    <template v-if="can.publish">
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            :disabled="busy"
+                            @click="runBulk('publish')"
+                        >
+                            <AppIcon name="publish" :size="15" /> Publish
+                        </Button>
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            :disabled="busy"
+                            @click="runBulk('draft')"
+                        >
+                            <AppIcon name="edit_note" :size="15" /> Draft
+                        </Button>
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            :disabled="busy"
+                            @click="runBulk('feature')"
+                        >
+                            <AppIcon name="star" :size="15" /> Feature
+                        </Button>
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            :disabled="busy"
+                            @click="runBulk('unfeature')"
+                        >
+                            <AppIcon name="star_border" :size="15" /> Unfeature
+                        </Button>
+                    </template>
+                    <Button
+                        v-if="can.manage"
+                        variant="outline"
+                        size="sm"
+                        class="text-danger hover:text-danger"
+                        :disabled="busy"
+                        @click="confirmAction = 'trash'"
+                    >
+                        <AppIcon name="delete" :size="15" /> Move to trash
+                    </Button>
+                </template>
+            </div>
+        </div>
         <DataTable
             :columns="columns"
             :rows="posts.data"
@@ -145,6 +310,13 @@ const onError = (e: Record<string, string>) =>
             empty-title="No posts here"
             empty-icon="article"
         >
+            <template #cell-select="{ row }">
+                <Checkbox
+                    :model-value="selected.includes(row.id)"
+                    :aria-label="`Select ${row.title}`"
+                    @update:model-value="(v) => toggle(row.id, v === true)"
+                />
+            </template>
             <template #cell-title="{ row }">
                 <div class="flex items-center gap-3">
                     <img
@@ -249,4 +421,27 @@ const onError = (e: Record<string, string>) =>
         </DataTable>
         <TablePagination v-if="posts.last_page > 1" :meta="posts" />
     </PanelCard>
+
+    <ConfirmDialog
+        :open="confirmAction !== null"
+        :title="
+            confirmAction === 'force_delete'
+                ? `Delete ${selected.length} ${selected.length === 1 ? 'post' : 'posts'} permanently?`
+                : `Move ${selected.length} ${selected.length === 1 ? 'post' : 'posts'} to trash?`
+        "
+        :description="
+            confirmAction === 'force_delete'
+                ? 'Selected posts, their comments, and SEO metadata will be permanently removed and cannot be undone.'
+                : 'Selected posts will move to trash and disappear from the website. You can restore them later from the Trash tab.'
+        "
+        :confirm-label="
+            confirmAction === 'force_delete'
+                ? 'Delete permanently'
+                : 'Move to trash'
+        "
+        destructive
+        :loading="busy"
+        @update:open="(v) => !v && (confirmAction = null)"
+        @confirm="confirmAction && runBulk(confirmAction)"
+    />
 </template>
