@@ -169,6 +169,7 @@ Route::middleware(['auth', 'verified', 'can:'.Area::Admin->accessPermission()])
             Route::get('posts', [Admin\Blog\BlogPostController::class, 'index'])->name('posts.index');
             Route::get('posts/create', [Admin\Blog\BlogPostController::class, 'create'])->name('posts.create');
             Route::post('posts', [Admin\Blog\BlogPostController::class, 'store'])->name('posts.store');
+            Route::post('posts/bulk', [Admin\Blog\BlogPostController::class, 'bulk'])->name('posts.bulk');
             Route::get('posts/{post}/edit', [Admin\Blog\BlogPostController::class, 'edit'])->name('posts.edit');
             Route::put('posts/{post}', [Admin\Blog\BlogPostController::class, 'update'])->name('posts.update');
             Route::patch('posts/{post}/feature', [Admin\Blog\BlogPostController::class, 'feature'])->name('posts.feature');
