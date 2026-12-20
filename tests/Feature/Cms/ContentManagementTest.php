@@ -220,6 +220,16 @@ it('cleans page sections against the section types', function () {
                     'location' => 'Toronto',
                 ]],
             ]],
+            ['type' => 'country_slider', 'data' => [
+                'direction' => 'right',
+                'speed' => 6,
+                'pause_on_hover' => true,
+                'items' => [[
+                    'image' => $image->id,
+                    'name' => 'Australia',
+                    'url' => '/universities',
+                ]],
+            ]],
             ['type' => 'rich_text', 'data' => ['content' => '<p onclick="x()">Hi<iframe src="https://evil.test"></iframe></p>']],
             ['type' => 'evil', 'data' => []],
             ['type' => 'logos', 'data' => ['items' => [['image' => 99999, 'name' => 'Ghost']]]],
@@ -227,9 +237,9 @@ it('cleans page sections against the section types', function () {
     ])->assertRedirect();
 
     $page = Page::sole();
-    [$hero, $pageHero, $imageText, $stories, $text, $logos] = $page->sections;
+    [$hero, $pageHero, $imageText, $stories, $countrySlider, $text, $logos] = $page->sections;
 
-    expect($page->sections)->toHaveCount(6)
+    expect($page->sections)->toHaveCount(7)
         ->and($hero['data']['title'])->toBe('Big title')
         ->and($hero['data']['image'])->toBe($image->id)
         ->and($hero['data']['primary']['url'])->toBe('')
@@ -250,6 +260,9 @@ it('cleans page sections against the section types', function () {
         ->and($stories['data']['show_filters'])->toBeTrue()
         ->and($stories['data']['items'][0]['category'])->toBe('Canada')
         ->and($stories['data']['items'][0]['location'])->toBe('Toronto')
+        ->and($countrySlider['data']['direction'])->toBe('right')
+        ->and($countrySlider['data']['speed'])->toBe(6)
+        ->and($countrySlider['data']['items'][0]['name'])->toBe('Australia')
         ->and($text['data']['content'])->toBe('<p>Hi</p>')
         ->and($logos['data']['items'][0]['image'])->toBeNull();
 });

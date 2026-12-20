@@ -8,6 +8,7 @@ import BlogSection from './sections/BlogSection.vue';
 import ContactHeroSection from './sections/ContactHeroSection.vue';
 import ContactSection from './sections/ContactSection.vue';
 import CountriesSection from './sections/CountriesSection.vue';
+import CountrySliderSection from './sections/CountrySliderSection.vue';
 import CoursesSection from './sections/CoursesSection.vue';
 import CtaSection from './sections/CtaSection.vue';
 import FaqSection from './sections/FaqSection.vue';
@@ -59,6 +60,7 @@ const components: Record<string, Component> = {
     faq: FaqSection,
     universities: UniversitiesSection,
     countries: CountriesSection,
+    country_slider: CountrySliderSection,
     courses: CoursesSection,
     logos: LogosSection,
     newsletter: NewsletterSection,

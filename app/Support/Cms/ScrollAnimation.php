@@ -52,6 +52,7 @@ class ScrollAnimation
             'about' => ['label' => 'About us', 'elements' => $text, 'on' => true],
             'features' => ['label' => 'Why choose us', 'elements' => [...$text, 'body'], 'on' => true],
             'countries' => ['label' => 'Countries and destinations', 'elements' => [...$text, 'body'], 'on' => true],
+            'country_slider' => ['label' => 'Country slider', 'elements' => $text, 'on' => false],
             'testimonials' => ['label' => 'Testimonials', 'elements' => [...$text, 'body'], 'on' => true],
             'steps' => ['label' => 'How it works (steps)', 'elements' => ['body'], 'on' => true],
             'story' => ['label' => 'Our story', 'elements' => $text, 'on' => true],

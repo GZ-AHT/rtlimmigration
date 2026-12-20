@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import AppIcon from '@/components/panel/AppIcon.vue';
-import ArrowLink from '@/components/website/ArrowLink.vue';
 import NewsletterForm from '@/components/website/NewsletterForm.vue';
 import SocialIcons from '@/components/website/SocialIcons.vue';
 import SiteLink from '@/components/website/SiteLink.vue';
@@ -115,12 +114,6 @@ const columns = computed(() => [
                         {{ text('footer', 'description') }}
                     </p>
                     <SocialIcons />
-                    <ArrowLink
-                        href="/contact"
-                        tone="white"
-                        class="mt-5 text-[15px]"
-                        >Contact us</ArrowLink
-                    >
                 </div>
 
                 <div v-for="col in columns" :key="col.title">
