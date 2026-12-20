@@ -80,6 +80,7 @@ function saveOrder(next: Faq[]): void {
 }
 
 const editing = ref<Faq | null>(null);
+const editingNumber = ref<number | null>(null);
 const lastEditedId = ref<number | null>(null);
 const open = ref(false);
 const form = useForm({
@@ -92,14 +93,16 @@ const form = useForm({
 
 function openNew(): void {
     editing.value = null;
+    editingNumber.value = null;
     form.reset();
     form.faq_category_id = filter.value;
     form.clearErrors();
     open.value = true;
 }
 
-function openEdit(f: Faq): void {
+function openEdit(f: Faq, serial?: number): void {
     editing.value = f;
+    editingNumber.value = serial ?? null;
     Object.assign(form, {
         question: f.question,
         answer: f.answer,
@@ -228,7 +231,7 @@ function addCategory(): void {
                         <button
                             type="button"
                             class="tiny-action"
-                            @click="openEdit(item)"
+                            @click="openEdit(item, index + 1)"
                         >
                             Edit
                         </button>
@@ -287,7 +290,11 @@ function addCategory(): void {
         <DialogContent class="rounded-[14px] sm:max-w-[560px]">
             <DialogHeader
                 ><DialogTitle class="font-display text-xl font-extrabold">{{
-                    editing ? 'Edit question' : 'Add question'
+                    editing
+                        ? editingNumber
+                            ? `Edit question #${editingNumber}`
+                            : 'Edit question'
+                        : 'Add question'
                 }}</DialogTitle></DialogHeader
             >
             <form class="flex flex-col gap-3.5" @submit.prevent="save">
