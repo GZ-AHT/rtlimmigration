@@ -57,10 +57,11 @@ function setImage(key: string, item: MediaItem | null): void {
     // only reflects a change after the parent re-renders, so a second set() here would
     // overwrite the first and lose the chosen video.
     if (props.fields[key]?.type === 'video' && 'media_type' in props.fields) {
+        const hasYoutube = Boolean(String(model.value.youtube ?? '').trim());
         model.value = {
             ...model.value,
             [key]: value,
-            media_type: item ? 'video' : 'image',
+            media_type: item || hasYoutube ? 'video' : 'image',
         };
 
         return;

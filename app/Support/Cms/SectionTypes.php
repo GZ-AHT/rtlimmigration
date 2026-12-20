@@ -114,11 +114,15 @@ class SectionTypes
                 ],
             ],
             'about' => [
-                'label' => 'About with steps', 'icon' => 'groups', 'description' => 'Photo with caption, text and numbered steps.',
+                'label' => 'About with steps', 'icon' => 'groups', 'description' => 'Photo or video with caption, text and numbered steps.',
                 'fields' => [
-                    'image' => ['type' => 'image', 'label' => 'Photo'],
-                    'caption_eyebrow' => ['type' => 'text', 'label' => 'Photo caption: small heading', 'max' => 60],
-                    'caption' => ['type' => 'text', 'label' => 'Photo caption', 'max' => 100],
+                    'media_type' => ['type' => 'select', 'label' => 'Media type', 'options' => ['image' => 'Image', 'video' => 'Video'], 'default' => 'image'],
+                    'image' => ['type' => 'image', 'label' => 'Photo (also shown as video cover / fallback)'],
+                    'video' => ['type' => 'video', 'label' => 'Video (MP4 or WebM, up to 50 MB)'],
+                    'youtube' => ['type' => 'text', 'label' => 'Or YouTube link (optional; used instead of uploaded video)', 'max' => 255],
+                    'video_autoplay' => ['type' => 'toggle', 'label' => 'Autoplay muted video in a loop (off: click to play with sound)', 'default' => false],
+                    'caption_eyebrow' => ['type' => 'text', 'label' => 'Photo / video caption: small heading', 'max' => 60],
+                    'caption' => ['type' => 'text', 'label' => 'Photo / video caption', 'max' => 100],
                     ...$heading,
                     'description' => ['type' => 'textarea', 'label' => 'Text', 'max' => 800, 'rows' => 4],
                     'steps' => ['type' => 'repeater', 'label' => 'Steps', 'max' => 6, 'fields' => [

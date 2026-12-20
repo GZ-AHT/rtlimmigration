@@ -504,3 +504,50 @@ it('puts the uploaded favicon in place of the default browser icons', function (
 
     $this->get('/login')->assertSee('media/x.jpg', false)->assertDontSee('href="/favicon.svg"', false);
 });
+
+it('lets the about section switch between image and video and hydrates both', function () {
+    $image = media();
+    $video = Media::create([
+        'disk' => 'public',
+        'path' => 'media/about-intro.mp4',
+        'original_name' => 'about-intro.mp4',
+        'mime_type' => 'video/mp4',
+        'size' => 1024,
+    ]);
+
+    $this->actingAs($this->admin)->post(route('admin.pages.store'), [
+        'title' => 'About Media',
+        'slug' => 'about-media',
+        'status' => 'published',
+        'visibility' => 'public',
+        'sections' => [[
+            'type' => 'about',
+            'data' => [
+                'media_type' => 'video',
+                'image' => $image->id,
+                'video' => $video->id,
+                'youtube' => 'https://youtu.be/dQw4w9WgXcQ',
+                'video_autoplay' => true,
+                'eyebrow' => 'ABOUT US',
+                'title' => 'Who we are',
+            ],
+        ]],
+    ])->assertRedirect();
+
+    $page = Page::where('slug', 'about-media')->firstOrFail();
+    expect($page->sections[0]['data'])->toMatchArray([
+        'media_type' => 'video',
+        'image' => $image->id,
+        'video' => $video->id,
+        'youtube' => 'https://youtu.be/dQw4w9WgXcQ',
+        'video_autoplay' => true,
+    ]);
+
+    $this->get('/about-media')->assertOk()->assertInertia(fn (Assert $inertia) => $inertia
+        ->where('sections.0.type', 'about')
+        ->where('sections.0.data.media_type', 'video')
+        ->where('sections.0.data.image.url', fn (string $u) => str_contains($u, 'media/x.jpg'))
+        ->where('sections.0.data.video.mime', 'video/mp4')
+        ->where('sections.0.data.youtube', 'https://youtu.be/dQw4w9WgXcQ')
+        ->where('sections.0.data.video_autoplay', true));
+});
