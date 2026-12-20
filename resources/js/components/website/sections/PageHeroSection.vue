@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import { inject } from 'vue';
+import AppIcon from '@/components/panel/AppIcon.vue';
 import SiteButton from '@/components/website/SiteButton.vue';
 import SiteImg from '@/components/website/SiteImg.vue';
 import type { LinkValue, SiteImage } from '@/types/website';
 
 /**
- * About / inner page hero: breadcrumb, eyebrow badge, large editorial title,
- * description, primary CTA and framed portrait/banner media on the right.
+ * Editorial inner-page hero: breadcrumb, eyebrow pill, expressive display
+ * headline, description, CTA with signature footnote and framed layered photo.
  */
 defineProps<{
     data: {
@@ -26,11 +27,21 @@ const pageTitle = inject<string>('pageTitle', '');
 
 <template>
     <div class="relative overflow-hidden">
+        <!-- Subtle ambient accents to add depth without visual noise -->
         <div
-            class="relative site-container grid items-center gap-8 pt-6 pb-10 sm:gap-10 sm:pt-8 sm:pb-12 lg:pt-12"
+            class="pointer-events-none absolute -top-24 -right-24 size-[360px] rounded-full bg-site-red/10 blur-3xl"
+            aria-hidden="true"
+        />
+        <div
+            class="pointer-events-none absolute -bottom-28 left-1/3 size-[280px] rounded-full bg-site-coral/10 blur-3xl"
+            aria-hidden="true"
+        />
+
+        <div
+            class="relative site-container grid items-center gap-8 pt-6 pb-12 sm:gap-10 sm:pt-9 sm:pb-14 lg:pt-12"
             :class="
                 data.image
-                    ? 'lg:min-h-[540px] lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-14 lg:pb-14 xl:grid-cols-[minmax(0,1fr)_400px] xl:gap-16'
+                    ? 'lg:min-h-[560px] lg:grid-cols-[minmax(0,1fr)_390px] lg:gap-14 lg:pb-16 xl:grid-cols-[minmax(0,1fr)_430px] xl:gap-16'
                     : 'lg:pb-16'
             "
         >
@@ -64,11 +75,11 @@ const pageTitle = inject<string>('pageTitle', '');
 
                 <p
                     v-if="data.eyebrow"
-                    class="mt-6 inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[11px] leading-4 font-bold tracking-wider uppercase lg:mt-7"
+                    class="mt-6 inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-[11px] leading-4 font-bold tracking-wider uppercase shadow-xs backdrop-blur-xs lg:mt-7"
                     :class="
                         dark
-                            ? 'bg-white/10 text-site-coral'
-                            : 'bg-white/80 text-site-red ring-1 ring-site-red/15'
+                            ? 'bg-white/10 text-site-coral ring-1 ring-white/15'
+                            : 'bg-white/90 text-site-red ring-1 ring-site-red/15'
                     "
                 >
                     <span
@@ -79,7 +90,7 @@ const pageTitle = inject<string>('pageTitle', '');
                 </p>
 
                 <h1
-                    class="mt-4 text-[32px] leading-[1.12] font-bold tracking-[-0.03em] break-words whitespace-pre-line sm:text-[46px] lg:mt-5 lg:text-[60px] lg:leading-[1.08]"
+                    class="mt-5 text-[34px] leading-[1.1] font-bold tracking-[-0.03em] break-words whitespace-pre-line sm:text-[48px] lg:mt-6 lg:text-[62px] lg:leading-[1.06]"
                     :class="dark ? 'text-white' : 'text-site-ink'"
                 >
                     {{ data.title }}
@@ -87,7 +98,7 @@ const pageTitle = inject<string>('pageTitle', '');
 
                 <p
                     v-if="data.description"
-                    class="mt-5 max-w-[650px] text-[16px] leading-[1.65] sm:text-[18px] lg:mt-6 lg:text-[20px] lg:leading-[1.6]"
+                    class="mt-5 max-w-[630px] border-l-2 border-site-red/75 pl-4 text-[16px] leading-[1.65] sm:pl-5 sm:text-[18px] lg:mt-6 lg:text-[19px] lg:leading-[1.65]"
                     :class="dark ? 'text-white/85' : 'text-site-muted'"
                 >
                     {{ data.description }}
@@ -95,22 +106,31 @@ const pageTitle = inject<string>('pageTitle', '');
 
                 <div
                     v-if="data.button.url || data.footnote"
-                    class="mt-7 flex flex-col items-start gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-6 lg:mt-9"
+                    class="mt-7 flex flex-col items-start gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-5 lg:mt-9"
                 >
                     <SiteButton
                         v-if="data.button.url"
                         :href="data.button.url"
                         :variant="dark ? 'light' : 'primary'"
                         :arrow="data.button.url.startsWith('#') ? '↓' : '↗'"
-                        class="h-[52px] w-full rounded-site-btn sm:w-auto sm:min-w-[208px]"
+                        class="h-[52px] w-full rounded-site-btn sm:w-auto sm:min-w-[214px]"
                         >{{ data.button.label }}</SiteButton
                     >
                     <p
                         v-if="data.footnote"
-                        class="text-[11px] leading-4 font-semibold tracking-wider uppercase"
-                        :class="dark ? 'text-white/75' : 'text-site-muted'"
+                        class="inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-[11px] leading-4 font-bold tracking-wider uppercase"
+                        :class="
+                            dark
+                                ? 'border-white/15 bg-white/10 text-white/85'
+                                : 'border-site-line bg-white/80 text-site-ink shadow-xs'
+                        "
                     >
-                        {{ data.footnote }}
+                        <AppIcon
+                            name="verified"
+                            :size="15"
+                            class="text-site-red"
+                        />
+                        <span>{{ data.footnote }}</span>
                     </p>
                 </div>
             </div>
@@ -119,8 +139,13 @@ const pageTitle = inject<string>('pageTitle', '');
                 v-if="data.image"
                 class="relative mx-auto w-full max-w-[460px] lg:max-w-none"
             >
+                <!-- Architectural offset frame behind portrait -->
                 <div
-                    class="overflow-hidden rounded-[20px] shadow-[0_24px_60px_-28px_rgba(15,23,42,0.3)] ring-1"
+                    class="pointer-events-none absolute -right-3 -bottom-3 hidden h-full w-full rounded-[24px] border-2 border-site-red/20 sm:block"
+                    aria-hidden="true"
+                />
+                <div
+                    class="relative overflow-hidden rounded-[24px] shadow-[0_28px_70px_-28px_rgba(15,23,42,0.38)] ring-1"
                     :class="dark ? 'ring-white/15' : 'ring-black/5'"
                 >
                     <SiteImg
@@ -128,9 +153,13 @@ const pageTitle = inject<string>('pageTitle', '');
                         eager
                         class="aspect-[4/3] w-full object-cover sm:aspect-[16/10] lg:aspect-[4/5]"
                     />
+                    <div
+                        class="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-site-ink/35 to-transparent"
+                        aria-hidden="true"
+                    />
                 </div>
                 <span
-                    class="pointer-events-none absolute top-6 right-0 hidden h-28 w-1.5 rounded-l-full bg-site-red lg:block"
+                    class="pointer-events-none absolute top-8 -left-1.5 hidden h-24 w-1.5 rounded-full bg-site-red lg:block"
                     aria-hidden="true"
                 />
             </div>
