@@ -375,6 +375,20 @@ class SectionTypes
                     'caption' => ['type' => 'text', 'label' => 'Caption', 'max' => 80],
                 ]]],
             ],
+            'success_stories' => [
+                'label' => 'Success stories showcase', 'icon' => 'workspace_premium', 'description' => 'Filterable visa success story cards with category tabs, carousel arrows and visa details (homepage or any page).',
+                'fields' => [
+                    ...$heading,
+                    'show_filters' => ['type' => 'toggle', 'label' => 'Show category filter tabs (auto-built from card categories)', 'default' => true],
+                    'items' => ['type' => 'repeater', 'label' => 'Success stories', 'max' => 24, 'fields' => [
+                        'image' => ['type' => 'image', 'label' => 'Poster / Photo'],
+                        'category' => ['type' => 'text', 'label' => 'Filter tab (e.g. Canada, Australia, UK, Family Visa)', 'max' => 40],
+                        'visa_type' => ['type' => 'text', 'label' => 'Visa / category line (e.g. Higher Study, Schooling Visa)', 'max' => 60],
+                        'qualification' => ['type' => 'text', 'label' => 'Degree / note line (e.g. Master, No IELTS)', 'max' => 80],
+                        'location' => ['type' => 'text', 'label' => 'City / destination (e.g. Toronto, London)', 'max' => 60],
+                    ]],
+                ],
+            ],
             'message' => [
                 'label' => 'Message with portrait', 'icon' => 'record_voice_over', 'description' => 'Portrait beside a message, highlight line and button (leadership message).',
                 'fields' => [

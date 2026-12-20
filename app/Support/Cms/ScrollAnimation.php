@@ -64,6 +64,7 @@ class ScrollAnimation
             'partner' => ['label' => 'Partner invitation', 'elements' => $text, 'on' => false],
             'image_text' => ['label' => 'Image and text', 'elements' => $text, 'on' => false],
             'gallery' => ['label' => 'Gallery', 'elements' => $text, 'on' => false],
+            'success_stories' => ['label' => 'Success stories showcase', 'elements' => $text, 'on' => true],
             'logos' => ['label' => 'Partner logos', 'elements' => $text, 'on' => false],
         ];
     }
