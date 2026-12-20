@@ -36,6 +36,10 @@ export type SectionSettings = {
     overlay_opacity?: number;
     width?: '' | 'full' | 'container';
     spacing?: 'default' | 'compact' | 'joined' | 'none';
+    padding_top?: number | null;
+    padding_bottom?: number | null;
+    margin_top?: number | null;
+    margin_bottom?: number | null;
     anchor?: string;
     hide_on_mobile?: boolean;
 };

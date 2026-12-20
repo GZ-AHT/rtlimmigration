@@ -94,6 +94,10 @@ export type PageSection = {
         /** '', 'full' or 'container'. */
         width?: string;
         spacing: string;
+        padding_top?: number | null;
+        padding_bottom?: number | null;
+        margin_top?: number | null;
+        margin_bottom?: number | null;
         anchor: string;
         hide_on_mobile: boolean;
     };

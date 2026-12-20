@@ -329,6 +329,7 @@ class SectionTypes
                     'button' => ['type' => 'link', 'label' => 'Button'],
                     'footnote' => ['type' => 'text', 'label' => 'Small print under the button', 'max' => 80],
                     'image' => ['type' => 'image', 'label' => 'Photo (optional)'],
+                    'show_animation' => ['type' => 'toggle', 'label' => 'Show the SVG flight-path animation', 'default' => true],
                 ],
             ],
             'story' => [
@@ -404,6 +405,7 @@ class SectionTypes
                         'link_label' => ['type' => 'text', 'label' => 'Link text', 'max' => 40],
                         'url' => ['type' => 'text', 'label' => 'Link (only for "Other link")', 'max' => 255],
                     ]],
+                    'show_animation' => ['type' => 'toggle', 'label' => 'Show the SVG flight-path animation', 'default' => true],
                 ],
             ],
             'visit' => [
