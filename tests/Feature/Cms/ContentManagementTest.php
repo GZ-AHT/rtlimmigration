@@ -199,6 +199,16 @@ it('cleans page sections against the section types', function () {
                 'footnote' => ['label' => 'Book Free Consultation', 'url' => '#book-consultation'],
                 'show_animation' => false,
             ]],
+            ['type' => 'image_text', 'data' => [
+                'eyebrow' => 'HOW WE HELP',
+                'title' => 'Turning Dreams Into',
+                'title_accent' => 'Destinations',
+                'image' => $image->id,
+                'image_ratio' => '16/10',
+                'highlights' => [['icon' => 'public', 'text' => 'Global destination options']],
+                'link' => ['label' => 'Talk to an Advisor', 'url' => '/contact'],
+                'link_style' => 'button',
+            ]],
             ['type' => 'rich_text', 'data' => ['content' => '<p onclick="x()">Hi<iframe src="https://evil.test"></iframe></p>']],
             ['type' => 'evil', 'data' => []],
             ['type' => 'logos', 'data' => ['items' => [['image' => 99999, 'name' => 'Ghost']]]],
@@ -206,9 +216,9 @@ it('cleans page sections against the section types', function () {
     ])->assertRedirect();
 
     $page = Page::sole();
-    [$hero, $pageHero, $text, $logos] = $page->sections;
+    [$hero, $pageHero, $imageText, $text, $logos] = $page->sections;
 
-    expect($page->sections)->toHaveCount(4)
+    expect($page->sections)->toHaveCount(5)
         ->and($hero['data']['title'])->toBe('Big title')
         ->and($hero['data']['image'])->toBe($image->id)
         ->and($hero['data']['primary']['url'])->toBe('')
@@ -222,6 +232,10 @@ it('cleans page sections against the section types', function () {
         ->and($hero['settings']['margin_bottom'])->toBe(24)
         ->and($pageHero['data']['footnote'])->toEqual(['label' => 'Book Free Consultation', 'url' => '#book-consultation'])
         ->and($pageHero['data']['show_animation'])->toBeFalse()
+        ->and($imageText['data']['title_accent'])->toBe('Destinations')
+        ->and($imageText['data']['image_ratio'])->toBe('16/10')
+        ->and($imageText['data']['highlights'])->toHaveCount(1)
+        ->and($imageText['data']['link_style'])->toBe('button')
         ->and($text['data']['content'])->toBe('<p>Hi</p>')
         ->and($logos['data']['items'][0]['image'])->toBeNull();
 });
