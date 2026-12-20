@@ -9,6 +9,7 @@ withDefaults(
     defineProps<{
         eyebrow?: string;
         title?: string;
+        titleAccent?: string;
         description?: string;
         dark?: boolean;
         as?: 'h1' | 'h2';
@@ -33,7 +34,13 @@ withDefaults(
             class="site-title mt-3 break-words whitespace-pre-line"
             :class="dark ? 'text-white' : 'text-site-ink'"
         >
-            {{ title }}
+            {{ title
+            }}<span
+                v-if="titleAccent"
+                :class="dark ? 'text-site-coral' : 'text-site-red'"
+            >
+                {{ titleAccent }}</span
+            >
         </component>
         <p
             v-if="description"
