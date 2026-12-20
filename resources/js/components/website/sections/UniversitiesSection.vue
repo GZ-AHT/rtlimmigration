@@ -226,6 +226,7 @@ const field =
         <SitePagination
             v-if="data.all && records?.pagination"
             :pagination="records.pagination"
+            :dark="dark"
         />
     </div>
 </template>
