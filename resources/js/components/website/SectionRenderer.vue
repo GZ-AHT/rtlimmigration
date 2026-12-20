@@ -31,6 +31,7 @@ import SkillSearchSection from './sections/SkillSearchSection.vue';
 import StatsSection from './sections/StatsSection.vue';
 import StepsSection from './sections/StepsSection.vue';
 import StorySection from './sections/StorySection.vue';
+import SuccessStoriesSection from './sections/SuccessStoriesSection.vue';
 import TextBandSection from './sections/TextBandSection.vue';
 import TestimonialsSection from './sections/TestimonialsSection.vue';
 import UniversitiesSection from './sections/UniversitiesSection.vue';
@@ -74,6 +75,7 @@ const components: Record<string, Component> = {
     mission: MissionSection,
     features: FeaturesSection,
     gallery: GallerySection,
+    success_stories: SuccessStoriesSection,
     message: MessageSection,
     contact_hero: ContactHeroSection,
     page_intro: PageIntroSection,

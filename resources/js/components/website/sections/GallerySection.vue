@@ -92,41 +92,48 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown));
                 <button
                     v-if="item.image"
                     type="button"
-                    class="group relative block w-full cursor-pointer overflow-hidden rounded-[20px] bg-site-navy text-left shadow-[0_16px_38px_-22px_rgba(15,23,42,0.4)] ring-1 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_48px_-20px_rgba(15,23,42,0.45)] focus-visible:ring-4 focus-visible:ring-site-red/35 focus-visible:outline-none"
-                    :class="dark ? 'ring-white/15' : 'ring-black/5'"
+                    class="group flex w-full cursor-pointer flex-col overflow-hidden rounded-[18px] border bg-white text-left shadow-[0_14px_34px_-22px_rgba(15,23,42,0.16)] transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_22px_44px_-20px_rgba(15,23,42,0.22)] focus-visible:ring-4 focus-visible:ring-site-red/35 focus-visible:outline-none"
+                    :class="
+                        dark
+                            ? 'border-white/15 bg-site-panel'
+                            : 'border-site-line/80 hover:border-site-red/30'
+                    "
                     :aria-label="`Enlarge ${item.caption || item.image.alt}`"
                     @click="openSlide(item)"
                 >
-                    <SiteImg
-                        :image="item.image"
-                        class="aspect-[3/4] w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
                     <div
-                        class="pointer-events-none absolute inset-0 bg-gradient-to-t from-site-ink/90 via-site-ink/20 to-transparent opacity-90 transition-opacity duration-300 group-hover:opacity-100"
-                        aria-hidden="true"
-                    />
-
-                    <!-- Index badge & zoom cue -->
-                    <span
-                        class="pointer-events-none absolute top-3.5 left-3.5 rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-bold tracking-wider text-site-ink shadow-xs backdrop-blur-xs"
-                        aria-hidden="true"
+                        class="relative w-full overflow-hidden bg-site-surface/50 p-2"
                     >
-                        {{ String(i + 1).padStart(2, '0') }}
-                    </span>
-                    <span
-                        class="pointer-events-none absolute top-3.5 right-3.5 grid size-8.5 place-items-center rounded-full bg-white/90 text-site-ink opacity-90 shadow-xs backdrop-blur-xs transition-all duration-200 group-hover:bg-site-red group-hover:text-white sm:opacity-0 sm:group-hover:opacity-100"
-                        aria-hidden="true"
-                    >
-                        <AppIcon name="zoom_in" :size="16" />
-                    </span>
-
-                    <div class="absolute inset-x-0 bottom-0 p-4 sm:p-5">
-                        <span
-                            class="mb-2 block h-0.5 w-7 rounded-full bg-site-red transition-all duration-300 group-hover:w-12"
-                            aria-hidden="true"
+                        <SiteImg
+                            :image="item.image"
+                            class="aspect-[3/4] w-full rounded-[12px] !object-contain transition-transform duration-300 group-hover:scale-[1.02]"
                         />
                         <span
-                            class="block truncate text-[14px] leading-snug font-semibold text-white sm:text-[15px]"
+                            class="pointer-events-none absolute top-3.5 right-3.5 grid size-8 place-items-center rounded-full bg-white/90 text-site-ink opacity-90 shadow-xs backdrop-blur-xs transition-all duration-200 group-hover:bg-site-red group-hover:text-white sm:opacity-0 sm:group-hover:opacity-100"
+                            aria-hidden="true"
+                        >
+                            <AppIcon name="zoom_in" :size="16" />
+                        </span>
+                    </div>
+                    <div
+                        class="flex items-center gap-2.5 border-t px-3.5 py-3"
+                        :class="
+                            dark ? 'border-white/10' : 'border-site-line/70'
+                        "
+                    >
+                        <span
+                            class="grid size-6 shrink-0 place-items-center rounded-md text-[11px] font-bold"
+                            :class="
+                                dark
+                                    ? 'bg-site-red/20 text-site-coral'
+                                    : 'bg-site-blush-bg text-site-red'
+                            "
+                        >
+                            {{ String(i + 1).padStart(2, '0') }}
+                        </span>
+                        <span
+                            class="truncate text-[13px] leading-snug font-semibold"
+                            :class="dark ? 'text-white' : 'text-site-ink'"
                         >
                             {{ item.caption || item.image.alt }}
                         </span>

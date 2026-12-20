@@ -209,6 +209,17 @@ it('cleans page sections against the section types', function () {
                 'link' => ['label' => 'Talk to an Advisor', 'url' => '/contact'],
                 'link_style' => 'button',
             ]],
+            ['type' => 'success_stories', 'data' => [
+                'title' => 'Our Success story',
+                'show_filters' => true,
+                'items' => [[
+                    'image' => $image->id,
+                    'category' => 'Canada',
+                    'visa_type' => 'Schooling Visa',
+                    'qualification' => 'No IELTS',
+                    'location' => 'Toronto',
+                ]],
+            ]],
             ['type' => 'rich_text', 'data' => ['content' => '<p onclick="x()">Hi<iframe src="https://evil.test"></iframe></p>']],
             ['type' => 'evil', 'data' => []],
             ['type' => 'logos', 'data' => ['items' => [['image' => 99999, 'name' => 'Ghost']]]],
@@ -216,9 +227,9 @@ it('cleans page sections against the section types', function () {
     ])->assertRedirect();
 
     $page = Page::sole();
-    [$hero, $pageHero, $imageText, $text, $logos] = $page->sections;
+    [$hero, $pageHero, $imageText, $stories, $text, $logos] = $page->sections;
 
-    expect($page->sections)->toHaveCount(5)
+    expect($page->sections)->toHaveCount(6)
         ->and($hero['data']['title'])->toBe('Big title')
         ->and($hero['data']['image'])->toBe($image->id)
         ->and($hero['data']['primary']['url'])->toBe('')
@@ -236,6 +247,9 @@ it('cleans page sections against the section types', function () {
         ->and($imageText['data']['image_ratio'])->toBe('16/10')
         ->and($imageText['data']['highlights'])->toHaveCount(1)
         ->and($imageText['data']['link_style'])->toBe('button')
+        ->and($stories['data']['show_filters'])->toBeTrue()
+        ->and($stories['data']['items'][0]['category'])->toBe('Canada')
+        ->and($stories['data']['items'][0]['location'])->toBe('Toronto')
         ->and($text['data']['content'])->toBe('<p>Hi</p>')
         ->and($logos['data']['items'][0]['image'])->toBeNull();
 });
