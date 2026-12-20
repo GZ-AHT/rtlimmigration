@@ -80,6 +80,7 @@ function saveOrder(next: Faq[]): void {
 }
 
 const editing = ref<Faq | null>(null);
+const lastEditedId = ref<number | null>(null);
 const open = ref(false);
 const form = useForm({
     question: '',
@@ -115,9 +116,13 @@ function save(): void {
         ...d,
         faq_category_id: d.faq_category_id || null,
     }));
+    const editedId = editing.value?.id ?? null;
     const options = {
         preserveScroll: true,
         onSuccess: () => {
+            if (editedId !== null) {
+                lastEditedId.value = editedId;
+            }
             open.value = false;
             form.reset();
         },
@@ -179,8 +184,13 @@ function addCategory(): void {
                 No questions here yet.
             </p>
             <SortableList :items="shown" label="FAQs" @reorder="saveOrder">
-                <template #default="{ item }">
-                    <div class="flex items-start gap-2 pr-2">
+                <template #default="{ item, index }">
+                    <div class="flex items-start gap-2.5 pr-2">
+                        <span
+                            class="mt-0.5 grid h-6 min-w-6 shrink-0 place-items-center rounded-md bg-primary/10 px-1.5 font-mono text-[12px] font-bold text-primary"
+                            :aria-label="`Question ${index + 1}`"
+                            >{{ index + 1 }}</span
+                        >
                         <div class="min-w-0 flex-1">
                             <p
                                 class="text-[13px] font-semibold"
@@ -208,6 +218,11 @@ function addCategory(): void {
                                     label="Homepage"
                                     tone="info"
                                 />
+                                <StatusBadge
+                                    v-if="lastEditedId === item.id"
+                                    label="Edited"
+                                    tone="success"
+                                />
                             </div>
                         </div>
                         <button
@@ -232,11 +247,14 @@ function addCategory(): void {
         <PanelCard title="Categories" class="self-start">
             <ul class="mb-3 flex flex-col gap-1.5">
                 <li
-                    v-for="c in categories"
+                    v-for="(c, i) in categories"
                     :key="c.id"
                     class="flex items-center justify-between text-[13px]"
                 >
                     <span
+                        ><span
+                            class="mr-1.5 font-mono text-[12px] font-semibold text-muted-foreground"
+                            >{{ i + 1 }}.</span
                         >{{ c.name }}
                         <span class="text-muted-foreground"
                             >({{ c.faqs_count }})</span
