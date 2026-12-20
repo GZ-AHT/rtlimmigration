@@ -394,10 +394,13 @@ class SectionTypes
                 ]]],
             ],
             'success_stories' => [
-                'label' => 'Success stories showcase', 'icon' => 'workspace_premium', 'description' => 'Filterable visa success story cards with category tabs, carousel arrows and visa details (homepage or any page).',
+                'label' => 'Success stories showcase', 'icon' => 'workspace_premium', 'description' => 'Filterable visa success story cards with category tabs, infinite loop carousel and visa details (homepage or any page).',
                 'fields' => [
                     ...$heading,
                     'show_filters' => ['type' => 'toggle', 'label' => 'Show category filter tabs (auto-built from card categories)', 'default' => true],
+                    'infinite_loop' => ['type' => 'toggle', 'label' => 'Infinite auto-scroll loop', 'default' => true],
+                    'speed' => ['type' => 'number', 'label' => 'Scroll speed (1 slow, 10 fast)', 'min' => 1, 'max' => 10, 'default' => 4],
+                    'pause_on_hover' => ['type' => 'toggle', 'label' => 'Pause sliding when visitors hover over cards', 'default' => true],
                     'items' => ['type' => 'repeater', 'label' => 'Success stories', 'max' => 24, 'fields' => [
                         'image' => ['type' => 'image', 'label' => 'Poster / Photo'],
                         'category' => ['type' => 'text', 'label' => 'Filter tab (e.g. Canada, Australia, UK, Family Visa)', 'max' => 40],
