@@ -16,7 +16,7 @@ export type SuccessStoryItem = {
 /**
  * Filterable Visa Success Stories showcase: category pills, clean uncropped
  * poster cards with structured Visa / Qualification / Destination metadata,
- * desktop prev/next carousel arrows, mobile touch swipe, and lightbox view.
+ * infinite auto-scroll loop, prev/next arrows, touch swipe, and lightbox view.
  */
 const props = defineProps<{
     data: {
@@ -24,6 +24,9 @@ const props = defineProps<{
         title: string;
         description: string;
         show_filters?: boolean;
+        infinite_loop?: boolean;
+        speed?: number;
+        pause_on_hover?: boolean;
         items: SuccessStoryItem[];
     };
     dark?: boolean;
@@ -34,6 +37,15 @@ const trackRef = ref<HTMLElement | null>(null);
 const canPrev = ref(false);
 const canNext = ref(false);
 const zoomedIndex = ref<number | null>(null);
+const hovered = ref(false);
+const focusedWithin = ref(false);
+const dragging = ref(false);
+const reducedMotion = ref(false);
+
+let rafId: number | null = null;
+let lastFrameTime = 0;
+let subpixelCarry = 0;
+let pauseUntil = 0;
 
 const categories = computed(() => {
     const unique: string[] = [];
@@ -56,6 +68,33 @@ const visibleItems = computed(() => {
     );
 });
 
+const shouldLoop = computed(
+    () =>
+        props.data.infinite_loop !== false &&
+        visibleItems.value.length > 1 &&
+        !reducedMotion.value,
+);
+
+// Tile small filtered lists so each loop half comfortably spans wide viewports.
+const halfLoopItems = computed(() => {
+    const base = visibleItems.value;
+    if (!base.length) return [];
+    if (!shouldLoop.value) return base;
+    const copies = Math.max(1, Math.ceil(4 / base.length));
+    return Array.from({ length: copies }, () => base).flat();
+});
+
+const renderedItems = computed(() =>
+    shouldLoop.value
+        ? [...halfLoopItems.value, ...halfLoopItems.value]
+        : visibleItems.value,
+);
+
+const pxPerSecond = computed(() => {
+    const speed = Math.max(1, Math.min(10, Number(props.data.speed ?? 4)));
+    return 20 + speed * 10;
+});
+
 const lightboxSlides = computed(() =>
     visibleItems.value.filter(
         (item): item is SuccessStoryItem & { image: SiteImage } =>
@@ -69,6 +108,17 @@ const zoomed = computed(() =>
         : null,
 );
 
+function getLoopSpan(track: HTMLElement): number {
+    if (!shouldLoop.value) return 0;
+    const halfCount = halfLoopItems.value.length;
+    const first = track.children[0] as HTMLElement | undefined;
+    const secondHalfStart = track.children[halfCount] as
+        | HTMLElement
+        | undefined;
+    if (!first || !secondHalfStart) return 0;
+    return Math.max(0, secondHalfStart.offsetLeft - first.offsetLeft);
+}
+
 function updateScrollButtons(): void {
     const el = trackRef.value;
     if (!el) {
@@ -76,27 +126,111 @@ function updateScrollButtons(): void {
         canNext.value = false;
         return;
     }
+    if (shouldLoop.value) {
+        canPrev.value = true;
+        canNext.value = true;
+        return;
+    }
     canPrev.value = el.scrollLeft > 4;
     canNext.value = el.scrollLeft + el.clientWidth < el.scrollWidth - 4;
+}
+
+function handleTrackScroll(): void {
+    const el = trackRef.value;
+    if (el && shouldLoop.value && performance.now() >= pauseUntil) {
+        const span = getLoopSpan(el);
+        if (span > 0 && el.scrollLeft >= span) {
+            el.scrollLeft -= span;
+        }
+    }
+    updateScrollButtons();
+}
+
+function handleTouchStart(): void {
+    dragging.value = true;
+    const el = trackRef.value;
+    if (!el || !shouldLoop.value) return;
+    const span = getLoopSpan(el);
+    if (span > 0 && el.scrollLeft < 2) {
+        el.scrollLeft += span;
+    }
+}
+
+function handleTouchEnd(): void {
+    dragging.value = false;
+    pauseUntil = performance.now() + 400;
 }
 
 function slide(dir: -1 | 1): void {
     const el = trackRef.value;
     if (!el) return;
     const step = Math.max(280, Math.round(el.clientWidth * 0.72));
+
+    if (shouldLoop.value) {
+        pauseUntil = performance.now() + 550;
+        subpixelCarry = 0;
+        const span = getLoopSpan(el);
+        if (span > 0) {
+            if (dir < 0 && el.scrollLeft < step) {
+                el.scrollLeft += span;
+            } else if (dir > 0 && el.scrollLeft >= span) {
+                el.scrollLeft -= span;
+            }
+        }
+    }
+
     el.scrollBy({ left: dir * step, behavior: 'smooth' });
+}
+
+function isAutoScrollPaused(): boolean {
+    if (zoomed.value !== null || dragging.value) return true;
+    if (
+        props.data.pause_on_hover !== false &&
+        (hovered.value || focusedWithin.value)
+    ) {
+        return true;
+    }
+    return performance.now() < pauseUntil;
+}
+
+function tick(now: number): void {
+    if (lastFrameTime > 0 && shouldLoop.value && !isAutoScrollPaused()) {
+        const el = trackRef.value;
+        if (el) {
+            const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+            const span = getLoopSpan(el);
+            if (span > 0) {
+                subpixelCarry += pxPerSecond.value * dt;
+                if (subpixelCarry >= 1) {
+                    const whole = Math.trunc(subpixelCarry);
+                    subpixelCarry -= whole;
+                    let next = el.scrollLeft + whole;
+                    if (next >= span) {
+                        next -= span;
+                    }
+                    el.scrollLeft = next;
+                }
+            }
+        }
+    }
+    lastFrameTime = now;
+    rafId = window.requestAnimationFrame(tick);
 }
 
 watch(activeCategory, async () => {
     zoomedIndex.value = null;
+    subpixelCarry = 0;
     await nextTick();
-    trackRef.value?.scrollTo({ left: 0, behavior: 'smooth' });
+    if (trackRef.value) {
+        trackRef.value.scrollLeft = 0;
+    }
     updateScrollButtons();
 });
 
 watch(
-    () => visibleItems.value.length,
+    () => renderedItems.value.length,
     async () => {
+        subpixelCarry = 0;
         await nextTick();
         updateScrollButtons();
     },
@@ -128,13 +262,27 @@ function onKeydown(event: KeyboardEvent): void {
     }
 }
 
+let motionQuery: MediaQueryList | null = null;
+function updateMotionPreference(): void {
+    reducedMotion.value = Boolean(motionQuery?.matches);
+}
+
 onMounted(() => {
+    motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    updateMotionPreference();
+    motionQuery.addEventListener?.('change', updateMotionPreference);
     updateScrollButtons();
     window.addEventListener('resize', updateScrollButtons, { passive: true });
     window.addEventListener('keydown', onKeydown);
+    lastFrameTime = performance.now();
+    rafId = window.requestAnimationFrame(tick);
 });
 
 onUnmounted(() => {
+    if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+    }
+    motionQuery?.removeEventListener?.('change', updateMotionPreference);
     window.removeEventListener('resize', updateScrollButtons);
     window.removeEventListener('keydown', onKeydown);
 });
@@ -186,8 +334,15 @@ onUnmounted(() => {
             Success stories will appear here soon.
         </p>
 
-        <!-- Carousel track with prev/next buttons -->
-        <div v-else class="relative mt-8 lg:mt-10">
+        <!-- Carousel track with prev/next buttons & infinite loop -->
+        <div
+            v-else
+            class="relative mt-8 lg:mt-10"
+            @mouseenter="hovered = true"
+            @mouseleave="hovered = false"
+            @focusin="focusedWithin = true"
+            @focusout="focusedWithin = false"
+        >
             <button
                 type="button"
                 class="absolute top-1/2 -left-4 z-10 hidden size-10 -translate-y-1/2 cursor-pointer place-items-center rounded-full border shadow-md transition-all duration-200 focus-visible:ring-4 focus-visible:ring-site-red/30 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-0 md:grid lg:-left-5"
@@ -205,12 +360,20 @@ onUnmounted(() => {
 
             <ul
                 ref="trackRef"
-                class="-mx-4 no-scrollbar flex snap-x snap-mandatory scroll-px-4 gap-5 overflow-x-auto scroll-smooth px-4 pt-1 pb-4 sm:mx-0 sm:scroll-px-0 sm:px-0"
-                @scroll.passive="updateScrollButtons"
+                class="relative -mx-4 no-scrollbar flex gap-5 overflow-x-auto px-4 pt-1 pb-4 sm:mx-0 sm:px-0"
+                :class="
+                    !shouldLoop &&
+                    'snap-x snap-mandatory scroll-px-4 scroll-smooth sm:scroll-px-0'
+                "
+                @scroll.passive="handleTrackScroll"
+                @touchstart.passive="handleTouchStart"
+                @touchend.passive="handleTouchEnd"
+                @touchcancel.passive="handleTouchEnd"
             >
                 <li
-                    v-for="(item, i) in visibleItems"
+                    v-for="(item, i) in renderedItems"
                     :key="`${activeCategory}-${i}`"
+                    :aria-hidden="i >= visibleItems.length ? 'true' : undefined"
                     class="w-[78vw] max-w-[330px] shrink-0 snap-start sm:w-[calc((100%-1.25rem)/2)] sm:max-w-none lg:w-[calc((100%-2.5rem)/3)]"
                 >
                     <article
@@ -224,6 +387,9 @@ onUnmounted(() => {
                         <button
                             v-if="item.image"
                             type="button"
+                            :tabindex="
+                                i >= visibleItems.length ? -1 : undefined
+                            "
                             class="relative block w-full cursor-pointer overflow-hidden rounded-[12px] bg-site-surface/50 text-left focus-visible:ring-4 focus-visible:ring-site-red/30 focus-visible:outline-none"
                             :aria-label="`Enlarge ${item.visa_type || item.location || 'success story'}`"
                             @click="openLightbox(item)"

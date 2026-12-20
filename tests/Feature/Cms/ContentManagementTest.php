@@ -212,6 +212,9 @@ it('cleans page sections against the section types', function () {
             ['type' => 'success_stories', 'data' => [
                 'title' => 'Our Success story',
                 'show_filters' => true,
+                'infinite_loop' => true,
+                'speed' => 5,
+                'pause_on_hover' => true,
                 'items' => [[
                     'image' => $image->id,
                     'category' => 'Canada',
@@ -258,6 +261,9 @@ it('cleans page sections against the section types', function () {
         ->and($imageText['data']['highlights'])->toHaveCount(1)
         ->and($imageText['data']['link_style'])->toBe('button')
         ->and($stories['data']['show_filters'])->toBeTrue()
+        ->and($stories['data']['infinite_loop'])->toBeTrue()
+        ->and($stories['data']['speed'])->toBe(5)
+        ->and($stories['data']['pause_on_hover'])->toBeTrue()
         ->and($stories['data']['items'][0]['category'])->toBe('Canada')
         ->and($stories['data']['items'][0]['location'])->toBe('Toronto')
         ->and($countrySlider['data']['direction'])->toBe('right')
