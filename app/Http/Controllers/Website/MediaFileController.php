@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Website;
 use App\Http\Controllers\Controller;
 use App\Models\Media;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -16,17 +18,35 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class MediaFileController extends Controller
 {
-    public function show(string $slug): BinaryFileResponse|StreamedResponse
+    public function show(Request $request, string $slug): BinaryFileResponse|StreamedResponse|Response
     {
         $media = Media::query()->where('slug', $slug)->firstOrFail();
         $disk = Storage::disk($media->disk);
 
         abort_unless($disk->exists($media->path), 404);
 
+        // When a human opens a PDF in a browser tab, Chrome hides/ignores favicons
+        // on raw application/pdf responses. Serving an HTML wrapper at the same
+        // clean URL keeps the site favicon and tab title while embedding the PDF.
+        if (
+            $media->mime_type === 'application/pdf'
+            && ! $request->boolean('raw')
+            && ! $request->boolean('download')
+            && $request->header('Sec-Fetch-Dest') === 'document'
+            && str_contains((string) $request->header('Accept'), 'text/html')
+        ) {
+            return response()->view('media.pdf', [
+                'media' => $media,
+                'rawUrl' => route('media.show', ['slug' => $media->slug, 'raw' => 1]),
+                'downloadUrl' => route('media.show', ['slug' => $media->slug, 'download' => 1]),
+            ]);
+        }
+
         $safeName = str_replace(['"', "\r", "\n", '\\', '/'], '', $media->original_name) ?: $slug;
+        $disposition = $request->boolean('download') ? 'attachment' : 'inline';
         $headers = [
             'Content-Type' => $media->mime_type ?: 'application/octet-stream',
-            'Content-Disposition' => 'inline; filename="'.$safeName.'"',
+            'Content-Disposition' => $disposition.'; filename="'.$safeName.'"',
             'Cache-Control' => 'public, max-age=86400',
             'X-Content-Type-Options' => 'nosniff',
         ];
