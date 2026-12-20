@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { inject } from 'vue';
+import { computed, inject } from 'vue';
 import AppIcon from '@/components/panel/AppIcon.vue';
 import SiteButton from '@/components/website/SiteButton.vue';
 import SiteImg from '@/components/website/SiteImg.vue';
@@ -8,21 +8,27 @@ import type { LinkValue, SiteImage } from '@/types/website';
 
 /**
  * Editorial inner-page hero: breadcrumb, eyebrow pill, expressive display
- * headline, description, CTA with signature footnote and framed layered photo.
+ * headline, description, primary/secondary CTA buttons (or signature footnote)
+ * and framed layered photo.
  */
-defineProps<{
+const props = defineProps<{
     data: {
         eyebrow: string;
         title: string;
         description: string;
         button: LinkValue;
-        footnote: string;
+        footnote: LinkValue | string | null;
         image: SiteImage | null;
     };
     dark?: boolean;
 }>();
 
 const pageTitle = inject<string>('pageTitle', '');
+const secondary = computed<LinkValue>(() =>
+    typeof props.data.footnote === 'string'
+        ? { label: props.data.footnote, url: '' }
+        : (props.data.footnote ?? { label: '', url: '' }),
+);
 </script>
 
 <template>
@@ -105,7 +111,7 @@ const pageTitle = inject<string>('pageTitle', '');
                 </p>
 
                 <div
-                    v-if="data.button.url || data.footnote"
+                    v-if="data.button.url || secondary.label"
                     class="mt-7 flex flex-col items-start gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:gap-5 lg:mt-9"
                 >
                     <SiteButton
@@ -116,8 +122,16 @@ const pageTitle = inject<string>('pageTitle', '');
                         class="h-[52px] w-full rounded-site-btn sm:w-auto sm:min-w-[214px]"
                         >{{ data.button.label }}</SiteButton
                     >
+                    <SiteButton
+                        v-if="secondary.url && secondary.label"
+                        :href="secondary.url"
+                        :variant="dark ? 'outline-light' : 'outline'"
+                        :arrow="secondary.url.startsWith('#') ? '↓' : '↗'"
+                        class="h-[52px] w-full rounded-site-btn sm:w-auto sm:min-w-[214px]"
+                        >{{ secondary.label }}</SiteButton
+                    >
                     <p
-                        v-if="data.footnote"
+                        v-else-if="secondary.label"
                         class="inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-[11px] leading-4 font-bold tracking-wider uppercase"
                         :class="
                             dark
@@ -130,7 +144,7 @@ const pageTitle = inject<string>('pageTitle', '');
                             :size="15"
                             class="text-site-red"
                         />
-                        <span>{{ data.footnote }}</span>
+                        <span>{{ secondary.label }}</span>
                     </p>
                 </div>
             </div>

@@ -9,7 +9,7 @@ import SiteArrow from '@/components/website/SiteArrow.vue';
 withDefaults(
     defineProps<{
         href: string;
-        variant?: 'primary' | 'light' | 'dark';
+        variant?: 'primary' | 'light' | 'dark' | 'outline' | 'outline-light';
         size?: 'md' | 'lg' | 'tall';
         arrow?: string;
     }>(),
@@ -34,6 +34,10 @@ withDefaults(
                 'bg-white text-site-red-deep hover:bg-site-sand focus-visible:ring-white/40',
             variant === 'dark' &&
                 'bg-site-ink text-white hover:bg-black focus-visible:ring-site-ink/30',
+            variant === 'outline' &&
+                'border border-site-ink/20 bg-white/85 text-site-ink hover:border-site-red hover:text-site-red focus-visible:ring-site-red/25',
+            variant === 'outline-light' &&
+                'border border-white/45 bg-white/10 text-white backdrop-blur-xs hover:border-white hover:bg-white/20 focus-visible:ring-white/40',
         ]"
     >
         <slot />

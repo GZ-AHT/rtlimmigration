@@ -153,6 +153,11 @@ class SectionHydrator
             } elseif ($field['type'] === 'video') {
                 $video = is_numeric($data[$key] ?? null) ? $this->media->get((int) $data[$key]) : null;
                 $data[$key] = $video?->isVideo() ? ['url' => $video->url(), 'mime' => $video->mime_type] : null;
+            } elseif ($field['type'] === 'link') {
+                $val = $data[$key] ?? null;
+                $data[$key] = is_array($val)
+                    ? ['label' => (string) ($val['label'] ?? ''), 'url' => (string) ($val['url'] ?? '')]
+                    : ['label' => is_string($val) ? $val : '', 'url' => ''];
             } elseif ($field['type'] === 'repeater') {
                 $data[$key] = array_values(array_map(fn ($item) => $this->images($field['fields'], (array) $item), (array) ($data[$key] ?? [])));
             }

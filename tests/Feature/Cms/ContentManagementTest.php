@@ -194,7 +194,11 @@ it('cleans page sections against the section types', function () {
                 'secondary' => ['label' => 'Services', 'url' => '/services'],
                 'unknown' => 'dropped',
             ], 'settings' => ['background' => 'rainbow', 'anchor' => 'Top Area', 'padding_top' => 48, 'padding_bottom' => 999, 'margin_top' => '', 'margin_bottom' => 24]],
-            ['type' => 'page_hero', 'data' => ['title' => 'About', 'show_animation' => false]],
+            ['type' => 'page_hero', 'data' => [
+                'title' => 'About',
+                'footnote' => ['label' => 'Book Free Consultation', 'url' => '#book-consultation'],
+                'show_animation' => false,
+            ]],
             ['type' => 'rich_text', 'data' => ['content' => '<p onclick="x()">Hi<iframe src="https://evil.test"></iframe></p>']],
             ['type' => 'evil', 'data' => []],
             ['type' => 'logos', 'data' => ['items' => [['image' => 99999, 'name' => 'Ghost']]]],
@@ -216,6 +220,7 @@ it('cleans page sections against the section types', function () {
         ->and($hero['settings']['padding_bottom'])->toBe(400)
         ->and($hero['settings'])->not->toHaveKey('margin_top')
         ->and($hero['settings']['margin_bottom'])->toBe(24)
+        ->and($pageHero['data']['footnote'])->toEqual(['label' => 'Book Free Consultation', 'url' => '#book-consultation'])
         ->and($pageHero['data']['show_animation'])->toBeFalse()
         ->and($text['data']['content'])->toBe('<p>Hi</p>')
         ->and($logos['data']['items'][0]['image'])->toBeNull();

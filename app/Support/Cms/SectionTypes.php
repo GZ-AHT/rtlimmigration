@@ -327,7 +327,7 @@ class SectionTypes
                 'fields' => [
                     ...$heading,
                     'button' => ['type' => 'link', 'label' => 'Button'],
-                    'footnote' => ['type' => 'text', 'label' => 'Small print under the button', 'max' => 80],
+                    'footnote' => ['type' => 'link', 'label' => 'Second button / small print (add a link to show as a button)'],
                     'image' => ['type' => 'image', 'label' => 'Photo (optional)'],
                     'show_animation' => ['type' => 'toggle', 'label' => 'Show the SVG flight-path animation', 'default' => true],
                 ],

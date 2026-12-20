@@ -117,7 +117,7 @@ class SectionSanitizer
                 'select' => is_string($value) && array_key_exists($value, $field['options']) ? $value : (string) ($field['default'] ?? array_key_first($field['options'])),
                 // An image field only takes an image, a video field only a video.
                 'image', 'video' => is_numeric($value) && ($this->knownMedia[(int) $value] ?? null) === $field['type'] ? (int) $value : null,
-                'link' => $this->link(is_array($value) ? $value : []),
+                'link' => $this->link(is_array($value) ? $value : (is_string($value) ? ['label' => $value, 'url' => ''] : [])),
                 'repeater' => array_values(array_map(
                     fn (array $item) => $this->fields($field['fields'], $item),
                     array_slice(array_filter(is_array($value) ? $value : [], 'is_array'), 0, (int) ($field['max'] ?? 12)),
