@@ -172,6 +172,18 @@ function addSection(type: string): void {
     adding.value = false;
 }
 
+function spacingValue(
+    settings: PageSection['settings'],
+    key: 'padding_top' | 'padding_bottom' | 'margin_top' | 'margin_bottom',
+    raw: string | number | undefined,
+): void {
+    const text = String(raw ?? '').trim();
+    settings[key] =
+        text === ''
+            ? null
+            : Math.max(0, Math.min(400, Math.round(Number(text) || 0)));
+}
+
 function duplicate(index: number): void {
     const copy = clone(sections.value[index]);
     copy.id = newId();
@@ -722,6 +734,105 @@ function doRestore(): void {
                                                     )
                                                 "
                                             />
+                                        </FormField>
+                                        <FormField
+                                            v-slot="{ id }"
+                                            label="Padding top / bottom (px)"
+                                            hint="Leave blank for the spacing preset (0–400)."
+                                        >
+                                            <div class="grid grid-cols-2 gap-2">
+                                                <Input
+                                                    :id="id"
+                                                    type="number"
+                                                    min="0"
+                                                    max="400"
+                                                    placeholder="Top (auto)"
+                                                    aria-label="Padding top in pixels"
+                                                    class="font-mono"
+                                                    :model-value="
+                                                        item.settings
+                                                            .padding_top ?? ''
+                                                    "
+                                                    @update:model-value="
+                                                        (v) =>
+                                                            spacingValue(
+                                                                item.settings,
+                                                                'padding_top',
+                                                                v,
+                                                            )
+                                                    "
+                                                />
+                                                <Input
+                                                    type="number"
+                                                    min="0"
+                                                    max="400"
+                                                    placeholder="Bottom (auto)"
+                                                    aria-label="Padding bottom in pixels"
+                                                    class="font-mono"
+                                                    :model-value="
+                                                        item.settings
+                                                            .padding_bottom ??
+                                                        ''
+                                                    "
+                                                    @update:model-value="
+                                                        (v) =>
+                                                            spacingValue(
+                                                                item.settings,
+                                                                'padding_bottom',
+                                                                v,
+                                                            )
+                                                    "
+                                                />
+                                            </div>
+                                        </FormField>
+                                        <FormField
+                                            v-slot="{ id }"
+                                            label="Margin top / bottom (px)"
+                                            hint="Outer spacing outside the section (0–400)."
+                                        >
+                                            <div class="grid grid-cols-2 gap-2">
+                                                <Input
+                                                    :id="id"
+                                                    type="number"
+                                                    min="0"
+                                                    max="400"
+                                                    placeholder="Top (0)"
+                                                    aria-label="Margin top in pixels"
+                                                    class="font-mono"
+                                                    :model-value="
+                                                        item.settings
+                                                            .margin_top ?? ''
+                                                    "
+                                                    @update:model-value="
+                                                        (v) =>
+                                                            spacingValue(
+                                                                item.settings,
+                                                                'margin_top',
+                                                                v,
+                                                            )
+                                                    "
+                                                />
+                                                <Input
+                                                    type="number"
+                                                    min="0"
+                                                    max="400"
+                                                    placeholder="Bottom (0)"
+                                                    aria-label="Margin bottom in pixels"
+                                                    class="font-mono"
+                                                    :model-value="
+                                                        item.settings
+                                                            .margin_bottom ?? ''
+                                                    "
+                                                    @update:model-value="
+                                                        (v) =>
+                                                            spacingValue(
+                                                                item.settings,
+                                                                'margin_bottom',
+                                                                v,
+                                                            )
+                                                    "
+                                                />
+                                            </div>
                                         </FormField>
                                         <FormField
                                             v-slot="{ id }"

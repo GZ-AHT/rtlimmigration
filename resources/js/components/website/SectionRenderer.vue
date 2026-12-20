@@ -308,9 +308,32 @@ function bannerWash(section: PublicSection): boolean {
 }
 
 function bannerAnimation(section: PublicSection): boolean {
-    return section.type === 'page_intro'
-        ? section.data.show_animation !== false
-        : true;
+    return section.data.show_animation !== false;
+}
+
+function sectionStyle(
+    section: PublicSection,
+): Record<string, string> | undefined {
+    const s = section.settings;
+    const style: Record<string, string> = {};
+
+    if (s.color) {
+        style.backgroundColor = s.color;
+    }
+    if (typeof s.padding_top === 'number') {
+        style.paddingTop = `${s.padding_top}px`;
+    }
+    if (typeof s.padding_bottom === 'number') {
+        style.paddingBottom = `${s.padding_bottom}px`;
+    }
+    if (typeof s.margin_top === 'number') {
+        style.marginTop = `${s.margin_top}px`;
+    }
+    if (typeof s.margin_bottom === 'number') {
+        style.marginBottom = `${s.margin_bottom}px`;
+    }
+
+    return Object.keys(style).length ? style : undefined;
 }
 
 function classes(section: PublicSection, index: number): string[] {
@@ -345,11 +368,7 @@ function classes(section: PublicSection, index: number): string[] {
             v-if="isShown(section)"
             :id="section.settings.anchor || undefined"
             :class="classes(section, index)"
-            :style="
-                section.settings.color
-                    ? { backgroundColor: section.settings.color }
-                    : undefined
-            "
+            :style="sectionStyle(section)"
             :data-section="section.type"
             :data-section-index="index"
             class="overflow-x-clip"

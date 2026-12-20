@@ -60,13 +60,14 @@ function pad(n: number): string {
 
 <template>
     <div
-        class="site-container grid gap-8 max-lg:grid-cols-[minmax(0,1fr)] lg:grid-cols-[363px_805px] lg:justify-between"
+        class="site-container grid gap-8 max-lg:grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(360px,420px)_minmax(0,1fr)] lg:gap-12 xl:grid-cols-[420px_minmax(0,760px)] xl:justify-between"
     >
-        <div class="lg:pt-1">
+        <div class="min-w-0 lg:pt-1">
             <SectionHeading
                 :eyebrow="data.eyebrow"
                 :title="data.title"
                 :dark="dark"
+                class="[&_h2]:lg:text-[40px] [&_h2]:lg:leading-[1.12] [&_h2]:xl:text-[44px]"
             />
             <p
                 v-if="data.description"
