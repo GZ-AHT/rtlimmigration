@@ -202,6 +202,20 @@ class SectionTypes
                 'label' => 'Popular countries', 'icon' => 'public', 'description' => 'Study destinations with university counts.', 'dynamic' => 'Destination countries',
                 'fields' => [...$heading, 'limit' => $limit(8, 16)],
             ],
+            'country_slider' => [
+                'label' => 'Country slider (infinite)', 'icon' => 'flag', 'description' => 'Infinite looping slider of country names and flag/destination images (add on homepage or any page).',
+                'fields' => [
+                    ...$heading,
+                    'direction' => ['type' => 'select', 'label' => 'Scroll direction', 'options' => ['left' => 'Right to left', 'right' => 'Left to right'], 'default' => 'left'],
+                    'speed' => ['type' => 'number', 'label' => 'Scroll speed (1 slow, 10 fast)', 'min' => 1, 'max' => 10, 'default' => 4],
+                    'pause_on_hover' => ['type' => 'toggle', 'label' => 'Pause sliding on hover', 'default' => true],
+                    'items' => ['type' => 'repeater', 'label' => 'Countries', 'max' => 30, 'fields' => [
+                        'image' => ['type' => 'image', 'label' => 'Flag / country image'],
+                        'name' => ['type' => 'text', 'label' => 'Country name', 'max' => 60],
+                        'url' => ['type' => 'text', 'label' => 'Link (optional, e.g. /universities)', 'max' => 255],
+                    ]],
+                ],
+            ],
             'courses' => [
                 'label' => 'Featured courses', 'icon' => 'menu_book', 'description' => 'Courses marked featured.', 'dynamic' => 'Featured, active courses',
                 'fields' => [...$heading, 'link' => $link, 'limit' => $limit(6, 12)],
