@@ -113,6 +113,21 @@ it('serves media via clean URLs and redirects legacy storage links without expos
         ->assertHeader('Content-Type', 'application/pdf')
         ->assertHeader('X-Content-Type-Options', 'nosniff');
 
+    $viewer = $this->withHeaders([
+        'Accept' => 'text/html,application/xhtml+xml',
+        'Sec-Fetch-Dest' => 'document',
+    ])->get('/media/'.$media->slug);
+    $viewer->assertOk()
+        ->assertSee('<link rel="icon"', false)
+        ->assertSee('?raw=1', false);
+
+    $this->withHeaders([
+        'Accept' => 'text/html,application/xhtml+xml',
+        'Sec-Fetch-Dest' => 'document',
+    ])->get('/media/'.$media->slug.'?raw=1')
+        ->assertOk()
+        ->assertHeader('Content-Type', 'application/pdf');
+
     $legacySubpath = substr($media->path, strlen('media/'));
     $this->get('/storage/media/'.$legacySubpath)
         ->assertRedirect($media->url())
