@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import BannerMedia from '@/components/website/BannerMedia.vue';
 import ShareButtons from '@/components/website/ShareButtons.vue';
-import { overlayStyle } from '@/components/website/banner';
 import SeoHead from '@/components/website/SeoHead.vue';
 import SiteArrow from '@/components/website/SiteArrow.vue';
 import SiteImg from '@/components/website/SiteImg.vue';
@@ -10,17 +8,15 @@ import { openApplyPopup } from '@/composables/useApplyPopup';
 import type { PathwayCard, Seo } from '@/types/website';
 
 /**
- * One pathway article (not a blog post): a banner over its photo, the article
- * beside a sidebar (enquiry button and share links), then related pathways.
+ * One pathway article (not a blog post): a header banner, optional featured
+ * image above the article beside a sidebar (enquiry button and share links),
+ * then related pathways.
  */
 defineProps<{
     post: PathwayCard & { content: string };
     related: PathwayCard[];
     seo: Seo;
 }>();
-
-// Dark enough for white text over any photo.
-const overlay = overlayStyle({ overlay: 'solid', overlay_opacity: 65 });
 </script>
 
 <template>
@@ -28,62 +24,58 @@ const overlay = overlayStyle({ overlay: 'solid', overlay_opacity: 65 });
 
     <article>
         <header class="bg-site-ink">
-            <BannerMedia
-                :image="post.image"
-                :video="null"
-                media-type="image"
-                eager
-                class="isolate"
-            >
-                <div
-                    v-if="overlay"
-                    class="absolute inset-0"
-                    :style="overlay"
-                    aria-hidden="true"
-                />
-                <div
-                    class="relative site-container py-16 max-sm:py-12 lg:py-[88px]"
+            <div class="site-container py-16 max-sm:py-12 lg:py-[88px]">
+                <nav
+                    class="text-[13px] text-white/80"
+                    aria-label="Breadcrumb"
                 >
-                    <nav
-                        class="text-[13px] text-white/80"
-                        aria-label="Breadcrumb"
+                    <Link href="/" class="hover:text-white">Home</Link>
+                    <span class="mx-2" aria-hidden="true">/</span>
+                    <Link href="/pathways" class="hover:text-white"
+                        >Pathways</Link
                     >
-                        <Link href="/" class="hover:text-white">Home</Link>
-                        <span class="mx-2" aria-hidden="true">/</span>
-                        <Link href="/pathways" class="hover:text-white"
-                            >Pathways</Link
-                        >
-                        <span class="mx-2" aria-hidden="true">/</span>
-                        <Link
-                            :href="`/pathways?category=${post.category.slug}`"
-                            class="hover:text-white"
-                            >{{ post.category.name }}</Link
-                        >
-                    </nav>
-                    <p
-                        class="mt-6 text-[12px] font-semibold tracking-[1.2px] whitespace-pre text-white uppercase"
+                    <span class="mx-2" aria-hidden="true">/</span>
+                    <Link
+                        :href="`/pathways?category=${post.category.slug}`"
+                        class="hover:text-white"
+                        >{{ post.category.name }}</Link
                     >
-                        {{ post.category.name
-                        }}<template v-if="post.country"
-                            >{{ '  ·  ' }}{{ post.country }}</template
-                        ><template v-if="post.level"
-                            >{{ '  ·  ' }}{{ post.level }}</template
-                        >
-                    </p>
-                    <h1
-                        class="mt-3 max-w-[820px] text-[40px] leading-[1.08] font-bold tracking-[-0.03em] text-white max-sm:text-[30px] sm:text-[52px]"
+                </nav>
+                <p
+                    class="mt-6 text-[12px] font-semibold tracking-[1.2px] whitespace-pre text-white uppercase"
+                >
+                    {{ post.category.name
+                    }}<template v-if="post.country"
+                        >{{ '  ·  ' }}{{ post.country }}</template
+                    ><template v-if="post.level"
+                        >{{ '  ·  ' }}{{ post.level }}</template
                     >
-                        {{ post.title }}
-                    </h1>
-                    <p
-                        v-if="post.summary"
-                        class="mt-5 max-w-[680px] text-[17px] leading-[1.6] text-white/90 max-sm:text-[15px]"
-                    >
-                        {{ post.summary }}
-                    </p>
-                </div>
-            </BannerMedia>
+                </p>
+                <h1
+                    class="mt-3 max-w-[820px] text-[40px] leading-[1.08] font-bold tracking-[-0.03em] text-white max-sm:text-[30px] sm:text-[52px]"
+                >
+                    {{ post.title }}
+                </h1>
+                <p
+                    v-if="post.summary"
+                    class="mt-5 max-w-[680px] text-[17px] leading-[1.6] text-white/90 max-sm:text-[15px]"
+                >
+                    {{ post.summary }}
+                </p>
+            </div>
         </header>
+
+        <div v-if="post.image" class="site-container pt-8 lg:pt-10">
+            <div
+                class="overflow-hidden rounded-[18px] bg-site-sand shadow-[0_18px_45px_-24px_rgba(15,23,42,0.28)] sm:rounded-[24px]"
+            >
+                <SiteImg
+                    :image="post.image"
+                    eager
+                    class="aspect-[16/9] max-h-[600px] w-full object-cover sm:aspect-[16/8]"
+                />
+            </div>
+        </div>
 
         <div
             class="site-container grid gap-10 py-10 max-sm:py-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-14 lg:py-14"
