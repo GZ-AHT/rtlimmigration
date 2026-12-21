@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import AppIcon from '@/components/panel/AppIcon.vue';
 import ArrowLink from '@/components/website/ArrowLink.vue';
 import SectionHeading from '@/components/website/SectionHeading.vue';
@@ -13,6 +13,7 @@ const props = defineProps<{
         media_type?: 'image' | 'video';
         image: SiteImage | null;
         video?: { url: string; mime: string } | null;
+        video_zoom?: number;
         youtube?: string;
         video_autoplay?: boolean;
         caption_eyebrow: string;
@@ -29,9 +30,7 @@ const props = defineProps<{
 const mediaType = computed(() => props.data.media_type ?? 'image');
 const ytId = computed(() => youtubeId(props.data.youtube));
 const playing = ref(false);
-const muted = ref(true);
 const videoFailed = ref(false);
-const autoplayAllowed = ref(false);
 const videoEl = ref<HTMLVideoElement | null>(null);
 
 const wantsVideo = computed(
@@ -43,33 +42,26 @@ const hasMedia = computed(() => wantsVideo.value || !!props.data.image);
 const hasCaption = computed(() =>
     Boolean(props.data.caption || props.data.caption_eyebrow),
 );
-const isAutoplayLoop = computed(
-    () => wantsVideo.value && !ytId.value && autoplayAllowed.value,
+const isAmbientLoop = computed(
+    () => wantsVideo.value && !ytId.value && !!props.data.video,
 );
+const videoZoom = computed(() => {
+    const z = Number(props.data.video_zoom ?? 100);
+
+    return Number.isFinite(z) && z >= 50 && z <= 200 ? z : 100;
+});
 const showPlayOverlay = computed(
-    () => wantsVideo.value && !isAutoplayLoop.value && !playing.value,
+    () => wantsVideo.value && !!ytId.value && !playing.value,
 );
 
 onMounted(() => {
-    autoplayAllowed.value =
-        Boolean(props.data.video_autoplay) &&
-        !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (isAmbientLoop.value) {
+        void videoEl.value?.play().catch(() => undefined);
+    }
 });
 
 function startVideo(): void {
     playing.value = true;
-
-    if (!ytId.value) {
-        void nextTick(() => void videoEl.value?.play().catch(() => undefined));
-    }
-}
-
-function toggleMute(): void {
-    muted.value = !muted.value;
-
-    if (videoEl.value) {
-        videoEl.value.muted = muted.value;
-    }
 }
 </script>
 
@@ -100,31 +92,31 @@ function toggleMute(): void {
                 allowfullscreen
             />
 
-            <!-- Video mode: uploaded MP4/WebM -->
-            <template v-else-if="wantsVideo && !ytId && data.video">
+            <!-- Video mode: uploaded MP4/WebM (infinite loop without controls) -->
+            <template v-else-if="isAmbientLoop && data.video">
                 <SiteImg
-                    v-if="data.image && isAutoplayLoop"
+                    v-if="data.image"
                     :image="data.image"
                     class="absolute inset-0 block size-full"
                 />
                 <video
                     ref="videoEl"
-                    class="absolute inset-0 size-full"
-                    :class="
-                        playing && !isAutoplayLoop
-                            ? 'object-contain'
-                            : 'object-cover'
+                    class="absolute inset-0 size-full object-cover"
+                    :style="
+                        videoZoom !== 100
+                            ? { transform: `scale(${videoZoom / 100})` }
+                            : undefined
                     "
                     :poster="data.image?.url"
-                    :autoplay="isAutoplayLoop"
-                    :loop="isAutoplayLoop"
-                    :muted="isAutoplayLoop ? muted : false"
-                    :controls="!isAutoplayLoop && playing"
-                    :disablepictureinpicture="isAutoplayLoop"
-                    :preload="isAutoplayLoop ? 'auto' : 'metadata'"
+                    autoplay
+                    loop
+                    muted
+                    :controls="false"
+                    disablepictureinpicture
+                    preload="auto"
                     playsinline
+                    aria-hidden="true"
                     @error="videoFailed = true"
-                    @ended="!isAutoplayLoop && (playing = false)"
                 >
                     <source
                         :src="data.video.url"
@@ -132,18 +124,6 @@ function toggleMute(): void {
                         @error="videoFailed = true"
                     />
                 </video>
-                <button
-                    v-if="isAutoplayLoop"
-                    type="button"
-                    class="absolute top-4 right-4 z-10 grid size-10 place-items-center rounded-full bg-black/55 text-white backdrop-blur-sm transition-colors hover:bg-black/75 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none"
-                    :aria-label="muted ? 'Unmute video' : 'Mute video'"
-                    @click="toggleMute"
-                >
-                    <AppIcon
-                        :name="muted ? 'volume_off' : 'volume_up'"
-                        :size="20"
-                    />
-                </button>
             </template>
 
             <!-- Static image (image mode, or fallback when video is unavailable) -->
@@ -185,7 +165,7 @@ function toggleMute(): void {
             </button>
 
             <div
-                v-if="hasCaption && (!playing || isAutoplayLoop)"
+                v-if="hasCaption && (!playing || isAmbientLoop)"
                 data-fx="float"
                 class="pointer-events-none absolute right-4 bottom-4 left-4 z-10 rounded-[16px] bg-white px-[22px] py-4 sm:right-6 sm:bottom-7 sm:left-6"
             >
