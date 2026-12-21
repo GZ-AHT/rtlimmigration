@@ -172,8 +172,22 @@ async function submit(): Promise<void> {
 
     <article ref="articleRef">
         <!-- Editorial header -->
-        <header class="border-b border-site-line bg-site-blush-bg">
-            <div class="site-container pt-7 pb-10 lg:pt-12 lg:pb-14">
+        
+        <!-- Editorial header with featured image background -->
+        <header
+            class="relative isolate overflow-hidden border-b border-site-line bg-site-blush-bg"
+        >
+            <!-- Dark overlay -->
+            <div
+                v-if="post.image"
+                class="absolute inset-0 bg-black/80"
+                aria-hidden="true"
+            />
+
+            <div
+                class="site-container relative z-10 pt-10 pb-12 lg:pt-16 lg:pb-16"
+            >
+                <!-- Preview notice -->
                 <div
                     v-if="post.preview"
                     class="mb-6 rounded-[12px] bg-site-ink px-4 py-2.5 text-[13px] font-medium text-white"
@@ -182,49 +196,58 @@ async function submit(): Promise<void> {
                     see it.
                 </div>
 
+                <!-- Breadcrumb -->
                 <div
                     class="flex flex-wrap items-center justify-between gap-3 text-[12px]"
                 >
                     <nav aria-label="Breadcrumb">
                         <ol
-                            class="flex flex-wrap items-center gap-2 font-semibold text-site-muted uppercase"
+                            class="flex flex-wrap items-center gap-2 font-semibold text-white/80 uppercase"
                         >
                             <li>
                                 <Link
                                     href="/"
-                                    class="transition-colors hover:text-site-red"
-                                    >Home</Link
+                                    class="transition-colors hover:text-white"
                                 >
+                                    Home
+                                </Link>
                             </li>
+
                             <li aria-hidden="true">/</li>
+
                             <li>
                                 <Link
                                     href="/blog"
-                                    class="transition-colors hover:text-site-red"
-                                    >Blog</Link
+                                    class="transition-colors hover:text-white"
                                 >
+                                    Blog
+                                </Link>
                             </li>
+
                             <template v-if="post.category">
                                 <li aria-hidden="true">/</li>
                                 <li>
                                     <Link
                                         :href="`/blog?category=${post.category.slug}`"
-                                        class="text-site-ink transition-colors hover:text-site-red"
-                                        >{{ post.category.name }}</Link
+                                        class="text-white transition-colors hover:text-site-coral"
                                     >
+                                        {{ post.category.name }}
+                                    </Link>
                                 </li>
                             </template>
                         </ol>
                     </nav>
+
                     <Link
                         href="/blog"
-                        class="inline-flex items-center gap-1.5 font-semibold text-site-red hover:underline"
+                        class="inline-flex items-center gap-1.5 font-semibold text-white transition-colors hover:text-site-coral"
                     >
                         <SiteArrow glyph="←" /> All articles
                     </Link>
                 </div>
 
-                <div class="mt-6 flex flex-wrap items-center gap-2.5">
+                <!-- Category and meta -->
+                <div class="mt-7 flex flex-wrap items-center gap-2.5">
                     <Link
                         v-if="post.category"
                         :href="`/blog?category=${post.category.slug}`"
@@ -232,35 +255,39 @@ async function submit(): Promise<void> {
                     >
                         {{ post.category.name }}
                     </Link>
+
                     <span
-                        class="inline-flex items-center rounded-full border border-site-line bg-white/80 px-3 py-1 text-[11px] font-semibold tracking-wider text-site-muted uppercase"
+                        class="inline-flex items-center rounded-full border border-white/30 bg-black/20 px-3 py-1 text-[11px] font-semibold tracking-wider text-white uppercase"
                     >
                         {{ post.reading_minutes }} min read
                     </span>
+
                     <span
                         v-if="post.updated_date"
-                        class="inline-flex items-center rounded-full border border-site-line bg-white/80 px-3 py-1 text-[11px] font-medium text-site-muted"
+                        class="inline-flex items-center rounded-full border border-white/30 bg-black/20 px-3 py-1 text-[11px] font-medium text-white"
                     >
                         Updated {{ post.updated_date }}
                     </span>
                 </div>
 
+                <!-- Article title -->
                 <h1
-                    class="mt-5 max-w-[980px] text-[28px] leading-[1.15] font-bold tracking-[-0.03em] break-words text-site-ink sm:text-[42px] sm:leading-[1.12] md:text-[52px] md:leading-[1.08]"
+                    class="mt-5 max-w-[980px] text-[28px] leading-[1.15] font-bold tracking-[-0.03em] break-words text-white sm:text-[42px] sm:leading-[1.12] md:text-[52px] md:leading-[1.08]"
                 >
                     {{ post.title }}
                 </h1>
 
+                <!-- Excerpt -->
                 <p
                     v-if="post.excerpt"
-                    class="mt-5 max-w-[820px] text-[16px] leading-[1.65] text-site-muted sm:text-[19px]"
+                    class="mt-5 max-w-[820px] text-[16px] leading-[1.65] text-white/85 sm:text-[19px]"
                 >
                     {{ post.excerpt }}
                 </p>
 
                 <!-- Author bar -->
                 <div
-                    class="mt-7 flex items-center gap-3.5 border-t border-site-line/80 pt-6"
+                    class="mt-7 flex items-center gap-3.5 border-t border-white/25 pt-6"
                 >
                     <SiteImg
                         v-if="post.author?.avatar"
@@ -268,6 +295,7 @@ async function submit(): Promise<void> {
                         :alt="post.author.name"
                         class="size-11 shrink-0 rounded-full object-cover ring-2 ring-white"
                     />
+
                     <div
                         v-else-if="post.author"
                         class="grid size-11 shrink-0 place-items-center rounded-full bg-site-red text-[13px] font-bold text-white ring-2 ring-white"
@@ -275,31 +303,36 @@ async function submit(): Promise<void> {
                     >
                         {{ initials(post.author.name) }}
                     </div>
+
                     <div class="min-w-0">
                         <p
                             v-if="post.author"
-                            class="text-[14px] font-semibold text-site-ink"
+                            class="text-[14px] font-semibold text-white"
                         >
                             {{ post.author.name }}
+
                             <span
                                 v-if="post.author.job_title"
-                                class="font-normal text-site-muted"
+                                class="font-normal text-white/75"
                             >
                                 · {{ post.author.job_title }}
                             </span>
                         </p>
-                        <p class="text-[12px] text-site-muted">
+
+                        <p class="text-[12px] text-white/75">
                             <time
                                 v-if="post.date"
                                 :datetime="post.iso_date ?? undefined"
-                                >Published {{ post.date }}</time
                             >
+                                Published {{ post.date }}
+                            </time>
                             <span v-else>RTL Editorial</span>
                         </p>
                     </div>
                 </div>
             </div>
         </header>
+
 
         <!-- Featured banner image -->
         <div v-if="post.image" class="site-container pt-8 lg:pt-10">
