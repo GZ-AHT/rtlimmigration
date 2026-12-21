@@ -64,6 +64,10 @@ export function isCurrent(href: string, url: string): boolean {
         return path === '/';
     }
 
+    if (href === '/blog' && (path === '/blogs' || path.startsWith('/blogs/'))) {
+        return true;
+    }
+
     return path === href || path.startsWith(`${href}/`);
 }
 
