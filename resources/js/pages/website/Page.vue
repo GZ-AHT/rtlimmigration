@@ -6,6 +6,7 @@ import {
     provide,
     ref,
 } from 'vue';
+import HomeFlightLoader from '@/components/website/HomeFlightLoader.vue';
 import SectionRenderer from '@/components/website/SectionRenderer.vue';
 import SeoHead from '@/components/website/SeoHead.vue';
 import { HOME_3D, HOME_3D_ENABLED, useHome3d } from '@/composables/useHome3d';
@@ -63,6 +64,8 @@ onBeforeUnmount(() => script?.remove());
 
 <template>
     <SeoHead :seo="seo" />
+
+    <HomeFlightLoader v-if="page.system_key === 'home'" />
     <component :is="'style'" v-if="page.custom_css">{{
         page.custom_css
     }}</component>

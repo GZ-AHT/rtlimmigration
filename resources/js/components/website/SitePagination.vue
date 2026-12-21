@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Link, router } from '@inertiajs/vue3';
+import { router } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import SiteArrow from '@/components/website/SiteArrow.vue';
 import type { Pagination } from '@/types/website';
@@ -115,7 +115,7 @@ function go(event: MouseEvent, url: string): void {
             class="flex flex-wrap items-center justify-center gap-2"
             :class="loading ? 'pointer-events-none opacity-60' : ''"
         >
-            <Link
+            <a
                 v-if="pagination.prev"
                 :href="pagination.prev"
                 :class="navBtnClass"
@@ -123,7 +123,7 @@ function go(event: MouseEvent, url: string): void {
             >
                 <SiteArrow glyph="←" />
                 <span>Previous</span>
-            </Link>
+            </a>
             <span v-else aria-disabled="true" :class="disabledNavBtnClass">
                 <SiteArrow glyph="←" />
                 <span>Previous</span>
@@ -138,18 +138,18 @@ function go(event: MouseEvent, url: string): void {
                     >
                         {{ p.number }}
                     </span>
-                    <Link
+                    <a
                         v-else
                         :href="p.url"
                         :class="pageLinkClass"
                         @click="(e: MouseEvent) => go(e, p.url)"
                     >
                         {{ p.number }}
-                    </Link>
+                    </a>
                 </template>
             </div>
 
-            <Link
+            <a
                 v-if="pagination.next"
                 :href="pagination.next"
                 :class="navBtnClass"
@@ -157,7 +157,7 @@ function go(event: MouseEvent, url: string): void {
             >
                 <span>Next</span>
                 <SiteArrow glyph="→" />
-            </Link>
+            </a>
             <span v-else aria-disabled="true" :class="disabledNavBtnClass">
                 <span>Next</span>
                 <SiteArrow glyph="→" />
