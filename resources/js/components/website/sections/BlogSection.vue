@@ -304,14 +304,14 @@ const pill = (active: boolean) =>
                 class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2"
                 :class="loadingPage ? 'pointer-events-none opacity-60' : ''"
             >
-                <Link
+                <a
                     v-if="records.pagination.prev"
                     :href="records.pagination.prev"
                     class="mr-1 inline-flex items-center gap-1.5 text-[13px] font-semibold text-site-red hover:underline sm:mr-3 sm:gap-2"
                     @click="goToPage($event, records.pagination.prev)"
                 >
                     <SiteArrow glyph="←" /> Previous
-                </Link>
+                </a>
                 <template v-for="p in records.pagination.pages" :key="p.number">
                     <span
                         v-if="p.number === records.pagination.current"
@@ -319,22 +319,22 @@ const pill = (active: boolean) =>
                         aria-current="page"
                         >{{ p.number }}</span
                     >
-                    <Link
+                    <a
                         v-else
                         :href="p.url"
                         class="grid size-9 place-items-center rounded-[4px] border border-site-line text-[13px] font-semibold text-site-ink hover:border-site-ink sm:size-11 sm:text-[14px]"
                         @click="goToPage($event, p.url)"
-                        >{{ p.number }}</Link
+                        >{{ p.number }}</a
                     >
                 </template>
-                <Link
+                <a
                     v-if="records.pagination.next"
                     :href="records.pagination.next"
                     class="ml-1 inline-flex items-center gap-1.5 text-[13px] font-semibold text-site-red hover:underline sm:ml-[22px] sm:gap-2"
                     @click="goToPage($event, records.pagination.next)"
                 >
                     Next <SiteArrow glyph="→" />
-                </Link>
+                </a>
                 <span
                     v-else
                     class="ml-1 inline-flex items-center gap-1.5 text-[13px] font-semibold text-site-red/45 sm:ml-[22px] sm:gap-2"
