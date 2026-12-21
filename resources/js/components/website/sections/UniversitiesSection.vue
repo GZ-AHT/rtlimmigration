@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3';
-import { reactive } from 'vue';
+import { reactive, ref } from 'vue';
 import ArrowLink from '@/components/website/ArrowLink.vue';
 import CollapsibleFilter from '@/components/website/CollapsibleFilter.vue';
 import SectionHeading from '@/components/website/SectionHeading.vue';
@@ -40,6 +40,7 @@ const props = defineProps<{
 const filters = reactive({
     ...(props.records?.filters ?? { country: '', level: '', q: '' }),
 });
+const loadingPage = ref(false);
 
 function apply(): void {
     const query = Object.fromEntries(
@@ -49,6 +50,12 @@ function apply(): void {
     router.get(window.location.pathname, query, {
         preserveScroll: true,
         preserveState: true,
+        onStart: () => {
+            loadingPage.value = true;
+        },
+        onFinish: () => {
+            loadingPage.value = false;
+        },
     });
 }
 
@@ -205,11 +212,13 @@ const field =
         <ul
             v-else
             :class="[
-                'mt-8',
+                'mt-8 transition-opacity duration-200',
+                loadingPage ? 'pointer-events-none opacity-50' : '',
                 data.all
                     ? 'grid gap-6 md:grid-cols-2 lg:grid-cols-3'
                     : '-mx-4 no-scrollbar flex snap-x snap-mandatory scroll-px-4 gap-5 overflow-x-auto px-4 pt-1 pb-4 sm:-mx-6 sm:scroll-px-6 sm:px-6 md:mx-0 md:grid md:grid-cols-2 md:overflow-visible md:px-0 md:pt-0 md:pb-0 lg:grid-cols-3 lg:gap-6',
             ]"
+            :aria-busy="loadingPage || undefined"
         >
             <li
                 v-for="u in records.items"
@@ -227,6 +236,7 @@ const field =
             v-if="data.all && records?.pagination"
             :pagination="records.pagination"
             :dark="dark"
+            @loading="loadingPage = $event"
         />
     </div>
 </template>

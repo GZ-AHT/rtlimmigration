@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import BannerMedia from '@/components/website/BannerMedia.vue';
 import { overlayStyle } from '@/components/website/banner';
 import { flag } from '@/lib/flag';
@@ -35,6 +35,7 @@ const props = defineProps<{
     } | null;
 }>();
 
+const loadingPage = ref(false);
 const overlay = computed(() =>
     overlayStyle({
         overlay: 'solid',
@@ -188,7 +189,9 @@ const level = computed(
 
             <div
                 v-else
-                class="grid gap-6 max-sm:gap-4 sm:grid-cols-2 lg:grid-cols-3"
+                class="grid gap-6 transition-opacity duration-200 max-sm:gap-4 sm:grid-cols-2 lg:grid-cols-3"
+                :class="loadingPage ? 'pointer-events-none opacity-50' : ''"
+                :aria-busy="loadingPage || undefined"
             >
                 <article
                     v-for="post in records.items"
@@ -247,7 +250,10 @@ const level = computed(
                 </article>
             </div>
 
-            <SitePagination :pagination="records.pagination" />
+            <SitePagination
+                :pagination="records.pagination"
+                @loading="loadingPage = $event"
+            />
         </div>
     </div>
 </template>
