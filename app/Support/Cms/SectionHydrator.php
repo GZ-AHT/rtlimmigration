@@ -269,12 +269,13 @@ class SectionHydrator
         $address = $data['address'] !== '' ? (string) $data['address'] : (string) app(SettingsRepository::class)->get('general.address', '');
         $lat = is_numeric($data['latitude']) ? (float) $data['latitude'] : null;
         $lng = is_numeric($data['longitude']) ? (float) $data['longitude'] : null;
-        $embed = null;
+        $customEmbed = trim((string) ($data['map_embed'] ?? ''));
+        $embed = $customEmbed !== '' && str_starts_with($customEmbed, 'https://') ? $customEmbed : null;
         $mapsKey = trim((string) app(SettingsRepository::class)->get('integrations.google_maps_key', ''));
 
-        if ($mapsKey !== '' && $address !== '') {
+        if ($embed === null && $mapsKey !== '' && $address !== '') {
             $embed = 'https://www.google.com/maps/embed/v1/place?'.http_build_query(['key' => $mapsKey, 'q' => $address]);
-        } elseif ($lat !== null && $lng !== null && abs($lat) <= 90 && abs($lng) <= 180) {
+        } elseif ($embed === null && $lat !== null && $lng !== null && abs($lat) <= 90 && abs($lng) <= 180) {
             // A wide box: the map is about 3.7 times wider than it is tall.
             $bbox = implode(',', [$lng - 0.03, $lat - 0.009, $lng + 0.03, $lat + 0.009]);
             $embed = 'https://www.openstreetmap.org/export/embed.html?'.http_build_query(['bbox' => $bbox, 'layer' => 'mapnik', 'marker' => "{$lat},{$lng}"]);

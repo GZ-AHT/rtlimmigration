@@ -109,7 +109,9 @@ class SectionSanitizer
             $value = $data[$key] ?? null;
 
             $out[$key] = match ($field['type']) {
-                'text', 'textarea' => Str::limit(trim(strip_tags((string) (is_scalar($value) ? $value : ''))), (int) ($field['max'] ?? 255), ''),
+                'text', 'textarea' => ($field['sanitize'] ?? null) === 'map_embed'
+                    ? $this->mapEmbed((string) (is_scalar($value) ? $value : ''), (int) ($field['max'] ?? 1500))
+                    : Str::limit(trim(strip_tags((string) (is_scalar($value) ? $value : ''))), (int) ($field['max'] ?? 255), ''),
                 'color' => is_string($value) && preg_match('/^#[0-9a-fA-F]{6}$/', $value) ? strtolower($value) : '',
                 'richtext' => RichText::clean(is_string($value) ? $value : ''),
                 'toggle' => (bool) ($value ?? $field['default'] ?? false),
@@ -141,6 +143,31 @@ class SectionSanitizer
             'label' => Str::limit(trim(strip_tags((string) ($value['label'] ?? ''))), 60, ''),
             'url' => self::safeUrl($url) ? Str::limit($url, 255, '') : '',
         ];
+    }
+
+    /** Extract and validate a Google Maps or OpenStreetMap embed URL from an iframe snippet or direct URL. */
+    private function mapEmbed(string $raw, int $max): string
+    {
+        $value = trim($raw);
+
+        if ($value === '') {
+            return '';
+        }
+
+        if (preg_match('/<iframe\b[^>]*\bsrc=["\']([^"\']+)["\']/i', $value, $matches) === 1) {
+            $value = html_entity_decode(trim($matches[1]), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        }
+
+        $parts = parse_url($value);
+        $scheme = strtolower((string) ($parts['scheme'] ?? ''));
+        $host = strtolower((string) ($parts['host'] ?? ''));
+        $allowedHosts = ['www.google.com', 'google.com', 'maps.google.com', 'www.openstreetmap.org', 'openstreetmap.org'];
+
+        if ($scheme !== 'https' || ! in_array($host, $allowedHosts, true)) {
+            return '';
+        }
+
+        return Str::limit($value, $max, '');
     }
 
     /** Site-relative paths, #anchors, http(s), mailto and tel only: never javascript: or data:. */

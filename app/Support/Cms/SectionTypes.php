@@ -453,6 +453,7 @@ class SectionTypes
                     'note' => ['type' => 'text', 'label' => 'Text under the address', 'max' => 200],
                     'latitude' => ['type' => 'text', 'label' => 'Map latitude (e.g. 23.7806)', 'max' => 20],
                     'longitude' => ['type' => 'text', 'label' => 'Map longitude (e.g. 90.4167)', 'max' => 20],
+                    'map_embed' => ['type' => 'textarea', 'sanitize' => 'map_embed', 'label' => 'Or Google Maps embed iframe / URL (optional)', 'max' => 1500, 'rows' => 3, 'hint' => 'Paste the <iframe> code from Google Maps → Share → Embed a map, or its https:// embed URL. Leave blank to use latitude/longitude or Maps API key above.'],
                     'map_link' => ['type' => 'link', 'label' => 'Map button (blank link searches Google Maps for the address)'],
                     'tips_title' => ['type' => 'text', 'label' => 'Tips heading', 'max' => 80],
                     'tips' => ['type' => 'repeater', 'label' => 'Tips', 'max' => 4, 'fields' => [
