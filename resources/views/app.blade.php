@@ -46,7 +46,6 @@
             <link rel="icon" href="{{ $icons['favicon'] }}">
         @else
             <link rel="icon" href="/favicon.ico" sizes="any">
-            <link rel="icon" href="/favicon.svg" type="image/svg+xml">
         @endif
         <link rel="apple-touch-icon" href="{{ $icons['apple'] ?? '/apple-touch-icon.png' }}">
 

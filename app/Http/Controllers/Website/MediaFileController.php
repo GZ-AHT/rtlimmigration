@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Website;
 
 use App\Http\Controllers\Controller;
 use App\Models\Media;
+use App\Support\Settings\SettingsRepository;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -18,6 +19,35 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class MediaFileController extends Controller
 {
+    public function favicon(): BinaryFileResponse|StreamedResponse|Response
+    {
+        $id = rescue(fn () => app(SettingsRepository::class)->get('branding.favicon'), null, report: false);
+        $media = is_numeric($id) ? Media::query()->find((int) $id) : null;
+
+        if ($media) {
+            $disk = Storage::disk($media->disk);
+
+            if ($disk->exists($media->path)) {
+                $headers = [
+                    'Content-Type' => $media->mime_type ?: 'image/x-icon',
+                    'Cache-Control' => 'public, max-age=86400',
+                    'X-Content-Type-Options' => 'nosniff',
+                ];
+
+                return config("filesystems.disks.{$media->disk}.driver") === 'local'
+                    ? response()->file($disk->path($media->path), $headers)
+                    : $disk->response($media->path, 'favicon', $headers);
+            }
+        }
+
+        $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#d71920"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="Inter,Arial,sans-serif" font-size="24" font-weight="800">RTL</text></svg>';
+
+        return response($svg, 200, [
+            'Content-Type' => 'image/svg+xml',
+            'Cache-Control' => 'public, max-age=86400',
+        ]);
+    }
+
     public function show(Request $request, string $slug): BinaryFileResponse|StreamedResponse|Response
     {
         $media = Media::query()->where('slug', $slug)->firstOrFail();

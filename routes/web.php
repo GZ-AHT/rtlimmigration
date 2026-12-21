@@ -31,6 +31,7 @@ use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
+Route::get('favicon.ico', [MediaFileController::class, 'favicon'])->name('favicon');
 Route::get('media/{slug}', [MediaFileController::class, 'show'])->where('slug', '[A-Za-z0-9][A-Za-z0-9._-]*')->name('media.show');
 Route::get('storage/media/{path}', [MediaFileController::class, 'legacy'])->where('path', '.+')->name('media.legacy');
 
