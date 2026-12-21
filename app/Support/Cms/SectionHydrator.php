@@ -500,7 +500,7 @@ class SectionHydrator
         return [
             'id' => $post->id,
             'title' => $post->title,
-            'url' => '/blog/'.$post->slug,
+            'url' => '/blogs/'.$post->slug,
             'excerpt' => (string) $post->excerpt,
             'image' => self::image($post->featuredImage),
             'category' => $post->category ? ['name' => $post->category->name, 'slug' => $post->category->slug] : null,

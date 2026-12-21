@@ -35,6 +35,10 @@ class PageController extends Controller
     {
         $page = Page::query()->where('slug', $slug)->first();
 
+        if ($page === null && $slug === 'blogs') {
+            $page = Page::query()->where('system_key', 'blog')->first();
+        }
+
         // The homepage lives at "/", never at its slug.
         if ($page?->system_key === 'home') {
             return redirect('/', 301);

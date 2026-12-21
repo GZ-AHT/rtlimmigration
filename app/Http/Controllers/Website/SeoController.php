@@ -98,7 +98,7 @@ class SeoController extends Controller
 
         $posts = BlogPost::query()->live()->with('seo')->get()
             ->reject(fn (BlogPost $p) => $p->seo?->noindex === true)
-            ->map(fn (BlogPost $p) => $entry("blog/{$p->slug}", $p->updated_at, 'monthly', '0.6'));
+            ->map(fn (BlogPost $p) => $entry("blogs/{$p->slug}", $p->updated_at, 'monthly', '0.6'));
 
         $universities = University::query()->where('is_active', true)->with('seo')->get()
             ->reject(fn (University $u) => $u->seo?->noindex === true)

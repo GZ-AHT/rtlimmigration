@@ -224,7 +224,7 @@ const deleting = ref(false);
                 v-model="form.seo"
                 :errors="form.errors as Record<string, string>"
                 :fallback-title="form.title"
-                :path="`/blog/${form.slug || '…'}`"
+                :path="`/blogs/${form.slug || '…'}`"
             />
         </div>
 
