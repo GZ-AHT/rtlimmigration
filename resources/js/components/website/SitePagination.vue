@@ -9,6 +9,10 @@ const props = defineProps<{
     dark?: boolean;
 }>();
 
+const emit = defineEmits<{
+    loading: [value: boolean];
+}>();
+
 const loading = ref(false);
 
 const navBtnClass = computed(() => [
@@ -57,9 +61,11 @@ function go(event: MouseEvent, url: string): void {
             preserveState: true,
             onStart: () => {
                 loading.value = true;
+                emit('loading', true);
             },
             onFinish: () => {
                 loading.value = false;
+                emit('loading', false);
             },
         },
     );
