@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link, router, usePage } from '@inertiajs/vue3';
-import { computed, ref, watch } from 'vue';
+import { computed, nextTick, ref, watch } from 'vue';
 import ArrowLink from '@/components/website/ArrowLink.vue';
 import JournalCard from '@/components/website/JournalCard.vue';
 import PostCard from '@/components/website/PostCard.vue';
@@ -43,6 +43,49 @@ const props = defineProps<{
 const page = usePage();
 const basePath = computed(() => page.url.split('?')[0] || '/blog');
 const search = ref(props.records?.filters?.q ?? '');
+const listRef = ref<HTMLElement | null>(null);
+
+function scrollToListTop(): void {
+    const target = listRef.value;
+
+    if (!target) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        return;
+    }
+
+    const top = target.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo({
+        top: Math.max(0, Math.round(top - 96)),
+        behavior: 'smooth',
+    });
+}
+
+function goToPage(event: MouseEvent, url: string): void {
+    if (
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey ||
+        event.button !== 0
+    ) {
+        return;
+    }
+
+    event.preventDefault();
+
+    router.get(
+        url,
+        {},
+        {
+            preserveScroll: true,
+            onStart: () => scrollToListTop(),
+            onSuccess: () => {
+                void nextTick(() => scrollToListTop());
+            },
+        },
+    );
+}
 
 watch(
     () => props.records?.filters?.q,
@@ -144,6 +187,7 @@ const pill = (active: boolean) =>
         </article>
 
         <div
+            ref="listRef"
             class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
             :class="records?.featured ? 'mt-12 lg:mt-[48px]' : ''"
         >
@@ -256,8 +300,8 @@ const pill = (active: boolean) =>
                 <Link
                     v-if="records.pagination.prev"
                     :href="records.pagination.prev"
-                    preserve-scroll
                     class="mr-3 inline-flex items-center gap-2 text-[13px] font-semibold text-site-red hover:underline"
+                    @click="goToPage($event, records.pagination.prev)"
                 >
                     <SiteArrow glyph="←" /> Previous
                 </Link>
@@ -271,16 +315,16 @@ const pill = (active: boolean) =>
                     <Link
                         v-else
                         :href="p.url"
-                        preserve-scroll
                         class="grid size-11 place-items-center rounded-[4px] border border-site-line text-[14px] font-semibold text-site-ink hover:border-site-ink"
+                        @click="goToPage($event, p.url)"
                         >{{ p.number }}</Link
                     >
                 </template>
                 <Link
                     v-if="records.pagination.next"
                     :href="records.pagination.next"
-                    preserve-scroll
                     class="ml-[22px] inline-flex items-center gap-2 text-[13px] font-semibold text-site-red hover:underline"
+                    @click="goToPage($event, records.pagination.next)"
                 >
                     Next <SiteArrow glyph="→" />
                 </Link>
