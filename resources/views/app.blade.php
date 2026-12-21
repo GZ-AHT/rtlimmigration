@@ -2,6 +2,7 @@
     // Public website and auth pages are light-only (roadmap Q9, Q11) and carry the
     // Super Admin's site-wide custom code (Q16); admin and portal pages don't.
     $isWebsite = str_starts_with($page['component'] ?? '', 'website/') || str_starts_with($page['component'] ?? '', 'auth/');
+    $isHome = ($page['component'] ?? '') === 'website/Page' && (($page['props']['page']['system_key'] ?? null) === 'home');
     $siteCode = $isWebsite ? app(\App\Support\Settings\SettingsRepository::class) : null;
 @endphp
 <!DOCTYPE html>
@@ -85,6 +86,9 @@
         @endif
     </head>
     <body class="font-sans antialiased">
+        @if ($isHome)
+            @include('partials.home-flight-loader')
+        @endif
         <x-inertia::app />
         @if ($siteCode)
             {!! $siteCode->get('code.body_js') !!}
