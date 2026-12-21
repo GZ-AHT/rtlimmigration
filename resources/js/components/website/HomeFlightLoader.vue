@@ -106,18 +106,8 @@ onMounted(() => {
         return;
     }
 
-    // Show only if initial homepage assets take longer than usual to load.
-    if (document.readyState !== 'complete') {
-        thresholdTimer = window.setTimeout(() => {
-            if (document.readyState !== 'complete') {
-                showLoader();
-            }
-        }, SLOW_THRESHOLD_MS);
-
-        window.addEventListener('load', onWindowLoad, { once: true });
-    }
-
-    // Also show if navigating back to the homepage takes longer than usual.
+    // Handle slow Inertia client-side navigations back to the homepage.
+    // Initial slow page loads are handled immediately by partials/home-flight-loader.blade.php.
     removeStartListener = router.on('start', (event) => {
         const path = event.detail.visit.url.pathname;
 
@@ -138,7 +128,6 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
     clearTimers();
-    window.removeEventListener('load', onWindowLoad);
     removeStartListener?.();
     removeFinishListener?.();
 });
