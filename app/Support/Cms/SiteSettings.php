@@ -115,6 +115,7 @@ class SiteSettings
                     'logo_mobile' => ['type' => 'image', 'label' => 'Mobile logo'],
                     'logo_login' => ['type' => 'image', 'label' => 'Login page logo'],
                     'logo_admin' => ['type' => 'image', 'label' => 'Admin panel logo'],
+                    'post_banner' => ['type' => 'image', 'label' => 'Blog & pathway header banner', 'hint' => 'Common background image for single blog and pathway post headers. Leave blank for a solid dark background.'],
                     'favicon' => ['type' => 'image', 'label' => 'Favicon (square, at least 48 px)'],
                     'apple_icon' => ['type' => 'image', 'label' => 'Apple touch icon (180 × 180 px)'],
                     'primary_color' => ['type' => 'color', 'label' => 'Primary colour'],

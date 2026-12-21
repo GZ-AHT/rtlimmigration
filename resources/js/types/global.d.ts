@@ -53,6 +53,7 @@ declare module '@inertiajs/core' {
                 | 'logo'
                 | 'logo_light'
                 | 'logo_mobile'
+                | 'post_banner'
                 | 'favicon'
                 | 'apple_icon',
                 import('@/types/website').SiteImage | null

@@ -52,7 +52,7 @@ class ShareWebsiteData
     public static function media(): array
     {
         $settings = app(SettingsRepository::class);
-        $keys = ['logo' => 'branding.logo', 'logo_light' => 'branding.logo_light', 'logo_mobile' => 'branding.logo_mobile', 'favicon' => 'branding.favicon', 'apple_icon' => 'branding.apple_icon'];
+        $keys = ['logo' => 'branding.logo', 'logo_light' => 'branding.logo_light', 'logo_mobile' => 'branding.logo_mobile', 'post_banner' => 'branding.post_banner', 'favicon' => 'branding.favicon', 'apple_icon' => 'branding.apple_icon'];
         $ids = array_map(fn (string $key) => $settings->get($key), $keys);
         $payment = array_map('intval', (array) $settings->get('footer.payment_logos', []));
         $media = Media::query()->whereKey([...array_filter($ids, 'is_numeric'), ...$payment])->get()->keyBy('id');
