@@ -163,28 +163,37 @@ onBeforeUnmount(() => {
         >
             <svg
                 viewBox="0 0 180 70"
-                class="cloud-slow absolute top-[14%] left-[6%] w-28 text-white/90 drop-shadow-sm sm:w-40"
+                width="120"
+                height="47"
+                class="cloud-slow absolute top-[14%] left-[6%] w-28 drop-shadow-sm sm:w-40"
             >
                 <path
-                    fill="currentColor"
+                    fill="#ffffff"
+                    fill-opacity="0.9"
                     d="M36 58h108a20 20 0 0 0 3-39.8A28 28 0 0 0 92 14a24 24 0 0 0-44 10.6A18 18 0 0 0 36 58Z"
                 />
             </svg>
             <svg
                 viewBox="0 0 180 70"
-                class="cloud-fast absolute top-[24%] right-[8%] w-24 text-white/75 drop-shadow-sm sm:w-36"
+                width="105"
+                height="41"
+                class="cloud-fast absolute top-[24%] right-[8%] w-24 drop-shadow-sm sm:w-36"
             >
                 <path
-                    fill="currentColor"
+                    fill="#ffffff"
+                    fill-opacity="0.78"
                     d="M36 58h108a20 20 0 0 0 3-39.8A28 28 0 0 0 92 14a24 24 0 0 0-44 10.6A18 18 0 0 0 36 58Z"
                 />
             </svg>
             <svg
                 viewBox="0 0 180 70"
-                class="cloud-mid absolute bottom-[18%] left-[12%] w-24 text-white/80 drop-shadow-sm sm:w-32"
+                width="96"
+                height="37"
+                class="cloud-mid absolute bottom-[18%] left-[12%] w-24 drop-shadow-sm sm:w-32"
             >
                 <path
-                    fill="currentColor"
+                    fill="#ffffff"
+                    fill-opacity="0.82"
                     d="M36 58h108a20 20 0 0 0 3-39.8A28 28 0 0 0 92 14a24 24 0 0 0-44 10.6A18 18 0 0 0 36 58Z"
                 />
             </svg>

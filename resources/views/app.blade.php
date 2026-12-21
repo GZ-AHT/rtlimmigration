@@ -84,6 +84,20 @@
             @endif
             {!! $siteCode->get('code.head_js') !!}
         @endif
+        @if ($isHome)
+            <style>
+                .rtl-fl-cloud-1 { animation: rtlCloudDrift 9s ease-in-out infinite; }
+                .rtl-fl-cloud-2 { animation: rtlCloudDrift 5.5s ease-in-out infinite; }
+                .rtl-fl-cloud-3 { animation: rtlCloudDrift 7s ease-in-out infinite reverse; }
+                .rtl-fl-trail { stroke-dasharray: 350; stroke-dashoffset: 350; transition: stroke-dashoffset 1.1s cubic-bezier(0.22, 1, 0.36, 1); }
+                #rtl-flight-loader.is-flying .rtl-fl-trail { stroke-dashoffset: 0 !important; }
+                #rtl-flight-loader.is-flying .rtl-fl-plane { offset-distance: 100% !important; }
+                #rtl-flight-loader.is-flying .rtl-fl-bar-fill { width: 100% !important; }
+                @media (max-width: 639px) { .rtl-fl-stage { transform: scale(0.86); } }
+                @media (min-width: 1024px) { .rtl-fl-stage { transform: scale(1.1); } }
+                @keyframes rtlCloudDrift { 0%, 100% { transform: translateX(-14px); } 50% { transform: translateX(18px); } }
+            </style>
+        @endif
     </head>
     <body class="font-sans antialiased">
         @if ($isHome)
