@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link, router } from '@inertiajs/vue3';
-import { computed, nextTick, ref } from 'vue';
+import { computed, ref } from 'vue';
 import SiteArrow from '@/components/website/SiteArrow.vue';
 import type { Pagination } from '@/types/website';
 
@@ -9,7 +9,7 @@ const props = defineProps<{
     dark?: boolean;
 }>();
 
-const navRef = ref<HTMLElement | null>(null);
+const loading = ref(false);
 
 const navBtnClass = computed(() => [
     'inline-flex h-10 items-center gap-1.5 rounded-[10px] border px-3.5 text-[13px] font-semibold transition-all duration-150 focus-visible:ring-4 focus-visible:ring-site-red/25 focus-visible:outline-none',
@@ -32,19 +32,6 @@ const pageLinkClass = computed(() => [
         : 'border-site-line bg-white text-site-ink shadow-xs hover:border-site-red hover:text-site-red',
 ]);
 
-function sectionTopY(): number {
-    const target =
-        navRef.value?.closest('section') ?? navRef.value?.parentElement;
-
-    if (!target) {
-        return 0;
-    }
-
-    const top = target.getBoundingClientRect().top + window.scrollY;
-
-    return Math.max(0, Math.round(top - 96));
-}
-
 function go(event: MouseEvent, url: string): void {
     // Allow new-tab / modified clicks to behave as normal links.
     if (
@@ -58,19 +45,21 @@ function go(event: MouseEvent, url: string): void {
     }
 
     event.preventDefault();
+    if (loading.value) {
+        return;
+    }
 
     router.get(
         url,
         {},
         {
             preserveScroll: true,
+            preserveState: true,
             onStart: () => {
-                window.scrollTo({ top: sectionTopY(), behavior: 'smooth' });
+                loading.value = true;
             },
-            onSuccess: () => {
-                void nextTick(() => {
-                    window.scrollTo({ top: sectionTopY(), behavior: 'smooth' });
-                });
+            onFinish: () => {
+                loading.value = false;
             },
         },
     );
@@ -80,30 +69,46 @@ function go(event: MouseEvent, url: string): void {
 <template>
     <nav
         v-if="pagination.last > 1"
-        ref="navRef"
         class="mt-12 flex flex-col items-center justify-between gap-4 border-t pt-6 text-[14px] sm:flex-row"
         :class="dark ? 'border-white/15' : 'border-site-line'"
         aria-label="Pagination"
     >
         <p
-            class="text-[13px] font-medium"
+            class="flex items-center gap-2 text-[13px] font-medium"
             :class="dark ? 'text-site-soft-gray' : 'text-site-muted'"
         >
-            Page
+            <span>
+                Page
+                <span
+                    class="font-semibold"
+                    :class="dark ? 'text-white' : 'text-site-ink'"
+                    >{{ pagination.current }}</span
+                >
+                of
+                <span
+                    class="font-semibold"
+                    :class="dark ? 'text-white' : 'text-site-ink'"
+                    >{{ pagination.last }}</span
+                >
+            </span>
             <span
-                class="font-semibold"
-                :class="dark ? 'text-white' : 'text-site-ink'"
-                >{{ pagination.current }}</span
+                v-if="loading"
+                class="inline-flex items-center gap-1.5"
+                :class="dark ? 'text-site-coral' : 'text-site-red'"
+                aria-live="polite"
             >
-            of
-            <span
-                class="font-semibold"
-                :class="dark ? 'text-white' : 'text-site-ink'"
-                >{{ pagination.last }}</span
-            >
+                <span
+                    class="size-3.5 animate-spin rounded-full border-2 border-current/30 border-t-current"
+                    aria-hidden="true"
+                />
+                Loading…
+            </span>
         </p>
 
-        <div class="flex flex-wrap items-center justify-center gap-2">
+        <div
+            class="flex flex-wrap items-center justify-center gap-2"
+            :class="loading ? 'pointer-events-none opacity-60' : ''"
+        >
             <Link
                 v-if="pagination.prev"
                 :href="pagination.prev"

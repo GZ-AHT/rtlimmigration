@@ -225,7 +225,7 @@ async function submit(): Promise<void> {
 
                             <li>
                                 <Link
-                                    href="/blog"
+                                    href="/blogs"
                                     class="transition-colors hover:text-white"
                                 >
                                     Blog
@@ -236,7 +236,7 @@ async function submit(): Promise<void> {
                                 <li aria-hidden="true">/</li>
                                 <li>
                                     <Link
-                                        :href="`/blog?category=${post.category.slug}`"
+                                        :href="`/blogs?category=${post.category.slug}`"
                                         class="text-white transition-colors hover:text-site-coral"
                                     >
                                         {{ post.category.name }}
@@ -247,7 +247,7 @@ async function submit(): Promise<void> {
                     </nav>
 
                     <Link
-                        href="/blog"
+                        href="/blogs"
                         class="inline-flex items-center gap-1.5 font-semibold text-white transition-colors hover:text-site-coral"
                     >
                         <SiteArrow glyph="←" /> All articles
@@ -258,7 +258,7 @@ async function submit(): Promise<void> {
                 <div class="mt-7 flex flex-wrap items-center gap-2.5">
                     <Link
                         v-if="post.category"
-                        :href="`/blog?category=${post.category.slug}`"
+                        :href="`/blogs?category=${post.category.slug}`"
                         class="inline-flex items-center rounded-full bg-site-red px-3.5 py-1 text-[11px] font-bold tracking-wider text-white uppercase transition-colors hover:bg-site-red-dark"
                     >
                         {{ post.category.name }}
@@ -381,7 +381,7 @@ async function submit(): Promise<void> {
                                 >Category:</span
                             >
                             <Link
-                                :href="`/blog?category=${post.category.slug}`"
+                                :href="`/blogs?category=${post.category.slug}`"
                                 class="inline-flex items-center rounded-full bg-site-red/10 px-3 py-1 text-[12px] font-semibold text-site-red transition-colors hover:bg-site-red hover:text-white"
                             >
                                 {{ post.category.name }}
@@ -399,7 +399,7 @@ async function submit(): Promise<void> {
                                 <li v-for="tag in tagItems" :key="tag.name">
                                     <Link
                                         v-if="tag.slug"
-                                        :href="`/blog?tag=${tag.slug}`"
+                                        :href="`/blogs?tag=${tag.slug}`"
                                         class="inline-flex items-center rounded-full border border-site-line bg-white px-3 py-1 text-[12px] font-medium text-site-ink transition-colors hover:border-site-red hover:text-site-red"
                                     >
                                         #{{ tag.name }}
@@ -476,7 +476,7 @@ async function submit(): Promise<void> {
                                 Categories
                             </p>
                             <Link
-                                href="/blog"
+                                href="/blogs"
                                 class="text-[12px] font-semibold text-site-red hover:underline"
                             >
                                 View all
@@ -485,7 +485,7 @@ async function submit(): Promise<void> {
                         <ul class="mt-4 flex flex-col gap-1.5">
                             <li v-for="cat in categories" :key="cat.slug">
                                 <Link
-                                    :href="`/blog?category=${cat.slug}`"
+                                    :href="`/blogs?category=${cat.slug}`"
                                     class="flex items-center justify-between rounded-[10px] px-3 py-2 text-[14px] transition-colors"
                                     :class="
                                         post.category?.slug === cat.slug
@@ -741,7 +741,7 @@ async function submit(): Promise<void> {
                         More insights for your next step.
                     </h2>
                 </div>
-                <ArrowLink href="/blog" class="shrink-0 text-[13px]">
+                <ArrowLink href="/blogs" class="shrink-0 text-[13px]">
                     View all articles
                 </ArrowLink>
             </div>

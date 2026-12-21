@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link, router, usePage } from '@inertiajs/vue3';
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import ArrowLink from '@/components/website/ArrowLink.vue';
 import JournalCard from '@/components/website/JournalCard.vue';
 import PostCard from '@/components/website/PostCard.vue';
@@ -41,25 +41,9 @@ const props = defineProps<{
 }>();
 
 const page = usePage();
-const basePath = computed(() => page.url.split('?')[0] || '/blog');
+const basePath = computed(() => page.url.split('?')[0] || '/blogs');
 const search = ref(props.records?.filters?.q ?? '');
-const listRef = ref<HTMLElement | null>(null);
-
-function scrollToListTop(): void {
-    const target = listRef.value;
-
-    if (!target) {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-
-        return;
-    }
-
-    const top = target.getBoundingClientRect().top + window.scrollY;
-    window.scrollTo({
-        top: Math.max(0, Math.round(top - 96)),
-        behavior: 'smooth',
-    });
-}
+const loadingPage = ref(false);
 
 function goToPage(event: MouseEvent, url: string): void {
     if (
@@ -73,15 +57,21 @@ function goToPage(event: MouseEvent, url: string): void {
     }
 
     event.preventDefault();
+    if (loadingPage.value) {
+        return;
+    }
 
     router.get(
         url,
         {},
         {
             preserveScroll: true,
-            onStart: () => scrollToListTop(),
-            onSuccess: () => {
-                void nextTick(() => scrollToListTop());
+            preserveState: true,
+            onStart: () => {
+                loadingPage.value = true;
+            },
+            onFinish: () => {
+                loadingPage.value = false;
             },
         },
     );
@@ -187,7 +177,6 @@ const pill = (active: boolean) =>
         </article>
 
         <div
-            ref="listRef"
             class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
             :class="records?.featured ? 'mt-12 lg:mt-[48px]' : ''"
         >
@@ -274,7 +263,9 @@ const pill = (active: boolean) =>
         </p>
         <ul
             v-else
-            class="mt-8 grid gap-6 md:grid-cols-2 lg:mt-[36px] lg:grid-cols-3 lg:gap-y-[30px]"
+            class="mt-8 grid gap-6 transition-opacity duration-200 md:grid-cols-2 lg:mt-[36px] lg:grid-cols-3 lg:gap-y-[30px]"
+            :class="loadingPage ? 'pointer-events-none opacity-50' : ''"
+            :aria-busy="loadingPage || undefined"
         >
             <li v-for="post in records.items" :key="post.id">
                 <JournalCard
@@ -286,21 +277,37 @@ const pill = (active: boolean) =>
 
         <nav
             v-if="records?.pagination"
-            class="mt-10 flex items-center justify-between gap-4 lg:mt-[49px]"
+            class="mt-10 flex flex-col items-center justify-between gap-4 border-t border-site-line pt-6 sm:flex-row lg:mt-[49px]"
             aria-label="Pages"
         >
-            <p class="text-[13px] text-site-muted">
-                Showing {{ records.items.length }}
-                {{ records.items.length === 1 ? 'article' : 'articles'
-                }}<template v-if="records.pagination.last > 1">
-                    of {{ records.pagination.total }}</template
+            <p class="flex items-center gap-2 text-[13px] text-site-muted">
+                <span>
+                    Showing {{ records.items.length }}
+                    {{ records.items.length === 1 ? 'article' : 'articles'
+                    }}<template v-if="records.pagination.last > 1">
+                        of {{ records.pagination.total }}</template
+                    >
+                </span>
+                <span
+                    v-if="loadingPage"
+                    class="inline-flex items-center gap-1.5 text-site-red"
+                    aria-live="polite"
                 >
+                    <span
+                        class="size-3.5 animate-spin rounded-full border-2 border-site-red/30 border-t-site-red"
+                        aria-hidden="true"
+                    />
+                    Loading…
+                </span>
             </p>
-            <div class="flex items-center gap-2">
+            <div
+                class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2"
+                :class="loadingPage ? 'pointer-events-none opacity-60' : ''"
+            >
                 <Link
                     v-if="records.pagination.prev"
                     :href="records.pagination.prev"
-                    class="mr-3 inline-flex items-center gap-2 text-[13px] font-semibold text-site-red hover:underline"
+                    class="mr-1 inline-flex items-center gap-1.5 text-[13px] font-semibold text-site-red hover:underline sm:mr-3 sm:gap-2"
                     @click="goToPage($event, records.pagination.prev)"
                 >
                     <SiteArrow glyph="←" /> Previous
@@ -308,14 +315,14 @@ const pill = (active: boolean) =>
                 <template v-for="p in records.pagination.pages" :key="p.number">
                     <span
                         v-if="p.number === records.pagination.current"
-                        class="grid size-11 place-items-center rounded-[4px] bg-site-ink text-[14px] font-semibold text-white"
+                        class="grid size-9 place-items-center rounded-[4px] bg-site-ink text-[13px] font-semibold text-white sm:size-11 sm:text-[14px]"
                         aria-current="page"
                         >{{ p.number }}</span
                     >
                     <Link
                         v-else
                         :href="p.url"
-                        class="grid size-11 place-items-center rounded-[4px] border border-site-line text-[14px] font-semibold text-site-ink hover:border-site-ink"
+                        class="grid size-9 place-items-center rounded-[4px] border border-site-line text-[13px] font-semibold text-site-ink hover:border-site-ink sm:size-11 sm:text-[14px]"
                         @click="goToPage($event, p.url)"
                         >{{ p.number }}</Link
                     >
@@ -323,14 +330,14 @@ const pill = (active: boolean) =>
                 <Link
                     v-if="records.pagination.next"
                     :href="records.pagination.next"
-                    class="ml-[22px] inline-flex items-center gap-2 text-[13px] font-semibold text-site-red hover:underline"
+                    class="ml-1 inline-flex items-center gap-1.5 text-[13px] font-semibold text-site-red hover:underline sm:ml-[22px] sm:gap-2"
                     @click="goToPage($event, records.pagination.next)"
                 >
                     Next <SiteArrow glyph="→" />
                 </Link>
                 <span
                     v-else
-                    class="ml-[22px] inline-flex items-center gap-2 text-[13px] font-semibold text-site-red"
+                    class="ml-1 inline-flex items-center gap-1.5 text-[13px] font-semibold text-site-red/45 sm:ml-[22px] sm:gap-2"
                     aria-disabled="true"
                     >Next <SiteArrow glyph="→"
                 /></span>
