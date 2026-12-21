@@ -12,6 +12,7 @@ import SiteButton from '@/components/website/SiteButton.vue';
 import SiteImg from '@/components/website/SiteImg.vue';
 import { fieldClass } from '@/components/website/form';
 import { useRecaptcha } from '@/composables/useRecaptcha';
+import { useSite } from '@/composables/useSite';
 import { store as storeComment } from '@/routes/blog/comments';
 import type { PostCard as Post, Seo, SiteImage } from '@/types/website';
 
@@ -66,6 +67,8 @@ const props = withDefaults(
 );
 
 const page = usePage();
+const { media } = useSite();
+const bannerImage = computed(() => media.value?.post_banner ?? null);
 const user = computed(() => page.props.auth?.user ?? null);
 const sent = ref(false);
 const replyTo = ref<Comment | null>(null);
@@ -171,16 +174,21 @@ async function submit(): Promise<void> {
     </div>
 
     <article ref="articleRef">
-        <!-- Editorial header -->
-        
-        <!-- Editorial header with featured image background -->
+        <!-- Editorial header with common banner image background -->
         <header
-            class="relative isolate overflow-hidden border-b border-site-line bg-site-blush-bg"
+            class="relative isolate overflow-hidden border-b border-site-line bg-site-ink"
         >
+            <SiteImg
+                v-if="bannerImage"
+                :image="bannerImage"
+                eager
+                alt=""
+                class="absolute inset-0 block size-full object-cover"
+            />
             <!-- Dark overlay -->
             <div
-                v-if="post.image"
-                class="absolute inset-0 bg-black/80"
+                v-if="bannerImage"
+                class="absolute inset-0 bg-black/70"
                 aria-hidden="true"
             />
 

@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
+import { computed } from 'vue';
 import ShareButtons from '@/components/website/ShareButtons.vue';
 import SeoHead from '@/components/website/SeoHead.vue';
 import SiteArrow from '@/components/website/SiteArrow.vue';
 import SiteImg from '@/components/website/SiteImg.vue';
 import { openApplyPopup } from '@/composables/useApplyPopup';
+import { useSite } from '@/composables/useSite';
 import type { PathwayCard, Seo } from '@/types/website';
 
 /**
@@ -17,14 +19,29 @@ defineProps<{
     related: PathwayCard[];
     seo: Seo;
 }>();
+
+const { media } = useSite();
+const bannerImage = computed(() => media.value?.post_banner ?? null);
 </script>
 
 <template>
     <SeoHead :seo="seo" />
 
     <article>
-        <header class="bg-site-ink">
-            <div class="site-container py-16 max-sm:py-12 lg:py-[88px]">
+        <header class="relative isolate overflow-hidden bg-site-ink">
+            <SiteImg
+                v-if="bannerImage"
+                :image="bannerImage"
+                eager
+                alt=""
+                class="absolute inset-0 block size-full object-cover"
+            />
+            <div
+                v-if="bannerImage"
+                class="absolute inset-0 bg-site-ink/70"
+                aria-hidden="true"
+            />
+            <div class="relative site-container py-16 max-sm:py-12 lg:py-[88px]">
                 <nav
                     class="text-[13px] text-white/80"
                     aria-label="Breadcrumb"
