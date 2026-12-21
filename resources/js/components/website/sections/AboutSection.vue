@@ -165,7 +165,7 @@ function startVideo(): void {
             </button>
 
             <div
-                v-if="hasCaption && (!playing || isAmbientLoop)"
+                v-if="hasCaption && !playing && !isAmbientLoop"
                 data-fx="float"
                 class="pointer-events-none absolute right-4 bottom-4 left-4 z-10 rounded-[16px] bg-white px-[22px] py-4 sm:right-6 sm:bottom-7 sm:left-6"
             >
