@@ -1,16 +1,23 @@
 <script setup lang="ts">
 import { Head, usePage } from '@inertiajs/vue3';
-import { computed, watch } from 'vue';
-import ApplyModal from '@/components/website/ApplyModal.vue';
-import NewsTicker from '@/components/website/NewsTicker.vue';
+import { computed, defineAsyncComponent, watch } from 'vue';
 import SiteFooter from '@/components/website/SiteFooter.vue';
 import SiteHeader from '@/components/website/SiteHeader.vue';
-import ConsultationModal from '@/components/website/ConsultationModal.vue';
 import SiteLaunchers from '@/components/website/SiteLaunchers.vue';
 import { Toaster } from '@/components/ui/sonner';
 import { useSite } from '@/composables/useSite';
 import { setScrollAnimationConfig } from '@/lib/scrollAnimation';
 import type { ScrollAnimationConfig } from '@/lib/scrollAnimation';
+
+const ApplyModal = defineAsyncComponent(
+    () => import('@/components/website/ApplyModal.vue'),
+);
+const ConsultationModal = defineAsyncComponent(
+    () => import('@/components/website/ConsultationModal.vue'),
+);
+const NewsTicker = defineAsyncComponent(
+    () => import('@/components/website/NewsTicker.vue'),
+);
 
 /**
  * Public website shell (Figma RTLIMMIG): header, page, footer and the

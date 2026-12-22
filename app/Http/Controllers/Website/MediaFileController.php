@@ -74,12 +74,22 @@ class MediaFileController extends Controller
 
         $safeName = str_replace(['"', "\r", "\n", '\\', '/'], '', $media->original_name) ?: $slug;
         $disposition = $request->boolean('download') ? 'attachment' : 'inline';
+        $etag = '"'.sha1($media->slug.'|'.($media->updated_at?->timestamp ?? 0).'|'.$disposition).'"';
         $headers = [
             'Content-Type' => $media->mime_type ?: 'application/octet-stream',
             'Content-Disposition' => $disposition.'; filename="'.$safeName.'"',
-            'Cache-Control' => 'public, max-age=86400',
+            'Cache-Control' => 'public, max-age=2592000, stale-while-revalidate=86400',
+            'ETag' => $etag,
             'X-Content-Type-Options' => 'nosniff',
         ];
+
+        if ($media->updated_at) {
+            $headers['Last-Modified'] = $media->updated_at->toRfc7231String();
+        }
+
+        if ($request->getETags() && in_array($etag, $request->getETags(), true)) {
+            return response('', 304, $headers);
+        }
 
         if (config("filesystems.disks.{$media->disk}.driver") === 'local') {
             return response()->file($disk->path($media->path), $headers);
