@@ -152,7 +152,7 @@ onBeforeUnmount(() => {
             aria-hidden="true"
         />
         <div
-            class="pointer-events-none absolute -bottom-32 right-1/4 size-[380px] rounded-full bg-site-red/10 blur-[110px]"
+            class="pointer-events-none absolute right-1/4 -bottom-32 size-[380px] rounded-full bg-site-red/10 blur-[110px]"
             aria-hidden="true"
         />
 
@@ -229,12 +229,7 @@ onBeforeUnmount(() => {
                     />
                     <!-- Departure point -->
                     <circle cx="24" cy="94" r="5" fill="#191b20" />
-                    <circle
-                        cx="24"
-                        cy="94"
-                        r="10"
-                        fill="rgba(25,27,32,0.12)"
-                    />
+                    <circle cx="24" cy="94" r="10" fill="rgba(25,27,32,0.12)" />
                     <!-- Destination point -->
                     <circle
                         cx="336"

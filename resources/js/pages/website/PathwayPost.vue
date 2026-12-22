@@ -41,11 +41,10 @@ const bannerImage = computed(() => media.value?.post_banner ?? null);
                 class="absolute inset-0 bg-site-ink/70"
                 aria-hidden="true"
             />
-            <div class="relative site-container py-16 max-sm:py-12 lg:py-[88px]">
-                <nav
-                    class="text-[13px] text-white/80"
-                    aria-label="Breadcrumb"
-                >
+            <div
+                class="relative site-container py-16 max-sm:py-12 lg:py-[88px]"
+            >
+                <nav class="text-[13px] text-white/80" aria-label="Breadcrumb">
                     <Link href="/" class="hover:text-white">Home</Link>
                     <span class="mx-2" aria-hidden="true">/</span>
                     <Link href="/pathways" class="hover:text-white"

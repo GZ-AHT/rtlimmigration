@@ -193,7 +193,7 @@ async function submit(): Promise<void> {
             />
 
             <div
-                class="site-container relative z-10 pt-10 pb-12 lg:pt-16 lg:pb-16"
+                class="relative z-10 site-container pt-10 pb-12 lg:pt-16 lg:pb-16"
             >
                 <!-- Preview notice -->
                 <div
@@ -340,7 +340,6 @@ async function submit(): Promise<void> {
                 </div>
             </div>
         </header>
-
 
         <!-- Featured banner image -->
         <div v-if="post.image" class="site-container pt-8 lg:pt-10">
