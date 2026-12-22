@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import AppIcon from '@/components/panel/AppIcon.vue';
 import ArrowLink from '@/components/website/ArrowLink.vue';
 import SectionHeading from '@/components/website/SectionHeading.vue';
@@ -54,11 +54,36 @@ const showPlayOverlay = computed(
     () => wantsVideo.value && !!ytId.value && !playing.value,
 );
 
+let observer: IntersectionObserver | null = null;
+
 onMounted(() => {
-    if (isAmbientLoop.value) {
-        void videoEl.value?.play().catch(() => undefined);
+    const video = videoEl.value;
+
+    if (!isAmbientLoop.value || !video) {
+        return;
     }
+
+    if (typeof IntersectionObserver === 'undefined') {
+        void video.play().catch(() => undefined);
+
+        return;
+    }
+
+    observer = new IntersectionObserver(
+        ([entry]) => {
+            if (entry.isIntersecting) {
+                void video.play().catch(() => undefined);
+            } else {
+                video.pause();
+            }
+        },
+        { threshold: 0.2 },
+    );
+
+    observer.observe(video);
 });
+
+onBeforeUnmount(() => observer?.disconnect());
 
 function startVideo(): void {
     playing.value = true;
@@ -108,12 +133,11 @@ function startVideo(): void {
                             : undefined
                     "
                     :poster="data.image?.url"
-                    autoplay
                     loop
                     muted
                     :controls="false"
                     disablepictureinpicture
-                    preload="auto"
+                    preload="metadata"
                     playsinline
                     aria-hidden="true"
                     @error="videoFailed = true"
