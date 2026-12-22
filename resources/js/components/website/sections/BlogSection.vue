@@ -8,6 +8,7 @@ import SectionHeading from '@/components/website/SectionHeading.vue';
 import SiteArrow from '@/components/website/SiteArrow.vue';
 import SiteButton from '@/components/website/SiteButton.vue';
 import SiteImg from '@/components/website/SiteImg.vue';
+import BlogGridSkeleton from '@/components/website/skeletons/BlogGridSkeleton.vue';
 import { truncateChars } from '@/lib/format';
 import type { LinkValue, Pagination, PostCard as Post } from '@/types/website';
 
@@ -104,6 +105,12 @@ function filter(category: string | null, clearTag = false): void {
     router.get(basePath.value, query, {
         preserveScroll: true,
         preserveState: true,
+        onStart: () => {
+            loadingPage.value = true;
+        },
+        onFinish: () => {
+            loadingPage.value = false;
+        },
     });
 }
 
@@ -249,8 +256,12 @@ const pill = (active: boolean) =>
             </li>
         </ul>
 
+        <BlogGridSkeleton
+            v-if="loadingPage"
+            :count="records?.items.length || 6"
+        />
         <p
-            v-if="!records?.items.length"
+            v-else-if="!records?.items.length"
             class="mt-10 rounded-[8px] border border-site-line p-8 text-site-muted"
         >
             {{
@@ -263,9 +274,7 @@ const pill = (active: boolean) =>
         </p>
         <ul
             v-else
-            class="mt-8 grid gap-6 transition-opacity duration-200 md:grid-cols-2 lg:mt-[36px] lg:grid-cols-3 lg:gap-y-[30px]"
-            :class="loadingPage ? 'pointer-events-none opacity-50' : ''"
-            :aria-busy="loadingPage || undefined"
+            class="mt-8 grid gap-6 md:grid-cols-2 lg:mt-[36px] lg:grid-cols-3 lg:gap-y-[30px]"
         >
             <li v-for="post in records.items" :key="post.id">
                 <JournalCard

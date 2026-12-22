@@ -9,13 +9,16 @@ import {
 import HomeFlightLoader from '@/components/website/HomeFlightLoader.vue';
 import SectionRenderer from '@/components/website/SectionRenderer.vue';
 import SeoHead from '@/components/website/SeoHead.vue';
+import WorldMapSkeleton from '@/components/website/skeletons/WorldMapSkeleton.vue';
 import { HOME_3D, HOME_3D_ENABLED, useHome3d } from '@/composables/useHome3d';
 import type { PublicSection, Seo } from '@/types/website';
 
 // Loaded only where it is shown: the map outlines are not needed elsewhere.
-const WorldMapSection = defineAsyncComponent(
-    () => import('@/components/website/WorldMapSection.vue'),
-);
+const WorldMapSection = defineAsyncComponent({
+    loader: () => import('@/components/website/WorldMapSection.vue'),
+    loadingComponent: WorldMapSkeleton,
+    delay: 120,
+});
 
 /**
  * A CMS page (REQ §5, §21.7, §21.8): the homepage, built-in pages and

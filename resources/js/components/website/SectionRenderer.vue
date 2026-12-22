@@ -1,114 +1,106 @@
 <script setup lang="ts">
-import { defineAsyncComponent, type Component } from 'vue';
+import {
+    defineAsyncComponent,
+    type AsyncComponentLoader,
+    type Component,
+} from 'vue';
 import { youtubeId } from '@/lib/youtube';
 import { isDarkHex, overlayStyle } from './banner';
 import PageBannerBackdrop from './PageBannerBackdrop.vue';
 import HeroCoverSection from './sections/HeroCoverSection.vue';
 import HeroSection from './sections/HeroSection.vue';
+import SectionSkeleton from './skeletons/SectionSkeleton.vue';
 import type { PublicSection, SiteImage } from '@/types/website';
 
-const AboutSection = defineAsyncComponent(
-    () => import('./sections/AboutSection.vue'),
-);
-const BlogSection = defineAsyncComponent(
-    () => import('./sections/BlogSection.vue'),
-);
-const ContactHeroSection = defineAsyncComponent(
+const asyncSection = (loader: AsyncComponentLoader<Component>) =>
+    defineAsyncComponent({
+        loader,
+        loadingComponent: SectionSkeleton,
+        delay: 120,
+    });
+
+const AboutSection = asyncSection(() => import('./sections/AboutSection.vue'));
+const BlogSection = asyncSection(() => import('./sections/BlogSection.vue'));
+const ContactHeroSection = asyncSection(
     () => import('./sections/ContactHeroSection.vue'),
 );
-const ContactSection = defineAsyncComponent(
+const ContactSection = asyncSection(
     () => import('./sections/ContactSection.vue'),
 );
-const CountriesSection = defineAsyncComponent(
+const CountriesSection = asyncSection(
     () => import('./sections/CountriesSection.vue'),
 );
-const CountrySliderSection = defineAsyncComponent(
+const CountrySliderSection = asyncSection(
     () => import('./sections/CountrySliderSection.vue'),
 );
-const CoursesSection = defineAsyncComponent(
+const CoursesSection = asyncSection(
     () => import('./sections/CoursesSection.vue'),
 );
-const CtaSection = defineAsyncComponent(
-    () => import('./sections/CtaSection.vue'),
-);
-const FaqSection = defineAsyncComponent(
-    () => import('./sections/FaqSection.vue'),
-);
-const FeaturesSection = defineAsyncComponent(
+const CtaSection = asyncSection(() => import('./sections/CtaSection.vue'));
+const FaqSection = asyncSection(() => import('./sections/FaqSection.vue'));
+const FeaturesSection = asyncSection(
     () => import('./sections/FeaturesSection.vue'),
 );
-const GallerySection = defineAsyncComponent(
+const GallerySection = asyncSection(
     () => import('./sections/GallerySection.vue'),
 );
-const ImageTextSection = defineAsyncComponent(
+const ImageTextSection = asyncSection(
     () => import('./sections/ImageTextSection.vue'),
 );
-const LogosSection = defineAsyncComponent(
-    () => import('./sections/LogosSection.vue'),
-);
-const MessageSection = defineAsyncComponent(
+const LogosSection = asyncSection(() => import('./sections/LogosSection.vue'));
+const MessageSection = asyncSection(
     () => import('./sections/MessageSection.vue'),
 );
-const MissionSection = defineAsyncComponent(
+const MissionSection = asyncSection(
     () => import('./sections/MissionSection.vue'),
 );
-const NewsletterSection = defineAsyncComponent(
+const NewsletterSection = asyncSection(
     () => import('./sections/NewsletterSection.vue'),
 );
-const PageHeroSection = defineAsyncComponent(
+const PageHeroSection = asyncSection(
     () => import('./sections/PageHeroSection.vue'),
 );
-const PathwayPostsSection = defineAsyncComponent(
+const PathwayPostsSection = asyncSection(
     () => import('./sections/PathwayPostsSection.vue'),
 );
-const PageIntroSection = defineAsyncComponent(
+const PageIntroSection = asyncSection(
     () => import('./sections/PageIntroSection.vue'),
 );
-const PartnerFormSection = defineAsyncComponent(
+const PartnerFormSection = asyncSection(
     () => import('./sections/PartnerFormSection.vue'),
 );
-const PartnerSection = defineAsyncComponent(
+const PartnerSection = asyncSection(
     () => import('./sections/PartnerSection.vue'),
 );
-const PathwaysSection = defineAsyncComponent(
+const PathwaysSection = asyncSection(
     () => import('./sections/PathwaysSection.vue'),
 );
-const RichTextSection = defineAsyncComponent(
+const RichTextSection = asyncSection(
     () => import('./sections/RichTextSection.vue'),
 );
-const SkillSearchSection = defineAsyncComponent(
+const SkillSearchSection = asyncSection(
     () => import('./sections/SkillSearchSection.vue'),
 );
-const StatsSection = defineAsyncComponent(
-    () => import('./sections/StatsSection.vue'),
-);
-const StepsSection = defineAsyncComponent(
-    () => import('./sections/StepsSection.vue'),
-);
-const StorySection = defineAsyncComponent(
-    () => import('./sections/StorySection.vue'),
-);
-const SuccessStoriesSection = defineAsyncComponent(
+const StatsSection = asyncSection(() => import('./sections/StatsSection.vue'));
+const StepsSection = asyncSection(() => import('./sections/StepsSection.vue'));
+const StorySection = asyncSection(() => import('./sections/StorySection.vue'));
+const SuccessStoriesSection = asyncSection(
     () => import('./sections/SuccessStoriesSection.vue'),
 );
-const TextBandSection = defineAsyncComponent(
+const TextBandSection = asyncSection(
     () => import('./sections/TextBandSection.vue'),
 );
-const TestimonialsSection = defineAsyncComponent(
+const TestimonialsSection = asyncSection(
     () => import('./sections/TestimonialsSection.vue'),
 );
-const UniversitiesSection = defineAsyncComponent(
+const UniversitiesSection = asyncSection(
     () => import('./sections/UniversitiesSection.vue'),
 );
-const VideoPlayerSection = defineAsyncComponent(
+const VideoPlayerSection = asyncSection(
     () => import('./sections/VideoPlayerSection.vue'),
 );
-const VideoSection = defineAsyncComponent(
-    () => import('./sections/VideoSection.vue'),
-);
-const VisitSection = defineAsyncComponent(
-    () => import('./sections/VisitSection.vue'),
-);
+const VideoSection = asyncSection(() => import('./sections/VideoSection.vue'));
+const VisitSection = asyncSection(() => import('./sections/VisitSection.vue'));
 
 /**
  * Renders a CMS page's sections (types from App\Support\Cms\SectionTypes)

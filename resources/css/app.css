@@ -1066,3 +1066,26 @@
         font-size: 19px;
     }
 }
+
+/* Lightweight Facebook-style shimmer skeleton with reduced-motion support. */
+@keyframes site-shimmer {
+    0% {
+        background-position: 200% 0;
+    }
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+.site-skeleton {
+    background: linear-gradient(90deg, #ece8e1 25%, #f7f4ef 50%, #ece8e1 75%);
+    background-size: 200% 100%;
+    animation: site-shimmer 1.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .site-skeleton {
+        animation: none;
+        background: #ece8e1;
+    }
+}
