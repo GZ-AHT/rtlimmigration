@@ -202,4 +202,33 @@ class DeveloperIdentityServiceTest extends TestCase
             File::delete($keystorePath);
         }
     }
+
+    public function test_tracked_opaque_bundle_verifies_with_runtime_key_override(): void
+    {
+        $service = app(DeveloperIdentityService::class);
+        $keys = $service->generateKeys();
+        $bundlePath = storage_path('app/test-manifest.dat');
+
+        try {
+            $signed = $service->signIdentity('Bundle Owner', 'BND-001', $keys['private_key'], 'v1');
+            $encrypted = $service->encryptIdentity($signed, $keys['encryption_key']);
+            $service->storeEncryptedPayload($encrypted, $bundlePath);
+
+            config([
+                'developer_identity.keystore_path' => storage_path('app/private/nonexistent.json'),
+                'developer_identity.bundle_path' => $bundlePath,
+                'developer_identity.encryption_key' => null,
+                'developer_identity.previous_keys' => [],
+                'developer_identity.public_key' => $keys['public_key'],
+                'developer_identity.payload' => null,
+                'developer_identity.storage_path' => storage_path('app/private/nonexistent.enc'),
+            ]);
+
+            $result = $service->verify(revealIdentity: false, encryptionKeyOverride: $keys['encryption_key']);
+            $this->assertTrue($result['verified']);
+            $this->assertArrayNotHasKey('identity', $result);
+        } finally {
+            File::delete($bundlePath);
+        }
+    }
 }

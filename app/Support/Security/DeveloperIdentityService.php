@@ -171,8 +171,11 @@ class DeveloperIdentityService
      *   identity?: array{developer_name: string, developer_id: string, git_id: string, email: string, website: string, ownership_signature: string}
      * }
      */
-    public function verify(bool $revealIdentity = false, ?string $encryptedOverride = null): array
-    {
+    public function verify(
+        bool $revealIdentity = false,
+        ?string $encryptedOverride = null,
+        ?string $encryptionKeyOverride = null,
+    ): array {
         $encrypted = $encryptedOverride ?? $this->resolveEncryptedPayload();
 
         if ($encrypted === null || $encrypted === '') {
@@ -186,7 +189,7 @@ class DeveloperIdentityService
 
         try {
             $publicKey = $this->decodeKey($publicKeyEncoded, SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES, 'Ed25519 public key');
-            [$json, $rotatedKeyUsed] = $this->decryptWithConfiguredKeys($encrypted);
+            [$json, $rotatedKeyUsed] = $this->decryptWithConfiguredKeys($encrypted, $encryptionKeyOverride);
             $data = json_decode($json, true, 16, JSON_THROW_ON_ERROR);
         } catch (\Throwable $e) {
             return $this->failure($e->getMessage());
@@ -285,10 +288,12 @@ class DeveloperIdentityService
     /**
      * @return array{0: string, 1: bool}
      */
-    private function decryptWithConfiguredKeys(string $encrypted): array
+    private function decryptWithConfiguredKeys(string $encrypted, ?string $encryptionKeyOverride = null): array
     {
         $keystore = $this->readKeystore();
-        $primary = trim((string) config('developer_identity.encryption_key', '')) ?: trim((string) ($keystore['encryption_key'] ?? ''));
+        $primary = trim((string) ($encryptionKeyOverride ?? ''))
+            ?: trim((string) config('developer_identity.encryption_key', ''))
+            ?: trim((string) ($keystore['encryption_key'] ?? ''));
         $previous = array_values(array_filter(array_map('strval', (array) config('developer_identity.previous_keys', []))));
         if ($previous === [] && isset($keystore['previous_keys']) && is_array($keystore['previous_keys'])) {
             $previous = array_values(array_filter(array_map('strval', $keystore['previous_keys'])));
@@ -329,6 +334,13 @@ class DeveloperIdentityService
         $path = (string) config('developer_identity.storage_path', '');
         if ($path !== '' && File::isFile($path)) {
             $contents = trim((string) File::get($path));
+
+            return $contents !== '' ? $contents : null;
+        }
+
+        $bundlePath = (string) config('developer_identity.bundle_path', '');
+        if ($bundlePath !== '' && File::isFile($bundlePath)) {
+            $contents = trim((string) File::get($bundlePath));
 
             return $contents !== '' ? $contents : null;
         }

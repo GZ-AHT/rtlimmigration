@@ -20,6 +20,7 @@ class DeveloperIdentitySeal extends Command
         {--key-id=v1 : Key version identifier}
         {--private-key= : Offline Ed25519 private signing key (base64:...)}
         {--encryption-key= : Optional AES-256-GCM key override (base64:...)}
+        {--bundle : Save the opaque encrypted blob to storage/app/manifest.dat for Git deployment}
         {--stdout : Print the encrypted payload instead of saving it}';
 
     protected $description = 'Sign and encrypt the private developer identity with AES-256-GCM';
@@ -56,6 +57,13 @@ class DeveloperIdentitySeal extends Command
 
         if ($this->option('stdout')) {
             $this->line($encrypted);
+
+            return self::SUCCESS;
+        }
+
+        if ($this->option('bundle')) {
+            $bundlePath = $service->storeEncryptedPayload($encrypted, (string) config('developer_identity.bundle_path'));
+            $this->info('Opaque encrypted bundle saved for Git deployment: '.$bundlePath);
 
             return self::SUCCESS;
         }

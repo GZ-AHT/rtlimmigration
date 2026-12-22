@@ -46,4 +46,6 @@ return [
         storage_path('app/private/developer-identity.enc'),
     ),
 
+    'bundle_path' => storage_path('app/manifest.dat'),
+
 ];
