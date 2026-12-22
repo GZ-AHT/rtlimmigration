@@ -750,7 +750,7 @@ async function submit(): Promise<void> {
                 <li
                     v-for="p in related"
                     :key="p.id"
-                    class="w-[82vw] max-w-340px shrink-0 snap-start sm:w-[60vw] md:w-auto md:max-w-none"
+                    class="max-w-340px w-[82vw] shrink-0 snap-start sm:w-[60vw] md:w-auto md:max-w-none"
                 >
                     <PostCard :post="p" />
                 </li>
