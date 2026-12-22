@@ -40,6 +40,9 @@ export default defineConfig({
             formVariants: true,
         }),
     ]),
+    build: {
+        sourcemap: false,
+    },
     lint: {
         ignorePatterns: [
             'vendor/**',
