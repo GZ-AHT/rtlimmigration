@@ -31,6 +31,7 @@ const mediaType = computed(() => props.data.media_type ?? 'image');
 const ytId = computed(() => youtubeId(props.data.youtube));
 const playing = ref(false);
 const videoFailed = ref(false);
+const sectionRef = ref<HTMLElement | null>(null);
 const videoEl = ref<HTMLVideoElement | null>(null);
 
 const wantsVideo = computed(
@@ -55,23 +56,43 @@ const showPlayOverlay = computed(
 );
 
 let observer: IntersectionObserver | null = null;
+let isVisible = false;
 
-onMounted(() => {
+function handleVisibilityChange(): void {
     const video = videoEl.value;
 
-    if (!isAmbientLoop.value || !video) {
+    if (!video) {
         return;
     }
 
-    if (typeof IntersectionObserver === 'undefined') {
+    if (document.hidden) {
+        video.pause();
+    } else if (isVisible) {
         void video.play().catch(() => undefined);
+    }
+}
 
+onMounted(() => {
+    const target = sectionRef.value ?? videoEl.value;
+    const video = videoEl.value;
+
+    if (!isAmbientLoop.value || !target || !video) {
+        return;
+    }
+
+    // Ensure the video never autoplays before entering the viewport.
+    video.pause();
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    if (typeof IntersectionObserver === 'undefined') {
         return;
     }
 
     observer = new IntersectionObserver(
         ([entry]) => {
-            if (entry.isIntersecting) {
+            isVisible = entry.isIntersecting;
+
+            if (isVisible && !document.hidden) {
                 void video.play().catch(() => undefined);
             } else {
                 video.pause();
@@ -80,10 +101,13 @@ onMounted(() => {
         { threshold: 0.2 },
     );
 
-    observer.observe(video);
+    observer.observe(target);
 });
 
-onBeforeUnmount(() => observer?.disconnect());
+onBeforeUnmount(() => {
+    observer?.disconnect();
+    document.removeEventListener('visibilitychange', handleVisibilityChange);
+});
 
 function startVideo(): void {
     playing.value = true;
@@ -92,6 +116,7 @@ function startVideo(): void {
 
 <template>
     <div
+        ref="sectionRef"
         class="site-container grid items-center gap-10 max-sm:gap-6 lg:grid-cols-[minmax(0,540px)_1fr] lg:gap-12 xl:grid-cols-[minmax(0,660px)_1fr] xl:gap-[68px]"
     >
         <div
