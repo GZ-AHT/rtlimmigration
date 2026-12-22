@@ -11,14 +11,17 @@ use Illuminate\Console\Command;
  */
 class DeveloperIdentityVerify extends Command
 {
-    protected $signature = 'developer-identity:verify {--reveal : Display the decrypted identity fields in this private terminal}';
+    protected $signature = 'developer-identity:verify
+        {--key= : AES-256-GCM encryption key (base64:...) for zero-config server verification}
+        {--reveal : Display the decrypted identity fields in this private terminal}';
 
     protected $description = 'Verify the encrypted developer identity signature without publicly revealing the identity';
 
     public function handle(DeveloperIdentityService $service): int
     {
         $reveal = (bool) $this->option('reveal');
-        $result = $service->verify(revealIdentity: $reveal);
+        $key = $this->option('key') ? (string) $this->option('key') : null;
+        $result = $service->verify(revealIdentity: $reveal, encryptionKeyOverride: $key);
 
         if (! $result['verified']) {
             $this->error('Developer identity verification FAILED: '.($result['error'] ?? 'Unknown error'));
