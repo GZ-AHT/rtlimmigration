@@ -1,13 +1,21 @@
 import { createInertiaApp, router } from '@inertiajs/vue3';
 import PrimeVue from 'primevue/config';
+import { defineAsyncComponent } from 'vue';
 import { initializeTheme } from '@/composables/useAppearance';
-import AuthLayout from '@/layouts/AuthLayout.vue';
-import PanelLayout from '@/layouts/PanelLayout.vue';
 import WebsiteLayout from '@/layouts/WebsiteLayout.vue';
-import SettingsLayout from '@/layouts/settings/Layout.vue';
 import { initializeFlashToast } from '@/lib/flashToast';
 import { primeVueOptions } from '@/lib/primevue';
 import { initializeChatWidget } from '@/lib/tawk';
+
+const AuthLayout = defineAsyncComponent(
+    () => import('@/layouts/AuthLayout.vue'),
+);
+const PanelLayout = defineAsyncComponent(
+    () => import('@/layouts/PanelLayout.vue'),
+);
+const SettingsLayout = defineAsyncComponent(
+    () => import('@/layouts/settings/Layout.vue'),
+);
 
 const appName = import.meta.env.VITE_APP_NAME || 'RTL Immigration';
 

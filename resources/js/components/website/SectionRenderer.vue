@@ -1,45 +1,114 @@
 <script setup lang="ts">
-import type { Component } from 'vue';
+import { defineAsyncComponent, type Component } from 'vue';
 import { youtubeId } from '@/lib/youtube';
 import { isDarkHex, overlayStyle } from './banner';
 import PageBannerBackdrop from './PageBannerBackdrop.vue';
-import AboutSection from './sections/AboutSection.vue';
-import BlogSection from './sections/BlogSection.vue';
-import ContactHeroSection from './sections/ContactHeroSection.vue';
-import ContactSection from './sections/ContactSection.vue';
-import CountriesSection from './sections/CountriesSection.vue';
-import CountrySliderSection from './sections/CountrySliderSection.vue';
-import CoursesSection from './sections/CoursesSection.vue';
-import CtaSection from './sections/CtaSection.vue';
-import FaqSection from './sections/FaqSection.vue';
-import FeaturesSection from './sections/FeaturesSection.vue';
-import GallerySection from './sections/GallerySection.vue';
 import HeroCoverSection from './sections/HeroCoverSection.vue';
 import HeroSection from './sections/HeroSection.vue';
-import ImageTextSection from './sections/ImageTextSection.vue';
-import LogosSection from './sections/LogosSection.vue';
-import MessageSection from './sections/MessageSection.vue';
-import MissionSection from './sections/MissionSection.vue';
-import NewsletterSection from './sections/NewsletterSection.vue';
-import PageHeroSection from './sections/PageHeroSection.vue';
-import PathwayPostsSection from './sections/PathwayPostsSection.vue';
-import PageIntroSection from './sections/PageIntroSection.vue';
-import PartnerFormSection from './sections/PartnerFormSection.vue';
-import PartnerSection from './sections/PartnerSection.vue';
-import PathwaysSection from './sections/PathwaysSection.vue';
-import RichTextSection from './sections/RichTextSection.vue';
-import SkillSearchSection from './sections/SkillSearchSection.vue';
-import StatsSection from './sections/StatsSection.vue';
-import StepsSection from './sections/StepsSection.vue';
-import StorySection from './sections/StorySection.vue';
-import SuccessStoriesSection from './sections/SuccessStoriesSection.vue';
-import TextBandSection from './sections/TextBandSection.vue';
-import TestimonialsSection from './sections/TestimonialsSection.vue';
-import UniversitiesSection from './sections/UniversitiesSection.vue';
-import VideoPlayerSection from './sections/VideoPlayerSection.vue';
-import VideoSection from './sections/VideoSection.vue';
-import VisitSection from './sections/VisitSection.vue';
 import type { PublicSection, SiteImage } from '@/types/website';
+
+const AboutSection = defineAsyncComponent(
+    () => import('./sections/AboutSection.vue'),
+);
+const BlogSection = defineAsyncComponent(
+    () => import('./sections/BlogSection.vue'),
+);
+const ContactHeroSection = defineAsyncComponent(
+    () => import('./sections/ContactHeroSection.vue'),
+);
+const ContactSection = defineAsyncComponent(
+    () => import('./sections/ContactSection.vue'),
+);
+const CountriesSection = defineAsyncComponent(
+    () => import('./sections/CountriesSection.vue'),
+);
+const CountrySliderSection = defineAsyncComponent(
+    () => import('./sections/CountrySliderSection.vue'),
+);
+const CoursesSection = defineAsyncComponent(
+    () => import('./sections/CoursesSection.vue'),
+);
+const CtaSection = defineAsyncComponent(
+    () => import('./sections/CtaSection.vue'),
+);
+const FaqSection = defineAsyncComponent(
+    () => import('./sections/FaqSection.vue'),
+);
+const FeaturesSection = defineAsyncComponent(
+    () => import('./sections/FeaturesSection.vue'),
+);
+const GallerySection = defineAsyncComponent(
+    () => import('./sections/GallerySection.vue'),
+);
+const ImageTextSection = defineAsyncComponent(
+    () => import('./sections/ImageTextSection.vue'),
+);
+const LogosSection = defineAsyncComponent(
+    () => import('./sections/LogosSection.vue'),
+);
+const MessageSection = defineAsyncComponent(
+    () => import('./sections/MessageSection.vue'),
+);
+const MissionSection = defineAsyncComponent(
+    () => import('./sections/MissionSection.vue'),
+);
+const NewsletterSection = defineAsyncComponent(
+    () => import('./sections/NewsletterSection.vue'),
+);
+const PageHeroSection = defineAsyncComponent(
+    () => import('./sections/PageHeroSection.vue'),
+);
+const PathwayPostsSection = defineAsyncComponent(
+    () => import('./sections/PathwayPostsSection.vue'),
+);
+const PageIntroSection = defineAsyncComponent(
+    () => import('./sections/PageIntroSection.vue'),
+);
+const PartnerFormSection = defineAsyncComponent(
+    () => import('./sections/PartnerFormSection.vue'),
+);
+const PartnerSection = defineAsyncComponent(
+    () => import('./sections/PartnerSection.vue'),
+);
+const PathwaysSection = defineAsyncComponent(
+    () => import('./sections/PathwaysSection.vue'),
+);
+const RichTextSection = defineAsyncComponent(
+    () => import('./sections/RichTextSection.vue'),
+);
+const SkillSearchSection = defineAsyncComponent(
+    () => import('./sections/SkillSearchSection.vue'),
+);
+const StatsSection = defineAsyncComponent(
+    () => import('./sections/StatsSection.vue'),
+);
+const StepsSection = defineAsyncComponent(
+    () => import('./sections/StepsSection.vue'),
+);
+const StorySection = defineAsyncComponent(
+    () => import('./sections/StorySection.vue'),
+);
+const SuccessStoriesSection = defineAsyncComponent(
+    () => import('./sections/SuccessStoriesSection.vue'),
+);
+const TextBandSection = defineAsyncComponent(
+    () => import('./sections/TextBandSection.vue'),
+);
+const TestimonialsSection = defineAsyncComponent(
+    () => import('./sections/TestimonialsSection.vue'),
+);
+const UniversitiesSection = defineAsyncComponent(
+    () => import('./sections/UniversitiesSection.vue'),
+);
+const VideoPlayerSection = defineAsyncComponent(
+    () => import('./sections/VideoPlayerSection.vue'),
+);
+const VideoSection = defineAsyncComponent(
+    () => import('./sections/VideoSection.vue'),
+);
+const VisitSection = defineAsyncComponent(
+    () => import('./sections/VisitSection.vue'),
+);
 
 /**
  * Renders a CMS page's sections (types from App\Support\Cms\SectionTypes)
