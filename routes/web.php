@@ -27,6 +27,7 @@ use App\Http\Middleware\ShareWebsiteData;
 use App\Http\Middleware\TrackPageView;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Http\Request;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
@@ -44,8 +45,8 @@ Route::middleware([ShareWebsiteData::class, TrackPageView::class])->group(functi
     Route::get('sitemap-{type}.xml', [SeoController::class, 'sitemapOf'])->whereIn('type', SeoController::SITEMAPS)->name('sitemap.type');
     Route::get('robots.txt', [SeoController::class, 'robots'])->name('robots');
     Route::get('blogs/{slug}', [BlogController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('blog.show');
-    Route::get('blog', fn (\Illuminate\Http\Request $request) => redirect('/blogs'.($request->getQueryString() ? '?'.$request->getQueryString() : ''), 301));
-    Route::get('blog/{slug}', fn (\Illuminate\Http\Request $request, string $slug) => redirect("/blogs/{$slug}".($request->getQueryString() ? '?'.$request->getQueryString() : ''), 301))->where('slug', '[a-z0-9-]+');
+    Route::get('blog', fn (Request $request) => redirect('/blogs'.($request->getQueryString() ? '?'.$request->getQueryString() : ''), 301));
+    Route::get('blog/{slug}', fn (Request $request, string $slug) => redirect("/blogs/{$slug}".($request->getQueryString() ? '?'.$request->getQueryString() : ''), 301))->where('slug', '[a-z0-9-]+');
     Route::get('pathways/{slug}', [PathwayPostController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('pathways.show');
     Route::get('universities/{slug}', [UniversityController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('universities.show');
 
