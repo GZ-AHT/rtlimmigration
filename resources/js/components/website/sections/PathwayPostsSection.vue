@@ -7,6 +7,7 @@ import { flag } from '@/lib/flag';
 import SiteArrow from '@/components/website/SiteArrow.vue';
 import SiteImg from '@/components/website/SiteImg.vue';
 import SitePagination from '@/components/website/SitePagination.vue';
+import PathwayGridSkeleton from '@/components/website/skeletons/PathwayGridSkeleton.vue';
 import type { Pagination, PathwayCard, SiteImage } from '@/types/website';
 
 /**
@@ -177,8 +178,12 @@ const level = computed(
         </BannerMedia>
 
         <div v-if="records" class="site-container py-10 max-sm:py-8 lg:py-14">
+            <PathwayGridSkeleton
+                v-if="loadingPage"
+                :count="records.items.length || 6"
+            />
             <p
-                v-if="records.items.length === 0"
+                v-else-if="records.items.length === 0"
                 class="rounded-[16px] bg-site-sand px-6 py-10 text-center text-[15px] text-site-muted"
             >
                 {{
@@ -189,9 +194,7 @@ const level = computed(
 
             <div
                 v-else
-                class="grid gap-6 transition-opacity duration-200 max-sm:gap-4 sm:grid-cols-2 lg:grid-cols-3"
-                :class="loadingPage ? 'pointer-events-none opacity-50' : ''"
-                :aria-busy="loadingPage || undefined"
+                class="grid gap-6 max-sm:gap-4 sm:grid-cols-2 lg:grid-cols-3"
             >
                 <article
                     v-for="post in records.items"

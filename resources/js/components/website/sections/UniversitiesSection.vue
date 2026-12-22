@@ -6,6 +6,7 @@ import CollapsibleFilter from '@/components/website/CollapsibleFilter.vue';
 import SectionHeading from '@/components/website/SectionHeading.vue';
 import SitePagination from '@/components/website/SitePagination.vue';
 import UniversityCard from '@/components/website/UniversityCard.vue';
+import UniversityGridSkeleton from '@/components/website/skeletons/UniversityGridSkeleton.vue';
 import SiteArrow from '@/components/website/SiteArrow.vue';
 import type {
     LinkValue,
@@ -190,8 +191,12 @@ const field =
             </button>
         </p>
 
+        <UniversityGridSkeleton
+            v-if="data.all && loadingPage"
+            :count="records?.items.length || 6"
+        />
         <div
-            v-if="!records?.items.length"
+            v-else-if="!records?.items.length"
             class="mt-8 rounded-[20px] bg-site-sand p-8"
         >
             <p class="text-[17px] font-semibold text-site-ink">
@@ -212,13 +217,11 @@ const field =
         <ul
             v-else
             :class="[
-                'mt-8 transition-opacity duration-200',
-                loadingPage ? 'pointer-events-none opacity-50' : '',
+                'mt-8',
                 data.all
                     ? 'grid gap-6 md:grid-cols-2 lg:grid-cols-3'
                     : '-mx-4 no-scrollbar flex snap-x snap-mandatory scroll-px-4 gap-5 overflow-x-auto px-4 pt-1 pb-4 sm:-mx-6 sm:scroll-px-6 sm:px-6 md:mx-0 md:grid md:grid-cols-2 md:overflow-visible md:px-0 md:pt-0 md:pb-0 lg:grid-cols-3 lg:gap-6',
             ]"
-            :aria-busy="loadingPage || undefined"
         >
             <li
                 v-for="u in records.items"
