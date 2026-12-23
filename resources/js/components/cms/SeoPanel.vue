@@ -154,7 +154,7 @@ const titleLength = computed(
             </details>
             <details class="rounded-md border border-border px-3 py-2">
                 <summary class="cursor-pointer text-[13px] font-semibold">
-                    Twitter card and structured data
+                    Twitter card
                 </summary>
                 <div class="mt-3 flex flex-col gap-3">
                     <FormField
@@ -170,11 +170,18 @@ const titleLength = computed(
                             placeholder="Site default"
                         />
                     </FormField>
+                </div>
+            </details>
+            <details class="rounded-md border border-border px-3 py-2">
+                <summary class="cursor-pointer text-[13px] font-semibold">
+                    Schema Markup (JSON-LD)
+                </summary>
+                <div class="mt-3 flex flex-col gap-3">
                     <FormField
                         v-slot="{ id, invalid }"
                         label="Custom structured data (JSON-LD)"
                         :error="err('custom_schema')"
-                        hint="A JSON-LD object or a list of objects. Breadcrumb and article data are added automatically."
+                        hint="Optional extra JSON-LD object or list of objects. Automatic WebPage, Breadcrumb, and Article schema are already added."
                     >
                         <TextArea
                             :id="id"
