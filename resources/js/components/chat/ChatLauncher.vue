@@ -188,7 +188,7 @@ watch(enabled, (value) => {
                 v-if="showGreeting"
                 role="region"
                 aria-label="Live chat greeting"
-                class="w-[min(300px,calc(100vw-2rem))] rounded-[18px] border border-site-line bg-white p-5 shadow-[0_18px_42px_rgba(15,23,42,0.16)] sm:absolute sm:right-0 sm:bottom-[68px]"
+                class="w-[min(235px,calc(100vw-5.5rem))] rounded-[14px] border border-site-line bg-white p-3.5 shadow-[0_14px_32px_rgba(15,23,42,0.14)] sm:absolute sm:right-0 sm:bottom-[64px] sm:w-[250px]"
                 :class="
                     mobileSide
                         ? 'max-sm:fixed max-sm:right-16 max-sm:bottom-[calc(1rem+env(safe-area-inset-bottom))] max-sm:z-40'
@@ -197,26 +197,24 @@ watch(enabled, (value) => {
             >
                 <button
                     type="button"
-                    class="absolute -top-2.5 -right-2.5 grid size-7 cursor-pointer place-items-center rounded-full border border-site-line bg-white text-site-muted shadow-sm transition-colors hover:border-site-red hover:text-site-red focus-visible:ring-2 focus-visible:ring-site-red/40 focus-visible:outline-none"
+                    class="absolute -top-2 -right-2 grid size-6 cursor-pointer place-items-center rounded-full border border-site-line bg-white text-site-muted shadow-sm transition-colors hover:border-site-red hover:text-site-red focus-visible:ring-2 focus-visible:ring-site-red/40 focus-visible:outline-none"
                     aria-label="Close chat greeting"
                     @click="dismissGreeting"
                 >
-                    <AppIcon name="close" :size="15" />
+                    <AppIcon name="close" :size="13" />
                 </button>
-                <p
-                    class="text-[17px] leading-snug font-bold text-site-ink sm:text-[18px]"
-                >
+                <p class="text-[14px] leading-snug font-bold text-site-ink">
                     {{ greetingTitle }}
                 </p>
                 <p
                     v-if="greetingMessage"
-                    class="mt-2 text-[13px] leading-[1.55] text-site-muted"
+                    class="mt-1 text-[12px] leading-[1.45] text-site-muted"
                 >
                     {{ greetingMessage }}
                 </p>
                 <button
                     type="button"
-                    class="mt-4 inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-site-red px-4 text-[13px] font-semibold text-white transition-colors hover:bg-site-red-dark focus-visible:ring-4 focus-visible:ring-site-red/30 focus-visible:outline-none"
+                    class="mt-2.5 inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-[8px] bg-site-red px-3 text-[12px] font-semibold text-white transition-colors hover:bg-site-red-dark focus-visible:ring-4 focus-visible:ring-site-red/30 focus-visible:outline-none"
                     @click="startFromGreeting"
                 >
                     {{ greetingButton }}
@@ -233,25 +231,27 @@ watch(enabled, (value) => {
             aria-modal="false"
             aria-labelledby="chat-popup-heading"
             tabindex="-1"
-            class="fixed inset-0 z-50 flex flex-col bg-white outline-none sm:absolute sm:inset-auto sm:right-[calc(100%+14px)] sm:bottom-0 sm:max-h-[min(620px,calc(100vh-176px))] sm:w-[380px] sm:rounded-[18px] sm:border sm:border-site-line sm:shadow-2xl"
+            class="fixed inset-0 z-50 flex flex-col bg-white outline-none sm:absolute sm:inset-auto sm:right-[calc(100%+14px)] sm:bottom-0 sm:max-h-[min(520px,calc(100vh-150px))] sm:w-[340px] sm:rounded-[16px] sm:border sm:border-site-line sm:shadow-2xl"
         >
             <div
-                class="flex items-center justify-between gap-3 bg-site-red px-4 py-3 text-white sm:rounded-t-[18px]"
+                class="flex items-center justify-between gap-3 bg-site-red px-3.5 py-2.5 text-white sm:rounded-t-[16px]"
             >
                 <span class="flex items-center gap-2 text-sm font-semibold">
-                    <AppIcon name="forum" :size="20" /> Chat with us
+                    <AppIcon name="forum" :size="18" /> Chat with us
                 </span>
                 <button
                     type="button"
-                    class="grid size-9 place-items-center rounded-full hover:bg-white/15"
+                    class="grid size-8 place-items-center rounded-full hover:bg-white/15"
                     aria-label="Close chat"
                     @click="close"
                 >
-                    <AppIcon name="close" :size="20" />
+                    <AppIcon name="close" :size="18" />
                 </button>
             </div>
 
-            <div class="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-4">
+            <div
+                class="flex min-h-0 flex-1 flex-col overflow-y-auto px-3.5 py-3"
+            >
                 <p
                     v-if="loading && !state"
                     class="py-10 text-center text-sm text-site-muted"
