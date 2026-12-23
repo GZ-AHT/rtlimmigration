@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Website;
 use App\Http\Controllers\Controller;
 use App\Models\BlogPost;
 use App\Models\Page;
+use App\Models\PathwayPost;
 use App\Models\SkillAssessment;
 use App\Models\University;
 use App\Support\Cms\WebsiteSeo;
@@ -16,7 +17,7 @@ use Illuminate\Support\Collection;
 class SeoController extends Controller
 {
     /** The files an index lists, in order: type => what it holds. */
-    public const SITEMAPS = ['pages', 'posts', 'universities', 'assessments', 'more'];
+    public const SITEMAPS = ['pages', 'posts', 'pathways', 'universities', 'assessments', 'more'];
 
     /** `/sitemap.xml` is an index of one sitemap per kind of content, so each stays small and easy to check. */
     public function sitemap(): Response
@@ -100,6 +101,10 @@ class SeoController extends Controller
             ->reject(fn (BlogPost $p) => $p->seo?->noindex === true)
             ->map(fn (BlogPost $p) => $entry("blogs/{$p->slug}", $p->updated_at, 'monthly', '0.6'));
 
+        $pathways = PathwayPost::query()->active()->with('seo')->get()
+            ->reject(fn (PathwayPost $p) => $p->seo?->noindex === true)
+            ->map(fn (PathwayPost $p) => $entry("pathways/{$p->slug}", $p->updated_at, 'monthly', '0.6'));
+
         $universities = University::query()->where('is_active', true)->with('seo')->get()
             ->reject(fn (University $u) => $u->seo?->noindex === true)
             ->map(fn (University $u) => $entry("universities/{$u->slug}", $u->updated_at, 'monthly', '0.6'));
@@ -115,7 +120,7 @@ class SeoController extends Controller
 
         $seen = [];
 
-        return collect(['pages' => $pages, 'posts' => $posts, 'universities' => $universities, 'assessments' => $assessments, 'more' => $extra])
+        return collect(['pages' => $pages, 'posts' => $posts, 'pathways' => $pathways, 'universities' => $universities, 'assessments' => $assessments, 'more' => $extra])
             ->map(function (Collection $entries) use (&$seen): Collection {
                 $fresh = $entries->reject(fn (array $e) => isset($seen[$e['loc']]))->unique('loc')->values();
 
