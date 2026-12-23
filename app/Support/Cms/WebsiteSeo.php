@@ -152,6 +152,18 @@ class WebsiteSeo
                 '@context' => 'https://schema.org', '@type' => 'BreadcrumbList',
                 'itemListElement' => array_map(fn ($c, $i) => ['@type' => 'ListItem', 'position' => $i + 1, 'name' => $c['name'], 'item' => $c['url']], $items, array_keys($items)),
             ];
+
+            if ($seo['type'] !== 'article') {
+                $nodes[] = array_filter([
+                    '@context' => 'https://schema.org',
+                    '@type' => 'WebPage',
+                    'name' => $seo['title'],
+                    'description' => $seo['description'] ?: null,
+                    'url' => $seo['canonical'],
+                    'inLanguage' => $settings->get('general.default_language', 'en'),
+                    'isPartOf' => ['@type' => 'WebSite', 'name' => $siteName, 'url' => $home],
+                ]);
+            }
         }
 
         if ($seo['type'] === 'article') {

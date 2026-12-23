@@ -33,7 +33,16 @@ class PathwayPostController extends Controller
                 'content' => (string) $post->content,
             ],
             'related' => $related->map(fn (PathwayPost $p) => SectionHydrator::pathway($p))->values(),
-            'seo' => WebsiteSeo::make($post->title, $post->summary, $post->seo, $post->image, noindex: ! $post->is_active, crumbs: [['name' => 'Pathways', 'url' => WebsiteSeo::canonicalFor('pathways')], ['name' => $post->title, 'url' => WebsiteSeo::canonicalFor("pathways/{$post->slug}")]]),
+            'seo' => WebsiteSeo::make(
+                $post->title,
+                $post->summary,
+                $post->seo,
+                $post->image,
+                'article',
+                noindex: ! $post->is_active,
+                crumbs: [['name' => 'Pathways', 'url' => WebsiteSeo::canonicalFor('pathways')], ['name' => $post->title, 'url' => WebsiteSeo::canonicalFor("pathways/{$post->slug}")]],
+                article: ['published' => $post->created_at?->toIso8601String(), 'modified' => $post->updated_at?->toIso8601String()],
+            ),
         ]);
     }
 }
