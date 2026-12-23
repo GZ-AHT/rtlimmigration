@@ -75,6 +75,30 @@ function find(): void {
 
     const target =
         activeTab.value.url || props.records.action || '/universities';
+
+    if (/^https?:\/\//i.test(target)) {
+        window.location.href = target;
+
+        return;
+    }
+
+    // Build clean SEO-friendly path for the Pathways finder: /pathways/{category}/{country}/{level?}
+    if (!activeTab.value.url && target === '/pathways' && category.value) {
+        const segments = [
+            '/pathways',
+            encodeURIComponent(category.value),
+            encodeURIComponent(country.value),
+        ];
+
+        if (needsLevel.value && level.value) {
+            segments.push(encodeURIComponent(level.value));
+        }
+
+        router.get(segments.join('/'));
+
+        return;
+    }
+
     const query: Record<string, string> = {};
 
     if (country.value) {
@@ -83,17 +107,6 @@ function find(): void {
 
     if (needsLevel.value && level.value) {
         query.level = level.value;
-    }
-
-    // The tab is the pathway category (Student visa, Schooling visa…) on the Pathways page.
-    if (!activeTab.value.url && category.value) {
-        query.category = category.value;
-    }
-
-    if (/^https?:\/\//i.test(target)) {
-        window.location.href = target;
-
-        return;
     }
 
     router.get(target, query);
