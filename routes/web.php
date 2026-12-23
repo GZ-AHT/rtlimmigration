@@ -47,6 +47,11 @@ Route::middleware([ShareWebsiteData::class, TrackPageView::class])->group(functi
     Route::get('blogs/{slug}', [BlogController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('blog.show');
     Route::get('blog', fn (Request $request) => redirect('/blogs'.($request->getQueryString() ? '?'.$request->getQueryString() : ''), 301));
     Route::get('blog/{slug}', fn (Request $request, string $slug) => redirect("/blogs/{$slug}".($request->getQueryString() ? '?'.$request->getQueryString() : ''), 301))->where('slug', '[a-z0-9-]+');
+    Route::get('pathways/{category}/{country}/{level?}', [PageController::class, 'pathways'])
+        ->where('category', 'student-visa|schooling-visa|visitor-visa|skilled-migration')
+        ->where('country', '[a-z0-9-]+')
+        ->where('level', '[a-z0-9-]+')
+        ->name('pathways.filtered');
     Route::get('pathways/{slug}', [PathwayPostController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('pathways.show');
     Route::get('universities/{slug}', [UniversityController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('universities.show');
 

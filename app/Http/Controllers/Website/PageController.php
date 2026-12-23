@@ -31,6 +31,11 @@ class PageController extends Controller
         return $this->render($request, Page::query()->where('system_key', 'contact')->first());
     }
 
+    public function pathways(Request $request): Response|RedirectResponse
+    {
+        return $this->render($request, Page::query()->where('slug', 'pathways')->first());
+    }
+
     public function show(Request $request, string $slug): Response|RedirectResponse
     {
         $page = Page::query()->where('slug', $slug)->first();

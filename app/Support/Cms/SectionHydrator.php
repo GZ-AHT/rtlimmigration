@@ -315,7 +315,7 @@ class SectionHydrator
     private function finder(): array
     {
         return [
-            'countries' => self::destinationOptions(),
+            'countries' => self::destinationSlugOptions(),
             'levels' => self::levelOptions(),
             'action' => '/pathways',
         ];
@@ -325,6 +325,12 @@ class SectionHydrator
     public static function destinationOptions(): Collection
     {
         return Country::destinations()->get(['id', 'name'])->map(fn ($c) => ['value' => (string) $c->id, 'label' => $c->name])->values();
+    }
+
+    /** @return Collection<int, array{value: string, label: string}> */
+    public static function destinationSlugOptions(): Collection
+    {
+        return Country::destinations()->get(['id', 'name'])->map(fn ($c) => ['value' => Str::slug($c->name), 'label' => $c->name])->values();
     }
 
     /** @return list<array{value: string, label: string}> */
@@ -397,10 +403,21 @@ class SectionHydrator
      */
     private function pathwayListing(): array
     {
-        $category = (string) $this->request->query('category', '');
+        $category = (string) ($this->request->route('category') ?? $this->request->query('category', ''));
         $category = array_key_exists($category, PathwayPost::CATEGORIES) ? $category : '';
-        $country = (int) $this->request->query('country', 0);
-        $level = StudyLevel::tryFrom((string) $this->request->query('level', ''));
+        $rawCountry = trim((string) ($this->request->route('country') ?? $this->request->query('country', '')));
+        $level = StudyLevel::tryFrom((string) ($this->request->route('level') ?? $this->request->query('level', '')));
+
+        $chosen = null;
+        if ($rawCountry !== '') {
+            if (ctype_digit($rawCountry)) {
+                $chosen = Country::destinations()->whereKey((int) $rawCountry)->first(['id', 'name', 'iso2']);
+            } else {
+                $chosen = Country::destinations()->get(['id', 'name', 'iso2'])
+                    ->first(fn (Country $c) => Str::slug($c->name) === $rawCountry);
+            }
+        }
+        $country = $chosen?->id ?? 0;
 
         $posts = PathwayPost::query()->active()->with(['image', 'country:id,name'])
             ->when($category !== '', fn (Builder $q) => $q->where('category', $category))
@@ -409,17 +426,15 @@ class SectionHydrator
             ->orderByDesc('is_featured')->orderBy('sort_order')->orderByDesc('id')
             ->paginate(9)->withQueryString();
 
-        $chosen = $country > 0 ? Country::destinations()->whereKey($country)->first(['id', 'name', 'iso2']) : null;
-
         return [
             'destination' => $chosen ? ['name' => $chosen->name, 'iso2' => strtolower($chosen->iso2)] : null,
             'items' => collect($posts->items())->map(fn (PathwayPost $p) => self::pathway($p))->values(),
             'pagination' => self::pagination($posts),
             'categories' => collect(PathwayPost::CATEGORIES)->map(fn (string $label, string $slug) => ['name' => $label, 'slug' => $slug])->values(),
             'category' => $category !== '' ? ['name' => PathwayPost::CATEGORIES[$category], 'slug' => $category] : null,
-            'countries' => self::destinationOptions(),
+            'countries' => self::destinationSlugOptions(),
             'levels' => self::levelOptions(),
-            'filters' => ['category' => $category, 'country' => $country > 0 ? (string) $country : '', 'level' => $level->value ?? ''],
+            'filters' => ['category' => $category, 'country' => $chosen ? Str::slug($chosen->name) : '', 'level' => $level->value ?? ''],
         ];
     }
 
