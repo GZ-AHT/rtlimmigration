@@ -19,7 +19,7 @@ class PathwayPostController extends Controller
         /** @var User|null $user */
         $user = $request->user();
 
-        $post = PathwayPost::query()->where('slug', $slug)->with(['image', 'country:id,name'])->firstOrFail();
+        $post = PathwayPost::query()->where('slug', $slug)->with(['image', 'country:id,name', 'seo.ogImage'])->firstOrFail();
 
         abort_if(! $post->is_active && ! $user?->can('cms.manage'), 404);
 
@@ -33,7 +33,7 @@ class PathwayPostController extends Controller
                 'content' => (string) $post->content,
             ],
             'related' => $related->map(fn (PathwayPost $p) => SectionHydrator::pathway($p))->values(),
-            'seo' => WebsiteSeo::make($post->title, $post->summary, null, $post->image, noindex: ! $post->is_active, crumbs: [['name' => 'Pathways', 'url' => WebsiteSeo::canonicalFor('pathways')], ['name' => $post->title, 'url' => WebsiteSeo::canonicalFor("pathways/{$post->slug}")]]),
+            'seo' => WebsiteSeo::make($post->title, $post->summary, $post->seo, $post->image, noindex: ! $post->is_active, crumbs: [['name' => 'Pathways', 'url' => WebsiteSeo::canonicalFor('pathways')], ['name' => $post->title, 'url' => WebsiteSeo::canonicalFor("pathways/{$post->slug}")]]),
         ]);
     }
 }
