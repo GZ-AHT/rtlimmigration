@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasSeo;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -30,6 +31,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable(['title', 'slug', 'category', 'country_id', 'level', 'summary', 'content', 'image_id', 'is_active', 'is_featured', 'sort_order'])]
 class PathwayPost extends Model
 {
+    use HasSeo;
+
     /** The four finder tabs: slug => label. */
     public const CATEGORIES = [
         'student-visa' => 'Student visa',

@@ -34,7 +34,7 @@ class WebsiteSeo
         $isHome = request()->path() === '/';
         $defaultTitle = $enabled && $isHome ? (string) self::setting('default_title') : '';
         $metaTitle = $own?->meta_title ?: ($defaultTitle !== '' ? $defaultTitle : $title);
-        $fullTitle = $own?->meta_title === null && $defaultTitle !== '' ? $defaultTitle : ($metaTitle === $siteName ? trim($siteName.' | '.$settings->get('general.tagline', ''), ' |') : $metaTitle.' | '.$siteName);
+        $fullTitle = $metaTitle;
 
         $description = Str::limit((string) ($own?->meta_description ?: $description ?: ($enabled ? self::setting('default_description') : null) ?: $settings->get('general.description', '')), 300, '');
         $canonical = $own?->canonical_url ?: self::canonicalFor();
