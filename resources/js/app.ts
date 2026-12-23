@@ -20,13 +20,21 @@ const SettingsLayout = defineAsyncComponent(
 const appName = import.meta.env.VITE_APP_NAME || 'RTL Immigration';
 
 void createInertiaApp({
-    // Website pages send a complete title ("Page | Site name") from the server.
-    title: (title) =>
-        title
-            ? title.includes(' | ')
-                ? title
-                : `${title} - ${appName}`
-            : appName,
+    // Website pages send their complete SEO title from the server.
+    title: (title) => {
+        if (!title) {
+            return appName;
+        }
+
+        if (
+            typeof document !== 'undefined' &&
+            document.documentElement.classList.contains('website')
+        ) {
+            return title;
+        }
+
+        return title.includes(' | ') ? title : `${title} - ${appName}`;
+    },
     layout: (name) => {
         switch (true) {
             case name.startsWith('website/'):
