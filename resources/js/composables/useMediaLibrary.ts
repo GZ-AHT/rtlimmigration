@@ -1,5 +1,5 @@
 import { headers } from '@/composables/useMessageThread';
-import { index, store } from '@/routes/admin/media';
+import { index, store, update } from '@/routes/admin/media';
 import type { MediaItem } from '@/types';
 
 /**
@@ -88,5 +88,33 @@ export function useMediaLibrary() {
         });
     }
 
-    return { list, upload };
+    async function updateMeta(
+        id: number,
+        payload: { name?: string; alt?: string | null },
+    ): Promise<MediaItem> {
+        const response = await fetch(update(id).url, {
+            method: 'PATCH',
+            headers: {
+                ...headers(),
+                'Content-Type': 'application/json',
+            },
+            credentials: 'same-origin',
+            body: JSON.stringify(payload),
+        });
+
+        const data = await response.json().catch(() => null);
+
+        if (!response.ok || !data) {
+            const first = data?.errors
+                ? (Object.values(data.errors)[0] as string[])[0]
+                : null;
+            throw new Error(
+                first ?? data?.message ?? 'Could not update image details.',
+            );
+        }
+
+        return data as MediaItem;
+    }
+
+    return { list, upload, updateMeta };
 }

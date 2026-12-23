@@ -132,7 +132,7 @@ class MediaController extends Controller
 
     public function update(Request $request, Media $media): RedirectResponse|JsonResponse
     {
-        Gate::authorize('media.manage');
+        abort_unless($request->user()->canAny(['media.manage', 'blog.manage', 'pages.manage', 'cms.manage', 'universities.manage']), 403);
 
         $data = $request->validate([
             'alt' => ['nullable', 'string', 'max:255'],

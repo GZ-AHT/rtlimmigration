@@ -1,7 +1,10 @@
 <script setup lang="ts">
-import { ref } from 'vue';
-import AppIcon from '@/components/panel/AppIcon.vue';
+import { computed, ref, watch } from 'vue';
 import MediaPicker from '@/components/cms/MediaPicker.vue';
+import AppIcon from '@/components/panel/AppIcon.vue';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { useMediaLibrary } from '@/composables/useMediaLibrary';
 import type { MediaItem } from '@/types';
 
 /** One image (or video) chosen from the media library (stored as its id). */
@@ -11,7 +14,59 @@ const props = withDefaults(
 );
 const model = defineModel<MediaItem | null>({ default: null });
 const picking = ref(false);
-void props;
+
+const { updateMeta } = useMediaLibrary();
+const draftName = ref('');
+const draftAlt = ref('');
+const savingMeta = ref(false);
+const savedMeta = ref(false);
+const metaError = ref<string | null>(null);
+
+watch(
+    () => model.value,
+    (item) => {
+        draftName.value = item?.name ?? '';
+        draftAlt.value = item?.alt ?? '';
+        savedMeta.value = false;
+        metaError.value = null;
+    },
+    { immediate: true },
+);
+
+const isDirty = computed(() => {
+    if (!model.value) {
+        return false;
+    }
+
+    return (
+        draftName.value.trim() !== (model.value.name ?? '') ||
+        (props.kind === 'image' &&
+            draftAlt.value.trim() !== (model.value.alt ?? ''))
+    );
+});
+
+async function saveMeta(): Promise<void> {
+    if (!model.value || savingMeta.value || !isDirty.value) {
+        return;
+    }
+
+    savingMeta.value = true;
+    savedMeta.value = false;
+    metaError.value = null;
+
+    try {
+        const updated = await updateMeta(model.value.id, {
+            name: draftName.value.trim(),
+            ...(props.kind === 'image' ? { alt: draftAlt.value.trim() } : {}),
+        });
+        model.value = updated;
+        savedMeta.value = true;
+    } catch (e) {
+        metaError.value = (e as Error).message;
+    } finally {
+        savingMeta.value = false;
+    }
+}
 </script>
 
 <template>
@@ -76,6 +131,55 @@ void props;
                 }}</span>
             </div>
         </div>
+
+        <div
+            v-if="model"
+            class="mt-1 flex flex-col gap-2 rounded-md border border-border bg-muted/20 p-2.5"
+        >
+            <div class="flex flex-col gap-1">
+                <label class="text-[11px] font-medium text-muted-foreground"
+                    >File name</label
+                >
+                <Input
+                    v-model="draftName"
+                    maxlength="200"
+                    class="h-8 text-[12px]"
+                    placeholder="Image file name"
+                />
+            </div>
+            <div v-if="kind === 'image'" class="flex flex-col gap-1">
+                <label class="text-[11px] font-medium text-muted-foreground"
+                    >Image ALT text (SEO)</label
+                >
+                <Input
+                    v-model="draftAlt"
+                    maxlength="255"
+                    class="h-8 text-[12px]"
+                    placeholder="Describe this image for SEO & accessibility"
+                />
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-0.5">
+                <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    class="h-7 px-2.5 text-[11px]"
+                    :disabled="savingMeta || !isDirty"
+                    @click="saveMeta"
+                >
+                    {{ savingMeta ? 'Saving…' : 'Save image details' }}
+                </Button>
+                <span
+                    v-if="savedMeta"
+                    class="text-[11px] font-medium text-success"
+                    >Saved</span
+                >
+                <span v-else-if="metaError" class="text-[11px] text-danger">{{
+                    metaError
+                }}</span>
+            </div>
+        </div>
+
         <MediaPicker
             v-model:open="picking"
             :kind="kind"
