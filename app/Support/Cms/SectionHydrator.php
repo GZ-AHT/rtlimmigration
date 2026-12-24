@@ -417,7 +417,7 @@ class SectionHydrator
                     ->first(fn (Country $c) => Str::slug($c->name) === $rawCountry);
             }
         }
-        $country = $chosen?->id ?? 0;
+        $country = $chosen->id ?? 0;
 
         $posts = PathwayPost::query()->active()->with(['image', 'country:id,name'])
             ->when($category !== '', fn (Builder $q) => $q->where('category', $category))

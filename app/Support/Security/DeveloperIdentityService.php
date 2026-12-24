@@ -378,6 +378,10 @@ class DeveloperIdentityService
         }
     }
 
+    /**
+     * @param  positive-int  $expectedBytes
+     * @return non-empty-string
+     */
     private function decodeKey(string $encoded, int $expectedBytes, string $label): string
     {
         $trimmed = trim($encoded);
@@ -391,7 +395,7 @@ class DeveloperIdentityService
             $raw = $trimmed;
         }
 
-        if ($raw === false || strlen($raw) !== $expectedBytes) {
+        if ($raw === false || strlen($raw) !== $expectedBytes || $raw === '') {
             throw new RuntimeException("{$label} must be exactly {$expectedBytes} bytes.");
         }
 
