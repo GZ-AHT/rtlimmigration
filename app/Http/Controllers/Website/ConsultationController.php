@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ConsultationBooking;
 use App\Models\Service;
 use App\Support\Auth\Otp;
+use App\Support\Cms\WebsiteSeo;
 use App\Support\Consultations\AvailableSlots;
 use App\Support\Consultations\ConsultationSchedule;
 use App\Support\Consultations\CustomerLookup;
@@ -44,6 +45,20 @@ class ConsultationController extends Controller
         private ConsultationBookings $bookings,
         private Otp $otp,
     ) {}
+
+    /** Dedicated marketing page for booking a video consultation directly. */
+    public function page(): Response
+    {
+        return Inertia::render('website/BookConsultation', [
+            'open' => $this->schedule->enabled(),
+            'duration' => $this->schedule->duration(),
+            'seo' => WebsiteSeo::make(
+                'Book a video consultation',
+                'Talk to an RTL Immigration adviser face to face online. Verify your email, pick a date and time, and book your video consultation.',
+                crumbs: [['name' => 'Book a video consultation', 'url' => WebsiteSeo::canonicalFor('book-consultation')]],
+            ),
+        ]);
+    }
 
     /** Step 1: email a verification code. The answer is the same for every address. */
     public function sendCode(Request $request): JsonResponse

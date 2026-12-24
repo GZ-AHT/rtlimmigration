@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { createReusableTemplate } from '@vueuse/core';
 import DatePicker from 'primevue/datepicker';
 import { parseDateValue } from '@/lib/dateValue';
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue';
@@ -42,6 +43,12 @@ type Booking = {
     status_label: string;
     type: string;
 };
+
+const props = withDefaults(defineProps<{ inline?: boolean }>(), {
+    inline: false,
+});
+
+const [DefineBookingForm, BookingForm] = createReusableTemplate();
 
 const open = ref(false);
 const step = ref<Step>('email');
@@ -459,6 +466,18 @@ watch(consultationRequests, () => {
     open.value = true;
 });
 
+function resetToStart(): void {
+    step.value = 'email';
+    direction.value = 'fwd';
+    email.value = '';
+    otp.value = '';
+    selectedDay.value = null;
+    selectedSlot.value = null;
+    booking.value = null;
+    error.value = null;
+    errors.value = {};
+}
+
 onBeforeUnmount(() => clearInterval(resendTimer));
 
 const progress = computed(() =>
@@ -475,569 +494,552 @@ const secondary =
 </script>
 
 <template>
-    <Dialog v-model:open="open">
+    <DefineBookingForm>
+        <div class="px-5 pt-6 pb-2 sm:px-8 sm:pt-8">
+            <p
+                class="text-[11px] font-semibold tracking-wide text-site-red uppercase"
+            >
+                Video consultation
+            </p>
+            <component
+                :is="inline ? 'h2' : DialogTitle"
+                class="mt-1 text-[22px] leading-tight font-bold sm:text-[26px]"
+            >
+                Book a video consultation
+            </component>
+            <component
+                :is="inline ? 'p' : DialogDescription"
+                class="mt-1 text-sm text-site-muted"
+            >
+                Talk to an adviser face to face, online.
+            </component>
+
+            <!-- Progress -->
+            <ol
+                v-if="step !== 'done'"
+                class="mt-5 grid grid-cols-4 gap-2"
+                aria-label="Booking steps"
+            >
+                <li
+                    v-for="(s, i) in STEPS"
+                    :key="s.key"
+                    :aria-current="i === progress ? 'step' : undefined"
+                >
+                    <span
+                        class="block h-1.5 rounded-full transition-colors duration-300"
+                        :class="i <= progress ? 'bg-site-red' : 'bg-site-line'"
+                    />
+                    <span
+                        class="mt-1.5 block truncate text-[11px] font-medium"
+                        :class="
+                            i === progress ? 'text-site-ink' : 'text-site-muted'
+                        "
+                        >{{ i + 1 }}. {{ s.label }}</span
+                    >
+                </li>
+            </ol>
+        </div>
+
+        <div class="relative px-5 pt-4 pb-6 sm:px-8 sm:pb-8">
+            <Transition :name="`consult-${direction}`" mode="out-in">
+                <!-- 1. Email -->
+                <form
+                    v-if="step === 'email'"
+                    key="email"
+                    class="flex flex-col gap-4"
+                    novalidate
+                    @submit.prevent="sendCode"
+                >
+                    <p class="text-sm text-site-muted">
+                        First, confirm your email address. We will send a
+                        6-digit code.
+                    </p>
+                    <div>
+                        <label for="cb-email" :class="label"
+                            >Email address *</label
+                        >
+                        <input
+                            id="cb-email"
+                            v-model="email"
+                            type="email"
+                            autocomplete="email"
+                            inputmode="email"
+                            maxlength="255"
+                            :class="field"
+                            :aria-invalid="!!errors.email || undefined"
+                            placeholder="you@example.com"
+                        />
+                        <p
+                            v-if="errors.email"
+                            class="mt-1.5 text-xs text-site-red"
+                            role="alert"
+                        >
+                            {{ errors.email }}
+                        </p>
+                    </div>
+                    <p v-if="error" class="text-sm text-site-red" role="alert">
+                        {{ error }}
+                    </p>
+                    <button type="submit" :class="primary" :disabled="busy">
+                        {{ busy ? 'Sending…' : 'Send verification code' }}
+                    </button>
+                </form>
+
+                <!-- 1b. Code -->
+                <form
+                    v-else-if="step === 'code'"
+                    key="code"
+                    class="flex flex-col gap-4"
+                    novalidate
+                    @submit.prevent="verifyCode"
+                >
+                    <p class="text-sm text-site-muted">
+                        We sent a 6-digit code to
+                        <b class="text-site-ink">{{ email }}</b
+                        >. It expires in 5 minutes.
+                    </p>
+                    <div>
+                        <label for="cb-code" :class="label"
+                            >Verification code *</label
+                        >
+                        <input
+                            id="cb-code"
+                            v-model="otp"
+                            type="text"
+                            inputmode="numeric"
+                            autocomplete="one-time-code"
+                            maxlength="6"
+                            :class="[
+                                field,
+                                'text-center text-2xl font-semibold tracking-[0.5em]',
+                            ]"
+                            :aria-invalid="!!errors.code || undefined"
+                            placeholder="000000"
+                        />
+                        <p
+                            v-if="errors.code"
+                            class="mt-1.5 text-xs text-site-red"
+                            role="alert"
+                        >
+                            {{ errors.code }}
+                        </p>
+                    </div>
+                    <p v-if="error" class="text-sm text-site-red" role="alert">
+                        {{ error }}
+                    </p>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <button
+                            type="button"
+                            :class="secondary"
+                            @click="go('email')"
+                        >
+                            Change email
+                        </button>
+                        <button
+                            type="submit"
+                            :class="[primary, 'flex-1']"
+                            :disabled="busy"
+                        >
+                            {{ busy ? 'Checking…' : 'Verify and continue' }}
+                        </button>
+                    </div>
+                    <p class="text-center text-sm text-site-muted">
+                        Did not get it?
+                        <button
+                            type="button"
+                            class="font-semibold text-site-red underline disabled:text-site-muted disabled:no-underline"
+                            :disabled="resendIn > 0 || busy"
+                            @click="sendCode"
+                        >
+                            {{
+                                resendIn > 0
+                                    ? `Resend in ${resendIn}s`
+                                    : 'Resend code'
+                            }}
+                        </button>
+                    </p>
+                </form>
+
+                <!-- 2. Details -->
+                <form
+                    v-else-if="step === 'details'"
+                    key="details"
+                    class="grid gap-4 sm:grid-cols-2"
+                    novalidate
+                    @submit.prevent="detailsNext"
+                >
+                    <div class="sm:col-span-2">
+                        <label for="cb-name" :class="label">Full name *</label>
+                        <input
+                            id="cb-name"
+                            v-model="form.name"
+                            type="text"
+                            autocomplete="name"
+                            maxlength="120"
+                            :class="field"
+                            :aria-invalid="!!errors.name || undefined"
+                        />
+                        <p
+                            v-if="errors.name"
+                            class="mt-1.5 text-xs text-site-red"
+                            role="alert"
+                        >
+                            {{ errors.name }}
+                        </p>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label for="cb-email-ro" :class="label"
+                            >Email (verified)</label
+                        >
+                        <div class="relative">
+                            <input
+                                id="cb-email-ro"
+                                :value="email"
+                                type="email"
+                                readonly
+                                :class="[
+                                    field,
+                                    'bg-site-sand pr-10 text-site-muted',
+                                ]"
+                            />
+                            <AppIcon
+                                name="verified"
+                                :size="20"
+                                class="absolute top-1/2 right-3 -translate-y-1/2 text-success"
+                            />
+                        </div>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label for="cb-phone" :class="label"
+                            >Phone number *</label
+                        >
+                        <PhoneInput
+                            id="cb-phone"
+                            v-model:country="form.country"
+                            v-model:phone="form.phone"
+                            :countries="countries"
+                            :field-class="field"
+                            :invalid="!!errors.phone"
+                        />
+                        <p
+                            v-if="errors.phone"
+                            class="mt-1.5 text-xs text-site-red"
+                            role="alert"
+                        >
+                            {{ errors.phone }}
+                        </p>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label for="cb-subject" :class="label"
+                            >Consultation subject *</label
+                        >
+                        <select
+                            id="cb-subject"
+                            v-model="form.subject"
+                            :class="[field, !form.subject && 'text-site-muted']"
+                            :aria-invalid="!!errors.subject || undefined"
+                        >
+                            <option value="">Choose a subject</option>
+                            <option v-for="s in subjects" :key="s" :value="s">
+                                {{ s }}
+                            </option>
+                        </select>
+                        <p
+                            v-if="errors.subject"
+                            class="mt-1.5 text-xs text-site-red"
+                            role="alert"
+                        >
+                            {{ errors.subject }}
+                        </p>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label for="cb-message" :class="label"
+                            >Additional message
+                            <span class="font-normal text-site-muted"
+                                >(optional)</span
+                            ></label
+                        >
+                        <textarea
+                            id="cb-message"
+                            v-model="form.message"
+                            rows="3"
+                            maxlength="1000"
+                            :class="[field, 'h-auto resize-y py-3']"
+                        />
+                    </div>
+                    <p
+                        v-if="error"
+                        class="text-sm text-site-red sm:col-span-2"
+                        role="alert"
+                    >
+                        {{ error }}
+                    </p>
+                    <div class="flex flex-wrap gap-3 sm:col-span-2">
+                        <button
+                            type="button"
+                            :class="secondary"
+                            @click="go('email')"
+                        >
+                            Back
+                        </button>
+                        <button type="submit" :class="[primary, 'flex-1']">
+                            Choose date and time
+                        </button>
+                    </div>
+                </form>
+
+                <!-- 3. Date & time -->
+                <div
+                    v-else-if="step === 'time'"
+                    key="time"
+                    class="flex flex-col gap-4"
+                >
+                    <div
+                        class="flex flex-wrap items-center justify-between gap-2 text-sm text-site-muted"
+                    >
+                        <span class="inline-flex items-center gap-1.5"
+                            ><AppIcon name="schedule" :size="16" />{{
+                                duration
+                            }}
+                            minute video call</span
+                        >
+                        <span class="inline-flex items-center gap-1.5"
+                            ><AppIcon name="public" :size="16" />Times in your
+                            timezone:
+                            <b class="text-site-ink">{{ timezone }}</b> ({{
+                                tzOffset
+                            }})</span
+                        >
+                    </div>
+
+                    <div class="grid gap-5 md:grid-cols-[1fr_200px]">
+                        <!-- Month -->
+                        <div>
+                            <DatePicker
+                                inline
+                                fluid
+                                class="booking-calendar w-full"
+                                :class="loadingSlots ? 'opacity-50' : ''"
+                                :aria-busy="loadingSlots"
+                                :model-value="selectedDate"
+                                :min-date="today"
+                                :max-date="lastDay"
+                                :disabled-dates="unavailableDays"
+                                :show-other-months="false"
+                                :pt="{
+                                    pcPrevButton: {
+                                        root: {
+                                            disabled:
+                                                !canGoBack || loadingSlots,
+                                        },
+                                    },
+                                    pcNextButton: {
+                                        root: {
+                                            disabled:
+                                                !canGoForward || loadingSlots,
+                                        },
+                                    },
+                                }"
+                                @date-select="pickDay"
+                                @month-change="showMonth"
+                                @year-change="showMonth"
+                            />
+                            <p
+                                v-if="!loadingSlots && !hasAnyThisMonth"
+                                class="mt-3 rounded-[10px] bg-site-sand p-3 text-sm text-site-muted"
+                            >
+                                No available times this month. Try another
+                                month.
+                            </p>
+                        </div>
+
+                        <!-- Times -->
+                        <div>
+                            <h3 class="mb-2 text-sm font-semibold">
+                                {{
+                                    selectedDay
+                                        ? new Intl.DateTimeFormat('en', {
+                                              weekday: 'long',
+                                              day: 'numeric',
+                                              month: 'short',
+                                          }).format(
+                                              new Date(
+                                                  `${selectedDay}T12:00:00`,
+                                              ),
+                                          )
+                                        : 'Choose a date'
+                                }}
+                            </h3>
+                            <div
+                                v-if="selectedDay"
+                                class="grid max-h-[300px] grid-cols-2 gap-2 overflow-y-auto pr-1 md:grid-cols-1"
+                            >
+                                <button
+                                    v-for="s in daySlots"
+                                    :key="s"
+                                    type="button"
+                                    class="h-11 rounded-[10px] border text-sm font-semibold transition-colors"
+                                    :class="
+                                        selectedSlot === s
+                                            ? 'border-site-red bg-site-red text-white'
+                                            : 'border-site-red/40 text-site-red hover:bg-site-red/10'
+                                    "
+                                    :aria-pressed="selectedSlot === s"
+                                    @click="selectedSlot = s"
+                                >
+                                    {{ fmtTime(s) }}
+                                </button>
+                            </div>
+                            <p v-else class="text-sm text-site-muted">
+                                Days with times are highlighted.
+                            </p>
+                        </div>
+                    </div>
+
+                    <p v-if="error" class="text-sm text-site-red" role="alert">
+                        {{ error }}
+                    </p>
+                    <div class="flex flex-wrap gap-3">
+                        <button
+                            type="button"
+                            :class="secondary"
+                            @click="go('details')"
+                        >
+                            Back
+                        </button>
+                        <button
+                            type="button"
+                            :class="[primary, 'flex-1']"
+                            :disabled="!selectedSlot"
+                            @click="timeNext"
+                        >
+                            Review booking
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 4. Confirm -->
+                <div
+                    v-else-if="step === 'confirm' && selectedSlot"
+                    key="confirm"
+                    class="flex flex-col gap-4"
+                >
+                    <h3 class="text-base font-semibold">Check your booking</h3>
+                    <dl
+                        class="grid grid-cols-[110px_1fr] gap-x-3 gap-y-3 rounded-[14px] bg-site-sand p-4 text-sm"
+                    >
+                        <dt class="text-site-muted">Customer</dt>
+                        <dd class="font-semibold">{{ form.name }}</dd>
+                        <dt class="text-site-muted">Email</dt>
+                        <dd class="break-all">{{ email }}</dd>
+                        <dt class="text-site-muted">Date</dt>
+                        <dd class="font-semibold">
+                            {{ fmtDate(selectedSlot) }}
+                        </dd>
+                        <dt class="text-site-muted">Time</dt>
+                        <dd class="font-semibold">
+                            {{ fmtRange(selectedSlot) }}
+                        </dd>
+                        <dt class="text-site-muted">Timezone</dt>
+                        <dd>{{ timezone }} ({{ tzOffset }})</dd>
+                        <dt class="text-site-muted">Duration</dt>
+                        <dd>{{ duration }} minutes</dd>
+                        <dt class="text-site-muted">Type</dt>
+                        <dd>Video Consultation</dd>
+                        <dt class="text-site-muted">Subject</dt>
+                        <dd>{{ form.subject }}</dd>
+                    </dl>
+                    <p class="text-[13px] text-site-muted">
+                        Your request is not final until our team confirms it. We
+                        will email you.
+                    </p>
+                    <p v-if="error" class="text-sm text-site-red" role="alert">
+                        {{ error }}
+                    </p>
+                    <div class="flex flex-wrap gap-3">
+                        <button
+                            type="button"
+                            :class="secondary"
+                            :disabled="busy"
+                            @click="openTimeStep"
+                        >
+                            Back
+                        </button>
+                        <button
+                            type="button"
+                            :class="[primary, 'flex-1']"
+                            :disabled="busy"
+                            @click="confirmBooking"
+                        >
+                            {{ busy ? 'Booking…' : 'Confirm booking' }}
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Done -->
+                <div
+                    v-else-if="step === 'done' && booking"
+                    key="done"
+                    class="flex flex-col items-center gap-3 py-2 text-center"
+                >
+                    <span
+                        class="grid size-16 place-items-center rounded-full bg-success-soft text-success"
+                        ><AppIcon name="event_available" :size="34"
+                    /></span>
+                    <h3 class="text-xl font-bold">
+                        {{
+                            booking.status === 'confirmed'
+                                ? 'Your consultation is confirmed'
+                                : 'Request received'
+                        }}
+                    </h3>
+                    <p class="max-w-sm text-sm text-site-muted">
+                        {{
+                            booking.status === 'confirmed'
+                                ? 'We emailed your confirmation.'
+                                : `We emailed a confirmation of your request to ${booking.email}. Our team will approve it and send the meeting link.`
+                        }}
+                    </p>
+                    <dl
+                        class="mt-2 grid w-full max-w-sm grid-cols-[100px_1fr] gap-x-3 gap-y-2 rounded-[14px] bg-site-sand p-4 text-left text-sm"
+                    >
+                        <dt class="text-site-muted">Reference</dt>
+                        <dd class="font-bold tracking-wide">
+                            {{ booking.reference }}
+                        </dd>
+                        <dt class="text-site-muted">Status</dt>
+                        <dd>{{ booking.status_label }}</dd>
+                        <dt class="text-site-muted">Date</dt>
+                        <dd>{{ fmtDate(booking.starts_at) }}</dd>
+                        <dt class="text-site-muted">Time</dt>
+                        <dd>{{ fmtRange(booking.starts_at) }}</dd>
+                        <dt class="text-site-muted">Timezone</dt>
+                        <dd>{{ booking.timezone }}</dd>
+                    </dl>
+                    <button
+                        type="button"
+                        :class="[primary, 'mt-2 min-w-[160px]']"
+                        @click="inline ? resetToStart() : (open = false)"
+                    >
+                        {{ inline ? 'Book another' : 'Done' }}
+                    </button>
+                </div>
+            </Transition>
+        </div>
+    </DefineBookingForm>
+
+    <div
+        v-if="inline"
+        class="mx-auto w-full max-w-[640px] overflow-hidden rounded-[20px] border border-site-line bg-white font-site text-site-ink shadow-[0_20px_50px_rgba(15,23,42,0.08)]"
+    >
+        <BookingForm />
+    </div>
+
+    <Dialog v-else v-model:open="open">
         <DialogContent
             class="max-h-dvh content-start gap-0 overflow-y-auto border-site-line bg-white p-0 font-site text-site-ink max-sm:h-dvh max-sm:max-w-none max-sm:rounded-none sm:max-h-[92vh] sm:max-w-[640px] sm:rounded-[20px]"
         >
-            <div class="px-5 pt-6 pb-2 sm:px-8 sm:pt-8">
-                <p
-                    class="text-[11px] font-semibold tracking-wide text-site-red uppercase"
-                >
-                    Video consultation
-                </p>
-                <DialogTitle
-                    class="mt-1 text-[22px] leading-tight font-bold sm:text-[26px]"
-                >
-                    Book a video consultation
-                </DialogTitle>
-                <DialogDescription class="mt-1 text-sm text-site-muted">
-                    Talk to an adviser face to face, online.
-                </DialogDescription>
-
-                <!-- Progress -->
-                <ol
-                    v-if="step !== 'done'"
-                    class="mt-5 grid grid-cols-4 gap-2"
-                    aria-label="Booking steps"
-                >
-                    <li
-                        v-for="(s, i) in STEPS"
-                        :key="s.key"
-                        :aria-current="i === progress ? 'step' : undefined"
-                    >
-                        <span
-                            class="block h-1.5 rounded-full transition-colors duration-300"
-                            :class="
-                                i <= progress ? 'bg-site-red' : 'bg-site-line'
-                            "
-                        />
-                        <span
-                            class="mt-1.5 block truncate text-[11px] font-medium"
-                            :class="
-                                i === progress
-                                    ? 'text-site-ink'
-                                    : 'text-site-muted'
-                            "
-                            >{{ i + 1 }}. {{ s.label }}</span
-                        >
-                    </li>
-                </ol>
-            </div>
-
-            <div class="relative px-5 pt-4 pb-6 sm:px-8 sm:pb-8">
-                <Transition :name="`consult-${direction}`" mode="out-in">
-                    <!-- 1. Email -->
-                    <form
-                        v-if="step === 'email'"
-                        key="email"
-                        class="flex flex-col gap-4"
-                        novalidate
-                        @submit.prevent="sendCode"
-                    >
-                        <p class="text-sm text-site-muted">
-                            First, confirm your email address. We will send a
-                            6-digit code.
-                        </p>
-                        <div>
-                            <label for="cb-email" :class="label"
-                                >Email address *</label
-                            >
-                            <input
-                                id="cb-email"
-                                v-model="email"
-                                type="email"
-                                autocomplete="email"
-                                inputmode="email"
-                                maxlength="255"
-                                :class="field"
-                                :aria-invalid="!!errors.email || undefined"
-                                placeholder="you@example.com"
-                            />
-                            <p
-                                v-if="errors.email"
-                                class="mt-1.5 text-xs text-site-red"
-                                role="alert"
-                            >
-                                {{ errors.email }}
-                            </p>
-                        </div>
-                        <p
-                            v-if="error"
-                            class="text-sm text-site-red"
-                            role="alert"
-                        >
-                            {{ error }}
-                        </p>
-                        <button type="submit" :class="primary" :disabled="busy">
-                            {{ busy ? 'Sending…' : 'Send verification code' }}
-                        </button>
-                    </form>
-
-                    <!-- 1b. Code -->
-                    <form
-                        v-else-if="step === 'code'"
-                        key="code"
-                        class="flex flex-col gap-4"
-                        novalidate
-                        @submit.prevent="verifyCode"
-                    >
-                        <p class="text-sm text-site-muted">
-                            We sent a 6-digit code to
-                            <b class="text-site-ink">{{ email }}</b
-                            >. It expires in 5 minutes.
-                        </p>
-                        <div>
-                            <label for="cb-code" :class="label"
-                                >Verification code *</label
-                            >
-                            <input
-                                id="cb-code"
-                                v-model="otp"
-                                type="text"
-                                inputmode="numeric"
-                                autocomplete="one-time-code"
-                                maxlength="6"
-                                :class="[
-                                    field,
-                                    'text-center text-2xl font-semibold tracking-[0.5em]',
-                                ]"
-                                :aria-invalid="!!errors.code || undefined"
-                                placeholder="000000"
-                            />
-                            <p
-                                v-if="errors.code"
-                                class="mt-1.5 text-xs text-site-red"
-                                role="alert"
-                            >
-                                {{ errors.code }}
-                            </p>
-                        </div>
-                        <p
-                            v-if="error"
-                            class="text-sm text-site-red"
-                            role="alert"
-                        >
-                            {{ error }}
-                        </p>
-                        <div class="flex flex-wrap items-center gap-3">
-                            <button
-                                type="button"
-                                :class="secondary"
-                                @click="go('email')"
-                            >
-                                Change email
-                            </button>
-                            <button
-                                type="submit"
-                                :class="[primary, 'flex-1']"
-                                :disabled="busy"
-                            >
-                                {{ busy ? 'Checking…' : 'Verify and continue' }}
-                            </button>
-                        </div>
-                        <p class="text-center text-sm text-site-muted">
-                            Did not get it?
-                            <button
-                                type="button"
-                                class="font-semibold text-site-red underline disabled:text-site-muted disabled:no-underline"
-                                :disabled="resendIn > 0 || busy"
-                                @click="sendCode"
-                            >
-                                {{
-                                    resendIn > 0
-                                        ? `Resend in ${resendIn}s`
-                                        : 'Resend code'
-                                }}
-                            </button>
-                        </p>
-                    </form>
-
-                    <!-- 2. Details -->
-                    <form
-                        v-else-if="step === 'details'"
-                        key="details"
-                        class="grid gap-4 sm:grid-cols-2"
-                        novalidate
-                        @submit.prevent="detailsNext"
-                    >
-                        <div class="sm:col-span-2">
-                            <label for="cb-name" :class="label"
-                                >Full name *</label
-                            >
-                            <input
-                                id="cb-name"
-                                v-model="form.name"
-                                type="text"
-                                autocomplete="name"
-                                maxlength="120"
-                                :class="field"
-                                :aria-invalid="!!errors.name || undefined"
-                            />
-                            <p
-                                v-if="errors.name"
-                                class="mt-1.5 text-xs text-site-red"
-                                role="alert"
-                            >
-                                {{ errors.name }}
-                            </p>
-                        </div>
-                        <div class="sm:col-span-2">
-                            <label for="cb-email-ro" :class="label"
-                                >Email (verified)</label
-                            >
-                            <div class="relative">
-                                <input
-                                    id="cb-email-ro"
-                                    :value="email"
-                                    type="email"
-                                    readonly
-                                    :class="[
-                                        field,
-                                        'bg-site-sand pr-10 text-site-muted',
-                                    ]"
-                                />
-                                <AppIcon
-                                    name="verified"
-                                    :size="20"
-                                    class="absolute top-1/2 right-3 -translate-y-1/2 text-success"
-                                />
-                            </div>
-                        </div>
-                        <div class="sm:col-span-2">
-                            <label for="cb-phone" :class="label"
-                                >Phone number *</label
-                            >
-                            <PhoneInput
-                                id="cb-phone"
-                                v-model:country="form.country"
-                                v-model:phone="form.phone"
-                                :countries="countries"
-                                :field-class="field"
-                                :invalid="!!errors.phone"
-                            />
-                            <p
-                                v-if="errors.phone"
-                                class="mt-1.5 text-xs text-site-red"
-                                role="alert"
-                            >
-                                {{ errors.phone }}
-                            </p>
-                        </div>
-                        <div class="sm:col-span-2">
-                            <label for="cb-subject" :class="label"
-                                >Consultation subject *</label
-                            >
-                            <select
-                                id="cb-subject"
-                                v-model="form.subject"
-                                :class="[
-                                    field,
-                                    !form.subject && 'text-site-muted',
-                                ]"
-                                :aria-invalid="!!errors.subject || undefined"
-                            >
-                                <option value="">Choose a subject</option>
-                                <option
-                                    v-for="s in subjects"
-                                    :key="s"
-                                    :value="s"
-                                >
-                                    {{ s }}
-                                </option>
-                            </select>
-                            <p
-                                v-if="errors.subject"
-                                class="mt-1.5 text-xs text-site-red"
-                                role="alert"
-                            >
-                                {{ errors.subject }}
-                            </p>
-                        </div>
-                        <div class="sm:col-span-2">
-                            <label for="cb-message" :class="label"
-                                >Additional message
-                                <span class="font-normal text-site-muted"
-                                    >(optional)</span
-                                ></label
-                            >
-                            <textarea
-                                id="cb-message"
-                                v-model="form.message"
-                                rows="3"
-                                maxlength="1000"
-                                :class="[field, 'h-auto resize-y py-3']"
-                            />
-                        </div>
-                        <p
-                            v-if="error"
-                            class="text-sm text-site-red sm:col-span-2"
-                            role="alert"
-                        >
-                            {{ error }}
-                        </p>
-                        <div class="flex flex-wrap gap-3 sm:col-span-2">
-                            <button
-                                type="button"
-                                :class="secondary"
-                                @click="go('email')"
-                            >
-                                Back
-                            </button>
-                            <button type="submit" :class="[primary, 'flex-1']">
-                                Choose date and time
-                            </button>
-                        </div>
-                    </form>
-
-                    <!-- 3. Date & time -->
-                    <div
-                        v-else-if="step === 'time'"
-                        key="time"
-                        class="flex flex-col gap-4"
-                    >
-                        <div
-                            class="flex flex-wrap items-center justify-between gap-2 text-sm text-site-muted"
-                        >
-                            <span class="inline-flex items-center gap-1.5"
-                                ><AppIcon name="schedule" :size="16" />{{
-                                    duration
-                                }}
-                                minute video call</span
-                            >
-                            <span class="inline-flex items-center gap-1.5"
-                                ><AppIcon name="public" :size="16" />Times in
-                                your timezone:
-                                <b class="text-site-ink">{{ timezone }}</b> ({{
-                                    tzOffset
-                                }})</span
-                            >
-                        </div>
-
-                        <div class="grid gap-5 md:grid-cols-[1fr_200px]">
-                            <!-- Month -->
-                            <div>
-                                <DatePicker
-                                    inline
-                                    fluid
-                                    class="booking-calendar w-full"
-                                    :class="loadingSlots ? 'opacity-50' : ''"
-                                    :aria-busy="loadingSlots"
-                                    :model-value="selectedDate"
-                                    :min-date="today"
-                                    :max-date="lastDay"
-                                    :disabled-dates="unavailableDays"
-                                    :show-other-months="false"
-                                    :pt="{
-                                        pcPrevButton: {
-                                            root: {
-                                                disabled:
-                                                    !canGoBack || loadingSlots,
-                                            },
-                                        },
-                                        pcNextButton: {
-                                            root: {
-                                                disabled:
-                                                    !canGoForward ||
-                                                    loadingSlots,
-                                            },
-                                        },
-                                    }"
-                                    @date-select="pickDay"
-                                    @month-change="showMonth"
-                                    @year-change="showMonth"
-                                />
-                                <p
-                                    v-if="!loadingSlots && !hasAnyThisMonth"
-                                    class="mt-3 rounded-[10px] bg-site-sand p-3 text-sm text-site-muted"
-                                >
-                                    No available times this month. Try another
-                                    month.
-                                </p>
-                            </div>
-
-                            <!-- Times -->
-                            <div>
-                                <h3 class="mb-2 text-sm font-semibold">
-                                    {{
-                                        selectedDay
-                                            ? new Intl.DateTimeFormat('en', {
-                                                  weekday: 'long',
-                                                  day: 'numeric',
-                                                  month: 'short',
-                                              }).format(
-                                                  new Date(
-                                                      `${selectedDay}T12:00:00`,
-                                                  ),
-                                              )
-                                            : 'Choose a date'
-                                    }}
-                                </h3>
-                                <div
-                                    v-if="selectedDay"
-                                    class="grid max-h-[300px] grid-cols-2 gap-2 overflow-y-auto pr-1 md:grid-cols-1"
-                                >
-                                    <button
-                                        v-for="s in daySlots"
-                                        :key="s"
-                                        type="button"
-                                        class="h-11 rounded-[10px] border text-sm font-semibold transition-colors"
-                                        :class="
-                                            selectedSlot === s
-                                                ? 'border-site-red bg-site-red text-white'
-                                                : 'border-site-red/40 text-site-red hover:bg-site-red/10'
-                                        "
-                                        :aria-pressed="selectedSlot === s"
-                                        @click="selectedSlot = s"
-                                    >
-                                        {{ fmtTime(s) }}
-                                    </button>
-                                </div>
-                                <p v-else class="text-sm text-site-muted">
-                                    Days with times are highlighted.
-                                </p>
-                            </div>
-                        </div>
-
-                        <p
-                            v-if="error"
-                            class="text-sm text-site-red"
-                            role="alert"
-                        >
-                            {{ error }}
-                        </p>
-                        <div class="flex flex-wrap gap-3">
-                            <button
-                                type="button"
-                                :class="secondary"
-                                @click="go('details')"
-                            >
-                                Back
-                            </button>
-                            <button
-                                type="button"
-                                :class="[primary, 'flex-1']"
-                                :disabled="!selectedSlot"
-                                @click="timeNext"
-                            >
-                                Review booking
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- 4. Confirm -->
-                    <div
-                        v-else-if="step === 'confirm' && selectedSlot"
-                        key="confirm"
-                        class="flex flex-col gap-4"
-                    >
-                        <h3 class="text-base font-semibold">
-                            Check your booking
-                        </h3>
-                        <dl
-                            class="grid grid-cols-[110px_1fr] gap-x-3 gap-y-3 rounded-[14px] bg-site-sand p-4 text-sm"
-                        >
-                            <dt class="text-site-muted">Customer</dt>
-                            <dd class="font-semibold">{{ form.name }}</dd>
-                            <dt class="text-site-muted">Email</dt>
-                            <dd class="break-all">{{ email }}</dd>
-                            <dt class="text-site-muted">Date</dt>
-                            <dd class="font-semibold">
-                                {{ fmtDate(selectedSlot) }}
-                            </dd>
-                            <dt class="text-site-muted">Time</dt>
-                            <dd class="font-semibold">
-                                {{ fmtRange(selectedSlot) }}
-                            </dd>
-                            <dt class="text-site-muted">Timezone</dt>
-                            <dd>{{ timezone }} ({{ tzOffset }})</dd>
-                            <dt class="text-site-muted">Duration</dt>
-                            <dd>{{ duration }} minutes</dd>
-                            <dt class="text-site-muted">Type</dt>
-                            <dd>Video Consultation</dd>
-                            <dt class="text-site-muted">Subject</dt>
-                            <dd>{{ form.subject }}</dd>
-                        </dl>
-                        <p class="text-[13px] text-site-muted">
-                            Your request is not final until our team confirms
-                            it. We will email you.
-                        </p>
-                        <p
-                            v-if="error"
-                            class="text-sm text-site-red"
-                            role="alert"
-                        >
-                            {{ error }}
-                        </p>
-                        <div class="flex flex-wrap gap-3">
-                            <button
-                                type="button"
-                                :class="secondary"
-                                :disabled="busy"
-                                @click="openTimeStep"
-                            >
-                                Back
-                            </button>
-                            <button
-                                type="button"
-                                :class="[primary, 'flex-1']"
-                                :disabled="busy"
-                                @click="confirmBooking"
-                            >
-                                {{ busy ? 'Booking…' : 'Confirm booking' }}
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Done -->
-                    <div
-                        v-else-if="step === 'done' && booking"
-                        key="done"
-                        class="flex flex-col items-center gap-3 py-2 text-center"
-                    >
-                        <span
-                            class="grid size-16 place-items-center rounded-full bg-success-soft text-success"
-                            ><AppIcon name="event_available" :size="34"
-                        /></span>
-                        <h3 class="text-xl font-bold">
-                            {{
-                                booking.status === 'confirmed'
-                                    ? 'Your consultation is confirmed'
-                                    : 'Request received'
-                            }}
-                        </h3>
-                        <p class="max-w-sm text-sm text-site-muted">
-                            {{
-                                booking.status === 'confirmed'
-                                    ? 'We emailed your confirmation.'
-                                    : `We emailed a confirmation of your request to ${booking.email}. Our team will approve it and send the meeting link.`
-                            }}
-                        </p>
-                        <dl
-                            class="mt-2 grid w-full max-w-sm grid-cols-[100px_1fr] gap-x-3 gap-y-2 rounded-[14px] bg-site-sand p-4 text-left text-sm"
-                        >
-                            <dt class="text-site-muted">Reference</dt>
-                            <dd class="font-bold tracking-wide">
-                                {{ booking.reference }}
-                            </dd>
-                            <dt class="text-site-muted">Status</dt>
-                            <dd>{{ booking.status_label }}</dd>
-                            <dt class="text-site-muted">Date</dt>
-                            <dd>{{ fmtDate(booking.starts_at) }}</dd>
-                            <dt class="text-site-muted">Time</dt>
-                            <dd>{{ fmtRange(booking.starts_at) }}</dd>
-                            <dt class="text-site-muted">Timezone</dt>
-                            <dd>{{ booking.timezone }}</dd>
-                        </dl>
-                        <button
-                            type="button"
-                            :class="[primary, 'mt-2 min-w-[160px]']"
-                            @click="open = false"
-                        >
-                            Done
-                        </button>
-                    </div>
-                </Transition>
-            </div>
+            <BookingForm />
         </DialogContent>
     </Dialog>
 </template>

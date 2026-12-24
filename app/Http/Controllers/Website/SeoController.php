@@ -112,7 +112,7 @@ class SeoController extends Controller
         $assessments = SkillAssessment::query()->published()->get()
             ->map(fn (SkillAssessment $a) => $entry("skill-migration/{$a->slug}", $a->updated_at, 'monthly', '0.5'));
 
-        $extra = collect(preg_split('/\R/', (string) WebsiteSeo::setting('sitemap_extra', '')) ?: [])
+        $extra = collect(['book-consultation', ...(preg_split('/\R/', (string) WebsiteSeo::setting('sitemap_extra', '')) ?: [])])
             ->map(fn ($l) => trim((string) $l))->filter()
             ->map(fn (string $l) => preg_match('#^https?://#i', $l)
                 ? ['loc' => $l, 'lastmod' => null, 'changefreq' => 'monthly', 'priority' => '0.5']

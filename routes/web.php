@@ -41,6 +41,8 @@ Route::get('storage/media/{path}', [MediaFileController::class, 'legacy'])->wher
 Route::middleware([ShareWebsiteData::class, TrackPageView::class])->group(function () {
     Route::get('/', [PageController::class, 'home'])->name('home');
     Route::get('contact', [PageController::class, 'contact'])->name('contact');
+    Route::get('book-consultation', [ConsultationController::class, 'page'])->name('consultation.page');
+    Route::redirect('video-consultation', '/book-consultation', 301);
     Route::get('sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
     Route::get('sitemap-{type}.xml', [SeoController::class, 'sitemapOf'])->whereIn('type', SeoController::SITEMAPS)->name('sitemap.type');
     Route::get('robots.txt', [SeoController::class, 'robots'])->name('robots');
