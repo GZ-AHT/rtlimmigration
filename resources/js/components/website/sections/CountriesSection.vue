@@ -39,7 +39,7 @@ defineProps<{
                 class="w-[74vw] max-w-[280px] shrink-0 snap-start sm:w-[48vw] md:w-auto md:max-w-none"
             >
                 <Link
-                    :href="`/universities?country=${c.id}`"
+                    :href="`/our-partners?country=${c.id}`"
                     class="group flex h-full items-center gap-4 rounded-[20px] bg-white p-5 transition-shadow hover:shadow-[0_12px_30px_rgba(0,0,0,0.1)]"
                 >
                     <span class="text-[34px] leading-none" aria-hidden="true">{{

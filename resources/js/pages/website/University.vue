@@ -85,7 +85,7 @@ const facts = computed(() =>
                         <li aria-hidden="true">/</li>
                         <li>
                             <Link
-                                href="/universities"
+                                href="/our-partners"
                                 class="hover:text-site-red"
                                 >Universities</Link
                             >

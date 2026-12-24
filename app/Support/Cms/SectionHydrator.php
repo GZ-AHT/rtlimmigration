@@ -548,7 +548,7 @@ class SectionHydrator
         return [
             'id' => $u->id,
             'name' => $u->name,
-            'url' => '/universities/'.$u->slug,
+            'url' => '/our-partners/'.$u->slug,
             'city' => $u->city,
             'country' => $u->country->name,
             'summary' => (string) $u->summary,
@@ -568,7 +568,7 @@ class SectionHydrator
             'subject' => $c->subject,
             'duration' => $c->duration,
             'tuition' => $c->tuition_fee ? trim(($c->tuition_currency ?? '').' '.$c->tuition_fee.($c->tuition_period ? ' / '.$c->tuition_period : '')) : null,
-            'university' => ['name' => $c->university->name, 'url' => '/universities/'.$c->university->slug, 'country' => $c->university->country->name],
+            'university' => ['name' => $c->university->name, 'url' => '/our-partners/'.$c->university->slug, 'country' => $c->university->country->name],
         ];
     }
 }

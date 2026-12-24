@@ -107,7 +107,7 @@ class SeoController extends Controller
 
         $universities = University::query()->where('is_active', true)->with('seo')->get()
             ->reject(fn (University $u) => $u->seo?->noindex === true)
-            ->map(fn (University $u) => $entry("universities/{$u->slug}", $u->updated_at, 'monthly', '0.6'));
+            ->map(fn (University $u) => $entry("our-partners/{$u->slug}", $u->updated_at, 'monthly', '0.6'));
 
         $assessments = SkillAssessment::query()->published()->get()
             ->map(fn (SkillAssessment $a) => $entry("skill-migration/{$a->slug}", $a->updated_at, 'monthly', '0.5'));

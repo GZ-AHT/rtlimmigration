@@ -53,7 +53,9 @@ Route::middleware([ShareWebsiteData::class, TrackPageView::class])->group(functi
         ->where('level', '[a-z0-9-]+')
         ->name('pathways.filtered');
     Route::get('pathways/{slug}', [PathwayPostController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('pathways.show');
-    Route::get('universities/{slug}', [UniversityController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('universities.show');
+    Route::get('our-partners/{slug}', [UniversityController::class, 'show'])->where('slug', '[a-z0-9-]+')->name('universities.show');
+    Route::get('universities', fn (Request $request) => redirect('/our-partners'.($request->getQueryString() ? '?'.$request->getQueryString() : ''), 301));
+    Route::get('universities/{slug}', fn (Request $request, string $slug) => redirect("/our-partners/{$slug}".($request->getQueryString() ? '?'.$request->getQueryString() : ''), 301))->where('slug', '[a-z0-9-]+');
 
     // Country-based skill migration self-assessment.
     Route::get('skill-migration', [SkillMigrationController::class, 'index'])->name('skill-migration.index');
