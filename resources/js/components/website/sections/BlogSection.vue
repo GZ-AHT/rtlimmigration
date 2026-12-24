@@ -150,13 +150,13 @@ const pill = (active: boolean) =>
                     }}
                 </p>
                 <h2
-                    class="mt-5 max-w-[380px] text-[28px] leading-[1.2] font-bold text-white sm:text-[36px] sm:leading-[43px] lg:mt-6"
+                    class="mt-5 text-[28px] leading-[1.2] font-bold text-white sm:text-[36px] sm:leading-[43px] lg:mt-6"
                 >
                     {{ records.featured.title }}
                 </h2>
                 <p
                     v-if="records.featured.excerpt"
-                    class="mt-4 max-w-[440px] text-[16px] leading-[24px] text-site-on-dark lg:mt-5"
+                    class="mt-4 text-[16px] leading-[24px] text-site-on-dark lg:mt-5"
                 >
                     {{
                         truncateChars(
