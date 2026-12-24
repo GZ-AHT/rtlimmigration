@@ -378,6 +378,10 @@ class DeveloperIdentityService
         }
     }
 
+    /**
+     * @param  positive-int  $expectedBytes
+     * @return non-empty-string
+     */
     private function decodeKey(string $encoded, int $expectedBytes, string $label): string
     {
         $trimmed = trim($encoded);

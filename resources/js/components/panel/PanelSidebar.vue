@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { usePage } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import AppIcon from '@/components/panel/AppIcon.vue';
 import PanelNavItem from '@/components/panel/PanelNavItem.vue';
@@ -17,6 +17,18 @@ const navigation = computed(() => page.props.navigation);
 const area = computed(() => page.props.area);
 const auth = computed(() => page.props.auth);
 const adminLogo = computed(() => page.props.adminLogo ?? null);
+const adminLogoStyle = computed(() => {
+    const branding = page.props.site?.branding as
+        | Record<string, unknown>
+        | undefined;
+    const width = Number(branding?.logo_admin_width ?? 0);
+    const height = Number(branding?.logo_admin_height ?? 0);
+
+    return {
+        ...(width > 0 ? { width: `${width}px` } : {}),
+        ...(height > 0 ? { height: `${height}px` } : {}),
+    };
+});
 
 const accessTitle = computed(() =>
     auth.value.isSuperAdmin ? 'Full access enabled' : 'Role-based access',
@@ -44,43 +56,60 @@ const roleLabel = computed(() =>
         "
         aria-label="Main navigation"
     >
-        <div class="flex h-[86px] shrink-0 items-center gap-3 px-6 py-5">
-            <template v-if="adminLogo">
-                <div class="min-w-0">
-                    <img
-                        :src="adminLogo.url"
-                        :alt="adminLogo.alt || String(page.props.name)"
-                        :width="adminLogo.width ?? undefined"
-                        :height="adminLogo.height ?? undefined"
-                        class="max-h-10 max-w-[180px] object-contain"
-                    />
-                    <small
-                        class="mt-1 block text-[10px] font-bold tracking-[1.2px] text-muted-foreground uppercase"
+        <div
+            class="flex min-h-[82px] shrink-0 items-center border-b border-border/60 px-5 py-4"
+        >
+            <Link
+                href="/dashboard"
+                class="flex w-full min-w-0 items-center gap-3 rounded-lg focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none"
+                @click="emit('navigate')"
+            >
+                <template v-if="adminLogo">
+                    <div
+                        class="flex min-w-0 flex-1 flex-col items-start gap-1.5"
                     >
-                        {{ area?.label }}
-                    </small>
-                </div>
-            </template>
-            <template v-else>
-                <div
-                    class="grid size-9 place-items-center rounded-[10px] bg-primary font-display text-lg font-extrabold text-primary-foreground"
-                    aria-hidden="true"
-                >
-                    R
-                </div>
-                <div class="min-w-0">
-                    <strong
-                        class="block truncate font-display text-[17px] leading-tight font-extrabold whitespace-nowrap text-foreground"
+                        <img
+                            :src="adminLogo.url"
+                            :alt="adminLogo.alt || String(page.props.name)"
+                            :width="adminLogo.width ?? undefined"
+                            :height="adminLogo.height ?? undefined"
+                            :style="adminLogoStyle"
+                            class="max-h-14 max-w-full object-contain object-left"
+                            :class="
+                                !adminLogoStyle.height && !adminLogoStyle.width
+                                    ? 'h-10 w-auto'
+                                    : ''
+                            "
+                        />
+                        <span
+                            v-if="area?.label"
+                            class="inline-flex items-center rounded-md bg-primary/10 px-2 py-0.5 text-[10px] font-bold tracking-[1.1px] text-primary uppercase"
+                        >
+                            {{ area.label }}
+                        </span>
+                    </div>
+                </template>
+                <template v-else>
+                    <div
+                        class="grid size-9 shrink-0 place-items-center rounded-[10px] bg-primary font-display text-lg font-extrabold text-primary-foreground"
+                        aria-hidden="true"
                     >
-                        {{ page.props.name }}
-                    </strong>
-                    <small
-                        class="mt-0.5 block text-[10px] font-bold tracking-[1.2px] text-muted-foreground uppercase"
-                    >
-                        {{ area?.label }}
-                    </small>
-                </div>
-            </template>
+                        R
+                    </div>
+                    <div class="min-w-0">
+                        <strong
+                            class="block truncate font-display text-[17px] leading-tight font-extrabold whitespace-nowrap text-foreground"
+                        >
+                            {{ page.props.name }}
+                        </strong>
+                        <small
+                            class="mt-0.5 block text-[10px] font-bold tracking-[1.2px] text-muted-foreground uppercase"
+                        >
+                            {{ area?.label }}
+                        </small>
+                    </div>
+                </template>
+            </Link>
         </div>
 
         <nav class="flex-1">

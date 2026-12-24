@@ -37,7 +37,6 @@ defineProps<{
 
     <Form
         v-bind="store.form()"
-        :reset-on-success="['password']"
         v-slot="{ errors, processing }"
         class="flex flex-col gap-5"
     >
@@ -55,7 +54,7 @@ defineProps<{
                 required
                 v-focus
                 :tabindex="1"
-                autocomplete="email"
+                autocomplete="username"
                 placeholder="name@example.com"
                 :class="fieldClass"
                 :aria-invalid="!!errors.email || undefined"
@@ -105,6 +104,7 @@ defineProps<{
                     id="remember"
                     type="checkbox"
                     name="remember"
+                    value="1"
                     :tabindex="3"
                     class="size-4 rounded border-site-field-border text-site-red accent-site-red focus:ring-2 focus:ring-site-red/20"
                 />

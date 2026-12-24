@@ -74,7 +74,7 @@ class MediaFileController extends Controller
 
         $safeName = str_replace(['"', "\r", "\n", '\\', '/'], '', $media->original_name) ?: $slug;
         $disposition = $request->boolean('download') ? 'attachment' : 'inline';
-        $etag = '"'.sha1($media->slug.'|'.($media->updated_at?->timestamp ?? 0).'|'.$disposition).'"';
+        $etag = '"'.sha1($media->slug.'|'.($media->updated_at->timestamp ?? 0).'|'.$disposition).'"';
         $headers = [
             'Content-Type' => $media->mime_type ?: 'application/octet-stream',
             'Content-Disposition' => $disposition.'; filename="'.$safeName.'"',
