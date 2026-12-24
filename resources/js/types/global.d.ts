@@ -58,6 +58,7 @@ declare module '@inertiajs/core' {
                 | 'apple_icon',
                 import('@/types/website').SiteImage | null
             > & { payment_logos: import('@/types/website').SiteImage[] };
+            adminLogo?: import('@/types/website').SiteImage | null;
             sidebarOpen: boolean;
             [key: string]: unknown;
         };

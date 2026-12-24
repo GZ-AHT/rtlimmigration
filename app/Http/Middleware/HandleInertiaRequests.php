@@ -4,11 +4,13 @@ namespace App\Http\Middleware;
 
 use App\Enums\Area;
 use App\Http\Controllers\NotificationController;
+use App\Models\Media;
 use App\Models\User;
 use App\Support\Chat\ChatSecuritySettings;
 use App\Support\Chat\ChatSettings;
 use App\Support\Chat\FloatingChat;
 use App\Support\Cms\ScrollAnimation;
+use App\Support\Cms\SectionHydrator;
 use App\Support\Cms\SiteSettings;
 use App\Support\Navigation;
 use App\Support\Presenters\UserPresenter;
@@ -69,6 +71,7 @@ class HandleInertiaRequests extends Middleware
                     ? UserPresenter::roleLabel($role)
                     : $area->label(),
             ] : null,
+            'adminLogo' => fn () => $user && $area ? $this->adminLogo() : null,
             'navigation' => fn () => $user && $area ? app(Navigation::class)->for($area, $user) : [],
             'notifications' => fn () => $user ? [
                 'unread' => $user->unreadNotifications()->count(),
@@ -97,5 +100,13 @@ class HandleInertiaRequests extends Middleware
         $prefix = strstr((string) $request->route()?->getName(), '.', true);
 
         return Area::tryFrom((string) $prefix) ?? $user->homeArea();
+    }
+
+    /** @return array{url: string, alt: string, width: int|null, height: int|null}|null */
+    private function adminLogo(): ?array
+    {
+        $id = app(SettingsRepository::class)->get('branding.logo_admin');
+
+        return is_numeric($id) ? SectionHydrator::image(Media::query()->find((int) $id)) : null;
     }
 }

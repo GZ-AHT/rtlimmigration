@@ -16,6 +16,7 @@ const page = usePage();
 const navigation = computed(() => page.props.navigation);
 const area = computed(() => page.props.area);
 const auth = computed(() => page.props.auth);
+const adminLogo = computed(() => page.props.adminLogo ?? null);
 
 const accessTitle = computed(() =>
     auth.value.isSuperAdmin ? 'Full access enabled' : 'Role-based access',
@@ -44,24 +45,42 @@ const roleLabel = computed(() =>
         aria-label="Main navigation"
     >
         <div class="flex h-[86px] shrink-0 items-center gap-3 px-6 py-5">
-            <div
-                class="grid size-9 place-items-center rounded-[10px] bg-primary font-display text-lg font-extrabold text-primary-foreground"
-                aria-hidden="true"
-            >
-                R
-            </div>
-            <div class="min-w-0">
-                <strong
-                    class="block truncate font-display text-[17px] leading-tight font-extrabold whitespace-nowrap text-foreground"
+            <template v-if="adminLogo">
+                <div class="min-w-0">
+                    <img
+                        :src="adminLogo.url"
+                        :alt="adminLogo.alt || String(page.props.name)"
+                        :width="adminLogo.width ?? undefined"
+                        :height="adminLogo.height ?? undefined"
+                        class="max-h-10 max-w-[180px] object-contain"
+                    />
+                    <small
+                        class="mt-1 block text-[10px] font-bold tracking-[1.2px] text-muted-foreground uppercase"
+                    >
+                        {{ area?.label }}
+                    </small>
+                </div>
+            </template>
+            <template v-else>
+                <div
+                    class="grid size-9 place-items-center rounded-[10px] bg-primary font-display text-lg font-extrabold text-primary-foreground"
+                    aria-hidden="true"
                 >
-                    {{ page.props.name }}
-                </strong>
-                <small
-                    class="mt-0.5 block text-[10px] font-bold tracking-[1.2px] text-muted-foreground uppercase"
-                >
-                    {{ area?.label }}
-                </small>
-            </div>
+                    R
+                </div>
+                <div class="min-w-0">
+                    <strong
+                        class="block truncate font-display text-[17px] leading-tight font-extrabold whitespace-nowrap text-foreground"
+                    >
+                        {{ page.props.name }}
+                    </strong>
+                    <small
+                        class="mt-0.5 block text-[10px] font-bold tracking-[1.2px] text-muted-foreground uppercase"
+                    >
+                        {{ area?.label }}
+                    </small>
+                </div>
+            </template>
         </div>
 
         <nav class="flex-1">
