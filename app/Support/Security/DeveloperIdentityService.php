@@ -395,7 +395,7 @@ class DeveloperIdentityService
             $raw = $trimmed;
         }
 
-        if ($raw === false || strlen($raw) !== $expectedBytes || $raw === '') {
+        if ($raw === false || strlen($raw) !== $expectedBytes) {
             throw new RuntimeException("{$label} must be exactly {$expectedBytes} bytes.");
         }
 
