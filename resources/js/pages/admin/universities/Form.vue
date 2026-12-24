@@ -517,7 +517,7 @@ const cerr = (k: string) =>
                 v-model="form.seo"
                 :errors="form.errors as Record<string, string>"
                 :fallback-title="form.name"
-                :path="`/universities/${form.slug || '…'}`"
+                :path="`/our-partners/${form.slug || '…'}`"
             />
         </div>
 

@@ -68,6 +68,13 @@ export function isCurrent(href: string, url: string): boolean {
         return true;
     }
 
+    if (
+        href === '/universities' &&
+        (path === '/our-partners' || path.startsWith('/our-partners/'))
+    ) {
+        return true;
+    }
+
     return path === href || path.startsWith(`${href}/`);
 }
 

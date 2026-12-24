@@ -74,7 +74,7 @@ function find(): void {
     }
 
     const target =
-        activeTab.value.url || props.records.action || '/universities';
+        activeTab.value.url || props.records.action || '/our-partners';
 
     if (/^https?:\/\//i.test(target)) {
         window.location.href = target;
